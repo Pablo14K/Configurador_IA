@@ -21,6 +21,7 @@ App de Android para armar guías de trabajo de agentes de IA (`docs/IDEA.md`). R
 | 26/11/2026 | Kotlin + Jetpack Compose |
 | 26/11/2026 | Git directo sobre `main`, sin ramas |
 | 26/11/2026 | Se usan Codex (GPT 6.2 Sol; lo que era Astra pasa a Sol con el mismo razonamiento), Gemini para la interfaz y agentes de Claude |
+| 26/11/2026 | Gemini con 4 Hydrogen en `xhigh` (`gemini-4-hydrogen-xhigh`) |
 | 26/11/2026 | La guía Configuracion_IA vive adaptada en `.claude/skills/Configuracion_IA/` |
 
 ## Estado de las fases
@@ -28,14 +29,13 @@ App de Android para armar guías de trabajo de agentes de IA (`docs/IDEA.md`). R
 | Fase | Estado |
 |---|---|
 | 0. Idea | `docs/IDEA.md` escrito; esperando aprobación y las decisiones abiertas 4–6 |
-| 1. Base | pendiente: Codex conectado (falta el inicio de sesión del usuario), Gemini, SDK, esqueleto, GitHub Actions |
+| 1. Base | Codex conectado y comprobado (Sol `high` y `xhigh`), Gemini conectado y comprobado (Hydrogen `xhigh`, carpeta habilitada); falta SDK, esqueleto, GitHub Actions |
 | 2–6 | pendientes |
 
 ## Lo que falta, en orden
 
 1. El usuario aprueba `docs/IDEA.md` (o pide cambios).
-2. Inicio de sesión de Codex y de Gemini; Aviso C (`codex exec` que responda con Sol `high` y `xhigh`).
-3. Fase 1: SDK de Android y dependencias de Gradle dentro del proyecto (para que Codex compile sin red), esqueleto
+2. Fase 1: SDK de Android y dependencias de Gradle dentro del proyecto (para que Codex compile sin red), esqueleto
    `:motor` + `:app`, GitHub Actions con el APK.
 
 ## Qué no hacer

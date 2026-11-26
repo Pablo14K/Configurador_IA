@@ -114,8 +114,8 @@ Cada objetivo es un preset que deja opciones marcadas; después se ajusta todo.
 ### 5.4 Catálogo de IAs y modelos
 
 Viene cargado con lo que hoy figura en tu guía (Claude: Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5 con `low`…`max`; Codex:
-`gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6-luna` y los demás de la cuenta, con `low`…`ultra`; Gemini 3.8 Flash con
-`low`/`medium`/`high`) y **es editable**, porque los modelos cambian cada pocas semanas. Cada dato lleva la fecha en que se
+`gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6-luna` y los demás de la cuenta, con `low`…`ultra`; Gemini 4 Hydrogen con
+`low`…`xhigh` y 3.8 Flash con `low`/`medium`/`high`) y **es editable**, porque los modelos cambian cada pocas semanas. Cada dato lleva la fecha en que se
 verificó.
 
 ## 6. Lo que la app no hace (la línea de seguridad)
@@ -224,7 +224,7 @@ Para cada herramienta marcada (Codex de ejemplo):
 | Pantallas, generadores por destino, pruebas | Codex | GPT 6.2 Sol `high` |
 | LEEME, guía de usuario, textos de ayuda | Codex | `gpt-6-luna` `high` |
 | Búsquedas, leer la salida de la batería de pruebas | Agentes de Claude | Haiku bajo / Sonnet medio |
-| Interfaz visual (HTML/Compose de cómo se ve, sin lógica) | Gemini, sólo lectura (`--mode plan`) | 3.8 Flash `high` |
+| Interfaz visual (HTML/Compose de cómo se ve, sin lógica) | Gemini, sólo lectura (`--mode plan`) | 4 Hydrogen `xhigh` |
 
 ## 11. Fases
 

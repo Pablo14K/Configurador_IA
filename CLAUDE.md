@@ -7,8 +7,8 @@ trabajo y cómo retomarlo: **`docs/CONTINUAR.md`** (se lee primero al retomar).
 ## Cómo se trabaja con las IAs
 
 **`.claude/skills/Configuracion_IA/`** (SKILL.md + instalacion.md): copia adaptada de la guía del usuario. Diferencia con las
-copias del SGP y Facturacion_API: **lo que iba con GPT 6.2 Astra va con GPT 6.2 Sol, con el mismo razonamiento** (pedido del
-usuario, 26/11/2026). Se lee antes de delegar, de usar Codex o Gemini o de reinstalarlos.
+copias del SGP y Facturacion_API: **lo que iba con GPT 6.2 Astra va con GPT 6.2 Sol, con el mismo razonamiento**, y **Gemini va con
+4 Hydrogen en `xhigh`** (decisiones del usuario, 26/11/2026). Se lee antes de delegar, de usar Codex o Gemini o de reinstalarlos.
 
 ## Lo propio de este proyecto
 

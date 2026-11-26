@@ -1,5 +1,5 @@
 ---
-description: Cómo se delega y se trabaja con las IAs en Configurador_IA (copia adaptada de la guía del SGP y Facturacion_API). Quién dirige (modo normal y modo Fable), a quién se delega cada cosa con su modelo y nivel de razonamiento (Codex con GPT 6.2 Sol, Gemini 3.8 Flash por Antigravity, agentes de Claude), los avisos A–D de consumo, la revisión y las pruebas, las reglas de git, preguntar antes de apagar algo, qué decir al entregar y el plan de continuación. Usala al empezar toda tarea que se pueda repartir, antes de delegar a un agente, de dirigir con Fable, de retomar una sesión parada o de usar Codex o Gemini. La receta para instalarlos en un contenedor nuevo está en instalacion.md, en esta carpeta.
+description: Cómo se delega y se trabaja con las IAs en Configurador_IA (copia adaptada de la guía del SGP y Facturacion_API). Quién dirige (modo normal y modo Fable), a quién se delega cada cosa con su modelo y nivel de razonamiento (Codex con GPT 6.2 Sol, Gemini 4 Hydrogen por Antigravity, agentes de Claude), los avisos A–D de consumo, la revisión y las pruebas, las reglas de git, preguntar antes de apagar algo, qué decir al entregar y el plan de continuación. Usala al empezar toda tarea que se pueda repartir, antes de delegar a un agente, de dirigir con Fable, de retomar una sesión parada o de usar Codex o Gemini. La receta para instalarlos en un contenedor nuevo está en instalacion.md, en esta carpeta.
 ---
 
 # Configuracion_IA: cómo se delega y se trabaja con las IAs
@@ -8,7 +8,7 @@ Pedido del usuario (20/11/2026): las reglas de cómo se reparte y se trata el tr
 viven acá. **Este archivo es el mismo en el SGP y en Facturacion_API** (`.claude/skills/Configuracion_IA/`): cada repositorio
 se abre solo, así que **si cambia una regla, cambia en los dos**. **Configurador_IA tiene una tercera copia, adaptada**
 (pedido del usuario, 26/11/2026): **todo lo que en la guía iba con GPT 6.2 Astra va con GPT 6.2 Sol, con el mismo nivel de
-razonamiento** (`xhigh` en los cambios grandes); el resto es igual. Lo que es del proyecto —su negocio, su convención de código,
+razonamiento** (`xhigh` en los cambios grandes), y **Gemini va con 4 Hydrogen en `xhigh`** (punto 7); el resto es igual. Lo que es del proyecto —su negocio, su convención de código,
 su forma de versionar y entregar— sigue en su `CLAUDE.md`.
 
 **El objetivo es gastar los tokens donde rinden**: si un modelo más bajo hace el mismo trabajo con la misma calidad, lo hace
@@ -156,7 +156,7 @@ tarea se mide lo gastado y se compara con lo esperado.
 | **Cambio grande o importante, dirigido por el director** (varios archivos acoplados, una regla delicada, un diseño que cruza módulos) | Codex, o el director solo, o los dos en paralelo (punto 6) | **GPT 6.2 Sol `xhigh`** («Muy alto»; antes Astra) |
 | Documentación | Codex | `gpt-6-luna` `high`, nunca `medium`; un documento largo, con el fijo y repartido en partes |
 | Auditar prosa o documentación contra el código | Codex, sólo lectura | GPT 6.2 Sol `high` |
-| Interfaz (HTML, CSS, animaciones), investigación con fuentes, memoria de archivos | Gemini, sin lógica ni revisión | Gemini 3.8 Flash `high` |
+| Interfaz (HTML, CSS, animaciones), investigación con fuentes, memoria de archivos | Gemini, sin lógica ni revisión | Gemini 4 Hydrogen `xhigh` |
 | Segunda opinión en dinero, seguridad, la base o un diseño (en Facturacion_API: claves, empresas, emisión) | Codex `adversarial-review` (nivel `high`; para `xhigh`, el punto 6), y un agente Opus de sólo lectura si amerita | GPT 6.2 Sol |
 | Diseñar y verificar lo de dinero, seguridad, base y concurrencia; lo que corre contra la base | El director (modo Fable: Opus bajo el diseño de Fable) | el suyo |
 | Verificar hallazgos, versión, `HISTORIAL.md`, commit y entrega | El director (modo Fable: Opus) | el suyo |
@@ -269,8 +269,11 @@ gratuitas el 18/06/2026; su reemplazo oficial es **Antigravity CLI** (`agy`), qu
   dice **«No ejecutes comandos de terminal: usá sólo tus herramientas de lectura y búsqueda de archivos»**.
 - **Rigen las reglas de Codex**: cada hallazgo se verifica, nunca sobre el mismo archivo a la vez, **nada sensible** (lo que
   lee sale a Google), la entrega dice qué se le pidió y se avisa cuando se lo espera.
-- **Modelo: Gemini 3.8 Flash en `high`** (`gemini-3.8-flash-high`), el máximo que permite: Flash tiene `low`, `medium` y `high`;
-  `xhigh` y `max` no existen. **Sólo Gemini va con el modelo y el razonamiento máximos** (pedido del usuario, 16/10/2026).
+- **Modelo en Configurador_IA: Gemini 4 Hydrogen en `xhigh`** (`gemini-4-hydrogen-xhigh`; decisión del usuario, 26/11/2026).
+  Apareció en `agy models` con la 1.5.17 (`low`, `medium`, `high`, `xhigh`) y es el que el CLI trae por defecto; en la prueba
+  de «ok» gastó unos 1.600 tokens de razonamiento contra 350 de `gemini-3.8-flash-high`. En el SGP y Facturacion_API seguía
+  Gemini 3.8 Flash en `high` (el máximo de Flash: `low`, `medium` y `high`). **Sólo Gemini va con el modelo y el razonamiento
+  máximos** (pedido del usuario, 16/10/2026).
   **Gemini 4 Neon** (según el usuario reemplaza a Argon) está en la app de Gemini con la cuenta del usuario, pero **el CLI todavía
   no lo ofrece con ese inicio de sesión** (20/11/2026: `agy models` no lo lista y `--model gemini-4-neon-high` lo rechaza con la
   1.5.13, la última publicada ese día; el changelog de `agy` lo trae sólo para credenciales de Google Cloud, clave de API o
@@ -285,7 +288,7 @@ gratuitas el 18/06/2026; su reemplazo oficial es **Antigravity CLI** (`agy`), qu
   `/home/user/facturacion_api` o `/home/user/Configurador_IA`):
 
 ```bash
-cd /home/user/SPG && ~/.local/bin/agy -p "<el encargo>" --mode plan --model gemini-3.8-flash-high --output-format json < /dev/null
+cd /home/user/Configurador_IA && ~/.local/bin/agy -p "<el encargo>" --mode plan --model gemini-4-hydrogen-xhigh --output-format json < /dev/null
 ```
 
 ## 8. Flujos
@@ -470,6 +473,7 @@ encima) sólo si el usuario lo pide.
 
 | Modelo | Niveles |
 |---|---|
+| Gemini 4 Hydrogen (desde la 1.5.17, 26/11/2026) | `low`, `medium`, `high`, `xhigh` |
 | Gemini 3.8 Flash | `low`, `medium`, `high` |
 | Claude Sonnet 4.6, Claude Opus 4.6 | uno solo, «Thinking» |
 | GPT-OSS 120B | uno solo, `medium` |

@@ -92,7 +92,7 @@ for m in dict.fromkeys(re.findall(rb'\x1b\]8;[^;]*;([^\x1b\x07]*)(?:\x1b\\|\x07)
 6. Comprobar con una llamada de prueba:
 
 ```bash
-cd /home/user/SPG && ~/.local/bin/agy -p "Respondé sólo con la palabra: ok. No ejecutes comandos de terminal." --mode plan --model gemini-3.8-flash-high --output-format json < /dev/null
+cd /home/user/Configurador_IA && ~/.local/bin/agy -p "Respondé sólo con la palabra: ok. No ejecutes comandos de terminal." --mode plan --model gemini-4-hydrogen-xhigh --output-format json < /dev/null
 ```
 
 **No usar `pkill -f` ni `pgrep -f` con un texto que también está en el propio comando**: se mata la propia sesión de Bash
