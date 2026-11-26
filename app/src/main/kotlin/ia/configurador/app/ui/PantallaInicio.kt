@@ -42,7 +42,7 @@ fun PantallaInicio() {
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                text = "Armá la guía de trabajo de tu agente de IA y llevátela en un .zip listo para instalar.",
+                text = "Arma la guía de trabajo de tu agente de IA y llévatela en un .zip listo para instalar.",
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )

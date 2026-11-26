@@ -48,6 +48,19 @@ android {
     buildFeatures {
         compose = true
     }
+
+    // Capturas de pantalla en la JVM (Robolectric + Roborazzi): se ve la interfaz sin emulador.
+    // ./gradlew :app:testDebugUnitTest  → app/build/outputs/roborazzi/*.png
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.systemProperty("roborazzi.test.record", "true")
+                // Robolectric baja android-all en la primera corrida: del mismo espejo, por el límite de Maven Central.
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+            }
+        }
+    }
 }
 
 dependencies {
@@ -67,4 +80,13 @@ dependencies {
     implementation(libs.compose.material.icons)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.compose.ui.test.manifest)
+
+    testImplementation(libs.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
+    testImplementation(platform(libs.compose.bom))
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
