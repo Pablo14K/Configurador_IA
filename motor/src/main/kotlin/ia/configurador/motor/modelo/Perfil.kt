@@ -58,6 +58,11 @@ data class Perfil(
      * 26/11/2026: «quitarle la selección tiene que deshacer sus cambios»).
      */
     val aportesObjetivos: Map<String, AporteObjetivo> = emptyMap(),
+    /**
+     * Skills de terceros que la persona subió como archivo (pedido del usuario, 26/11/2026). Aquí van sólo los datos;
+     * los archivos los guarda la app junto al perfil y viajan dentro del zip.
+     */
+    val skillsTerceros: List<SkillTercero> = emptyList(),
 ) {
     companion object {
         const val FORMATO_ACTUAL = 1
@@ -115,4 +120,21 @@ data class AporteObjetivo(
     val anteriores: Map<String, JsonElement> = emptyMap(),
     /** Herramientas que el objetivo sumó porque no estaban. */
     val herramientasAgregadas: List<String> = emptyList(),
+)
+
+/** Una skill de terceros subida por la persona (de un zip o de un .md). */
+@Serializable
+data class SkillTercero(
+    /** Nombre de la carpeta de la skill (slug, único dentro del perfil). */
+    val nombre: String,
+    /** La `description` de su SKILL.md, si la trae. */
+    val descripcion: String = "",
+    /** Nombre del archivo del que salió, para mostrarlo. */
+    val origen: String = "",
+    /** Rutas relativas de sus archivos dentro de la carpeta de la skill. */
+    val archivos: List<String> = emptyList(),
+    /** Si va dentro del zip exportado (y la instala el instalador). */
+    val incluirEnZip: Boolean = true,
+    /** Trae scripts o hooks: hay que revisarlos antes de activarla. */
+    val traeScripts: Boolean = false,
 )
