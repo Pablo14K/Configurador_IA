@@ -161,7 +161,7 @@ class CapturasTest {
         val estado = EstadoEditor(catalogo, director, paso = 1, calculando = false)
         compose.setContent { TemaConfigurador(colorDinamico = false) { ContenidoEditor(estado, AccionesEditor()) } }
         compose.onNodeWithText("Detalles").performScrollTo().performClick()
-        compose.onNodeWithText("Qué prepara \"Director + ayudantes\"").assertIsDisplayed()
+        compose.onNodeWithText("Qué prepara «Director + ayudantes»").assertIsDisplayed()
         compose.onNodeWithText("Ver en Módulos").assertIsDisplayed()
         captureScreenRoboImage("build/outputs/roborazzi/objetivo_detalles.png")
     }
