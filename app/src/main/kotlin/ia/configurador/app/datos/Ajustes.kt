@@ -20,6 +20,8 @@ data class ValoresAjustes(
     val tema: Tema = Tema.SISTEMA,
     val colorDinamico: Boolean = true,
     val modoAvanzado: Boolean = false,
+    /** La bienvenida se muestra una sola vez, la primera vez que se abre la app. */
+    val bienvenidaVista: Boolean = false,
 )
 
 private val Context.almacenAjustes by preferencesDataStore(name = "ajustes")
@@ -34,6 +36,7 @@ class Ajustes(contexto: Context) {
             tema = Tema.entries.firstOrNull { it.name == preferencias[TEMA] } ?: Tema.SISTEMA,
             colorDinamico = preferencias[COLOR_DINAMICO] ?: true,
             modoAvanzado = preferencias[MODO_AVANZADO] ?: false,
+            bienvenidaVista = preferencias[BIENVENIDA_VISTA] ?: false,
         )
     }
 
@@ -49,9 +52,14 @@ class Ajustes(contexto: Context) {
         almacen.edit { it[MODO_AVANZADO] = activar }
     }
 
+    suspend fun cambiarBienvenidaVista(vista: Boolean) {
+        almacen.edit { it[BIENVENIDA_VISTA] = vista }
+    }
+
     private companion object {
         val TEMA = stringPreferencesKey("tema")
         val COLOR_DINAMICO = booleanPreferencesKey("colorDinamico")
         val MODO_AVANZADO = booleanPreferencesKey("modoAvanzado")
+        val BIENVENIDA_VISTA = booleanPreferencesKey("bienvenidaVista")
     }
 }

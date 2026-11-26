@@ -12,6 +12,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -26,6 +27,7 @@ data class AccionesAjustes(
     val cambiarColorDinamico: (Boolean) -> Unit = {},
     val cambiarModoAvanzado: (Boolean) -> Unit = {},
     val abrirModelos: () -> Unit = {},
+    val verBienvenida: () -> Unit = {},
 )
 
 @Composable
@@ -37,6 +39,7 @@ fun PantallaAjustes(viewModel: AjustesViewModel, abrirModelos: () -> Unit) {
             cambiarColorDinamico = { activar -> viewModel.cambiarColorDinamico(activar) },
             cambiarModoAvanzado = { activar -> viewModel.cambiarModoAvanzado(activar) },
             abrirModelos = abrirModelos,
+            verBienvenida = viewModel::verBienvenidaOtraVez,
         ))
     }
 }
@@ -58,5 +61,8 @@ fun ContenidoAjustes(estado: ValoresAjustes, version: String, acciones: Acciones
         Text("Acerca de", style = MaterialTheme.typography.titleMedium)
         Text("Versión $version")
         Text("La app no usa Internet. Lo que escribes queda en el teléfono.")
+        TextButton(
+            onClick = acciones.verBienvenida, modifier = Modifier.heightIn(min = Espacio.toqueMinimo),
+        ) { Text("Ver la bienvenida otra vez") }
     }
 }

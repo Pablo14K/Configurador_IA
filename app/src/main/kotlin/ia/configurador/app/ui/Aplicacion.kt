@@ -48,6 +48,7 @@ import ia.configurador.app.datos.ValoresAjustes
 import ia.configurador.app.estado.AjustesViewModel
 import ia.configurador.app.estado.BibliotecaViewModel
 import ia.configurador.app.estado.EditorViewModel
+import ia.configurador.app.ui.componentes.Bienvenida
 import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.editor.PantallaEditor
 import ia.configurador.app.ui.tema.TemaConfigurador
@@ -86,6 +87,7 @@ internal fun Aplicacion(contenedor: Contenedor, version: String) {
                     CircularProgressIndicator()
                 }
             }
+            !valores.bienvenidaVista -> Bienvenida(onTerminar = ajustes::terminarBienvenida)
             else -> Navegacion(contenedor, catalogo, ajustes, valores)
         }
     }
