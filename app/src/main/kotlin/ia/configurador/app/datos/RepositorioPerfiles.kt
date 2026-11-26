@@ -3,6 +3,8 @@ package ia.configurador.app.datos
 import ia.configurador.motor.Motor
 import ia.configurador.motor.modelo.Perfil
 import java.io.File
+import java.io.IOException
+import kotlinx.serialization.SerializationException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
@@ -15,22 +17,47 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
+internal class PerfilDanado : IOException()
+internal data class InventarioPerfiles(val perfiles: List<Perfil>, val danados: List<String>)
+
 class RepositorioPerfiles(private val carpeta: File) {
     private val acceso = Mutex()
     private val revision = MutableStateFlow(0L)
     val cambios = revision.asStateFlow()
 
-    suspend fun listar(): List<Perfil> = enDisco {
+    suspend fun listar(): List<Perfil> = inventario().perfiles
+
+    internal suspend fun inventario(): InventarioPerfiles = enDisco {
         val orden = compareByDescending<Pair<Perfil, Long>> { it.first.modificadoEl }
             .thenByDescending { it.second }.thenBy { it.first.nombre }.thenBy { it.first.id }
-        carpeta.listFiles().orEmpty().mapNotNull { archivo ->
+        val danados = mutableListOf<String>()
+        val validos = carpeta.listFiles().orEmpty().mapNotNull { archivo ->
             val id = archivo.name.takeIf { archivo.isFile && it.endsWith(EXTENSION) }
-                ?.removeSuffix(EXTENSION) ?: return@mapNotNull null
-            leer(archivo, id)?.let { it to archivo.lastModified() }
+                ?.removeSuffix(EXTENSION)?.takeIf(::idValido) ?: return@mapNotNull null
+            try {
+                abrirArchivo(archivo, id)?.let { it to archivo.lastModified() }
+            } catch (_: PerfilDanado) {
+                danados.add(id)
+                null
+            } catch (_: IOException) {
+                null
+            }
         }.sortedWith(orden).map { it.first }
+        InventarioPerfiles(validos, danados.sorted())
     }
 
     suspend fun obtener(id: String): Perfil? = enDisco { leer(archivo(id), id) }
+
+    internal suspend fun abrir(id: String): Perfil? = enDisco { abrirArchivo(archivo(id), id) }
+
+    internal suspend fun borrarDanado(id: String) = enDisco {
+        val archivo = archivo(id)
+        try {
+            check(abrirArchivo(archivo, id) == null)
+        } catch (_: PerfilDanado) {
+            if (Files.deleteIfExists(archivo.toPath())) revision.value++
+        }
+    }
 
     suspend fun guardar(perfil: Perfil) = enDisco { escribir(perfil) }
 
@@ -69,7 +96,23 @@ class RepositorioPerfiles(private val carpeta: File) {
     }
 
     private fun leer(archivo: File, id: String): Perfil? =
-        runCatching { Motor.perfilDesdeJson(archivo.readText()) }.getOrNull()?.takeIf { it.id == id }
+        runCatching { abrirArchivo(archivo, id) }.getOrNull()
+
+    private fun abrirArchivo(archivo: File, id: String): Perfil? {
+        val texto = try {
+            Files.readAllBytes(archivo.toPath()).toString(Charsets.UTF_8)
+        } catch (_: java.nio.file.NoSuchFileException) {
+            return null
+        }
+        val perfil = try {
+            Motor.perfilDesdeJson(texto)
+        } catch (_: SerializationException) {
+            throw PerfilDanado()
+        } catch (_: IllegalArgumentException) {
+            throw PerfilDanado()
+        }
+        return perfil.takeIf { it.id == id } ?: throw PerfilDanado()
+    }
 
     private fun escribir(perfil: Perfil) {
         val destino = archivo(perfil.id)

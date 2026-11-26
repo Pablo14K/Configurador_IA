@@ -9,7 +9,9 @@ import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
@@ -24,21 +26,40 @@ import ia.configurador.motor.modelo.Herramienta
 import ia.configurador.motor.modelo.HerramientaPerfil
 import ia.configurador.motor.modelo.ModoHerramienta
 import ia.configurador.motor.modelo.Perfil
+import ia.configurador.motor.reglas.LugarAviso
 
 @Composable
-internal fun PasoHerramientas(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor, revisionAvanzado: Int) {
+internal fun PasoHerramientas(
+    estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor, revisionAvanzado: Int, enfoque: EnfoqueAviso?,
+) {
     estado.catalogo.herramientas.forEach { herramienta ->
         key(herramienta.id) {
             val seleccion = perfil.herramientas.find { it.id == herramienta.id }
-            val (expandida, cambiarExpansion) = recordarExpansionAvanzada(estado.modoAvanzado, revisionAvanzado)
-            TarjetaSeleccionable(
-                herramienta.nombre, herramienta.descripcion, Icons.Outlined.Extension,
-                seleccionada = seleccion != null, modo = ModoSeleccion.MULTIPLE,
-                onClick = { acciones.alternarHerramienta(herramienta.id) },
+            val lugar = LugarAviso.Herramienta(herramienta.id)
+            val (expandida, cambiarExpansion) = recordarExpansionAvanzada(
+                estado.modoAvanzado, revisionAvanzado, forzar = enfoque?.takeIf { it.lugar == lugar }?.numero,
             )
-            if (seleccion != null) ConfigurarHerramienta(herramienta, seleccion, expandida, cambiarExpansion, acciones)
+            Column {
+                TarjetaSeleccionable(
+                    herramienta.nombre, herramienta.descripcion, Icons.Outlined.Extension,
+                    seleccionada = seleccion != null, modo = ModoSeleccion.MULTIPLE,
+                    modifier = Modifier.enfocarAviso(enfoque, lugar),
+                    onClick = { acciones.alternarHerramienta(herramienta.id) },
+                )
+                if (seleccion != null) ConfigurarHerramienta(herramienta, seleccion, expandida, cambiarExpansion, acciones)
+            }
         }
     }
+    val lugar = enfoque?.lugar as? LugarAviso.Herramienta
+    if (lugar != null && estado.catalogo.herramientas.none { it.id == lugar.herramientaId } &&
+        perfil.herramientas.any { it.id == lugar.herramientaId }
+    ) {
+        Column(Modifier.enfocarAviso(enfoque, lugar)) {
+            Text("Herramienta no disponible")
+            TextButton(onClick = { acciones.alternarHerramienta(lugar.herramientaId) }) { Text("Quitar del perfil") }
+        }
+    }
+
 }
 
 @Composable
@@ -92,20 +113,30 @@ private fun ConfigurarHerramienta(
                         ?: razonamientoCatalogo.orEmpty(), niveles,
                 ) { acciones.cambiarRazonamientoFijo(id, it) }
 
+                OutlinedTextField(
+                    seleccion.notas, { acciones.cambiarNotas(id, it) }, label = { Text("Notas de la herramienta") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
                 if (usos.isNotEmpty()) {
                     Text("Usos por caso", style = MaterialTheme.typography.titleMedium)
                     for ((indice, uso) in usos.withIndex()) {
                         key(indice) {
                             HorizontalDivider()
                             val modelo = herramienta.modelos.find { it.id == uso.modelo }
-                            Text(uso.caso, style = MaterialTheme.typography.titleSmall)
+                            if (seleccion.usos.isNotEmpty()) OutlinedTextField(
+                                uso.caso, { acciones.cambiarCasoUso(id, indice, it) },
+                                label = { Text("Caso de uso") }, modifier = Modifier.fillMaxWidth(),
+                            ) else Text(uso.caso, style = MaterialTheme.typography.titleSmall)
                             Desplegable("Modelo", modelo?.nombre ?: uso.modelo, modelos) {
                                 acciones.cambiarModeloUso(id, indice, it)
                             }
                             Desplegable("Razonamiento", uso.razonamiento, modelo?.razonamientos.orEmpty().map { it to it }) {
                                 acciones.cambiarRazonamientoUso(id, indice, it)
                             }
-                            uso.nota?.takeIf { it.isNotBlank() }?.let {
+                            if (seleccion.usos.isNotEmpty()) OutlinedTextField(
+                                uso.nota.orEmpty(), { acciones.cambiarNotaUso(id, indice, it) },
+                                label = { Text("Nota del caso") }, modifier = Modifier.fillMaxWidth(),
+                            ) else uso.nota?.takeIf { it.isNotBlank() }?.let {
                                 Text(it, style = MaterialTheme.typography.bodySmall)
                             }
                         }

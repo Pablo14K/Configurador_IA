@@ -31,6 +31,8 @@ data class EstadoBiblioteca(
     val importando: Boolean = false,
     val problemasImportacion: List<String> = emptyList(),
     val importado: String? = null,
+    val puedeImportarCompatible: Boolean = false,
+    val perfilesDanados: List<String> = emptyList(),
 )
 
 data class MensajeBiblioteca(val texto: String, val perfilBorrado: Perfil? = null)
@@ -43,14 +45,15 @@ class BibliotecaViewModel(
     val estado = mutable.asStateFlow()
     private val canal = Channel<MensajeBiblioteca>(Channel.UNLIMITED)
     val mensajes = canal.receiveAsFlow()
+    private var importacionPendiente: Perfil? = null
 
     init {
         viewModelScope.launch {
             repositorio.cambios.collectLatest {
-                operar("No se pudieron cargar las configuraciones.") {
-                    val perfiles = repositorio.listar()
-                    val resumenes = withContext(Dispatchers.Default) { perfiles.map { resumirPerfil(catalogo, it) } }
-                    mutable.update { it.copy(perfiles = resumenes, cargando = false) }
+                operar("No se pudieron leer las configuraciones guardadas. Vuelve a abrir la app o importa una copia desde Inicio.") {
+                    val inventario = repositorio.inventario()
+                    val resumenes = withContext(Dispatchers.Default) { inventario.perfiles.map { resumirPerfil(catalogo, it) } }
+                    mutable.update { it.copy(perfiles = resumenes, perfilesDanados = inventario.danados, cargando = false) }
                 }
                 mutable.update { it.copy(cargando = false) }
             }
@@ -83,40 +86,66 @@ class BibliotecaViewModel(
 
     fun importar(resolver: ContentResolver, uri: Uri) {
         if (estado.value.importando) return
-        mutable.update { it.copy(importando = true, problemasImportacion = emptyList()) }
+        cerrarProblemasImportacion()
+        mutable.update { it.copy(importando = true) }
         viewModelScope.launch {
             try {
                 val perfil = leerPerfil(resolver, uri)
-                val problemas = withContext(Dispatchers.Default) {
-                    buildList {
-                        if (perfil.formato != Motor.VERSION_FORMATO) add("La versión del perfil no es compatible.")
-                        if (perfil.nombre.isBlank()) add("El perfil debe tener un nombre.")
-                        Motor.validarPerfil(catalogo, perfil).forEach { add(it.mensaje) }
-                    }.distinct()
+                val revision = withContext(Dispatchers.Default) { Motor.prepararImportacion(catalogo, perfil) }
+                val problemas = buildList {
+                    if (perfil.nombre.isBlank()) add("El perfil no trae nombre. Se guardará como «Configuración importada» y puedes renombrarlo.")
+                    revision.problemas.forEach { add("${it.mensaje} ${it.comoSeArregla}") }
                 }
-                if (problemas.isEmpty()) {
-                    val importado = repositorio.importar(perfil.copy(modificadoEl = LocalDate.now().toString()))
-                    mutable.update { it.copy(importado = importado.id) }
-                    canal.send(MensajeBiblioteca("Configuración importada."))
-                } else {
-                    mutable.update { it.copy(problemasImportacion = problemas) }
+                if (problemas.isEmpty()) guardarImportado(perfil)
+                else {
+                    importacionPendiente = revision.perfil.copy(nombre = perfil.nombre.ifBlank { "Configuración importada" })
+                    mutable.update { it.copy(problemasImportacion = problemas, puedeImportarCompatible = true) }
                 }
             } catch (cancelacion: CancellationException) {
                 throw cancelacion
             } catch (problema: ImportacionInvalida) {
-                mutable.update { it.copy(problemasImportacion = listOf(problema.message.orEmpty())) }
+                informarProblemaImportacion(problema.message.orEmpty())
             } catch (_: Exception) {
-                mutable.update {
-                    it.copy(problemasImportacion = listOf("No se pudo leer un perfil válido en el archivo seleccionado."))
-                }
+                informarProblemaImportacion("La app no pudo abrir el archivo seleccionado. Elige una copia que puedas leer en Archivos.")
             } finally {
                 mutable.update { it.copy(importando = false) }
             }
         }
     }
 
+    fun importarCompatible() {
+        if (estado.value.importando) return
+        val perfil = importacionPendiente ?: return
+        cerrarProblemasImportacion()
+        mutable.update { it.copy(importando = true) }
+        viewModelScope.launch {
+            try {
+                guardarImportado(perfil)
+            } finally {
+                mutable.update { it.copy(importando = false) }
+            }
+        }
+    }
+
+    private suspend fun guardarImportado(perfil: Perfil) {
+        try {
+            val importado = repositorio.importar(perfil.copy(modificadoEl = LocalDate.now().toString()))
+            mutable.update { it.copy(importado = importado.id) }
+            canal.send(MensajeBiblioteca("Configuración importada."))
+        } catch (cancelacion: CancellationException) {
+            throw cancelacion
+        } catch (_: Exception) {
+            informarProblemaImportacion("El dispositivo no pudo guardar el perfil. Comprueba que tengas espacio y vuelve a importarlo.")
+        }
+    }
+
+    private fun informarProblemaImportacion(mensaje: String) {
+        mutable.update { it.copy(problemasImportacion = listOf(mensaje), puedeImportarCompatible = false) }
+    }
+
     fun cerrarProblemasImportacion() {
-        mutable.update { it.copy(problemasImportacion = emptyList()) }
+        importacionPendiente = null
+        mutable.update { it.copy(problemasImportacion = emptyList(), puedeImportarCompatible = false) }
     }
 
     fun consumirImportado() {
@@ -141,7 +170,7 @@ class BibliotecaViewModel(
 internal fun resumirPerfil(catalogo: Catalogo, perfil: Perfil): ResumenPerfil {
     val ia = catalogo.ias.firstOrNull { it.destino == perfil.destinoPrincipal }?.nombre
         ?: catalogo.destinos.firstOrNull { it.id == perfil.destinoPrincipal }?.nombre
-        ?: perfil.destinoPrincipal
+        ?: "IA no disponible"
     val reglas = Motor.resolver(catalogo, perfil, perfil.destinoPrincipal).secciones.sumOf {
         if (it.textoEditado != null) 1 else it.reglas.size
     }

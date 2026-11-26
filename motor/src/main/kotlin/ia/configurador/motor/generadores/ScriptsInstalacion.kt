@@ -1,13 +1,18 @@
 package ia.configurador.motor.generadores
 
 import ia.configurador.motor.modelo.Herramienta
+import ia.configurador.motor.modelo.Paso
 import ia.configurador.motor.modelo.Sistema
 import ia.configurador.motor.reglas.Aviso
+import ia.configurador.motor.reglas.CategoriaAviso
+import ia.configurador.motor.reglas.Gravedad
+import ia.configurador.motor.reglas.LugarAviso
 
 internal fun scriptBash(
     archivos: List<ArchivoGenerado>,
     herramientas: List<Herramienta>,
-    avisos: MutableList<Aviso>,
+    guias: Set<String>,
+    avisos: MutableList<AvisoArchivo>,
 ): String = buildString {
     appendLine($$"""
         #!/usr/bin/env bash
@@ -74,7 +79,7 @@ internal fun scriptBash(
             appendLine("    if confirmar ${bashLiteral("¿${fase.accion} ${herramienta.nombre} ahora? [s/N]")}; then")
             for (paso in pasos) {
                 appendLine("        if ${condicionBash(paso.sistema)}; then")
-                val comandos = comandosPermitidos(herramienta, paso.comandos, avisos)
+                val comandos = comandosPermitidos(herramienta, paso, "Bash", paso.comandos, guias, avisos)
                 val nota = paso.nota.orEmpty()
                 if (paso.loHaceElUsuario) {
                     val mensaje = nota.ifBlank { "Completar este paso antes de continuar." }
@@ -108,7 +113,8 @@ private fun condicionBash(sistema: Sistema): String = when (sistema) {
 internal fun scriptPowerShell(
     archivos: List<ArchivoGenerado>,
     herramientas: List<Herramienta>,
-    avisos: MutableList<Aviso>,
+    guias: Set<String>,
+    avisos: MutableList<AvisoArchivo>,
 ): String = buildString {
     // Windows PowerShell reconoce UTF-8 con BOM, incluidos los nombres y las preguntas.
     append('\uFEFF')
@@ -168,11 +174,13 @@ internal fun scriptPowerShell(
             for (paso in pasos) {
                 val compatibles = if (paso.sistema == Sistema.TODOS) paso.comandos.filterNot(::tieneEntradaDeBash) else paso.comandos
                 if (compatibles.size != paso.comandos.size) {
-                    val mensaje = "Se omitieron comandos de «${paso.titulo}» porque requieren una variante para PowerShell."
-                    avisos.add(Aviso(mensaje))
-                    appendLine("    Write-Host ${psLiteral(mensaje)}")
+                    val aviso = avisoSinPowerShell(
+                        herramienta, paso, paso.comandos.size - compatibles.size, guias,
+                    )
+                    avisos.add(aviso)
+                    appendLine("    Write-Host ${psLiteral(aviso.aviso.mensaje + " " + aviso.aviso.comoSeArregla)}")
                 }
-                val comandos = comandosPermitidos(herramienta, compatibles, avisos)
+                val comandos = comandosPermitidos(herramienta, paso, "PowerShell", compatibles, guias, avisos)
                 val nota = paso.nota.orEmpty()
                 if (paso.loHaceElUsuario) {
                     val mensaje = nota.ifBlank { "Completar este paso antes de continuar." }
@@ -212,12 +220,48 @@ private fun psLiteral(texto: String): String = buildString {
     append('\'')
 }
 
-private fun comandosPermitidos(h: Herramienta, comandos: List<String>, avisos: MutableList<Aviso>): List<String> {
-    val restringido = Regex("""\bsudo\b|\bcurl\b[^|]*\|[^\r\n]*(?:\bbash\b|\bsh\b)""", RegexOption.IGNORE_CASE)
-    return comandos.filter { comando ->
-        if (!restringido.containsMatchIn(comando)) true else {
-            avisos.add(Aviso("Se omitió un comando de instalación de «${h.nombre}» porque requiere sudo o ejecuta una descarga directamente."))
-            false
-        }
+internal fun avisoSinPowerShell(
+    h: Herramienta, paso: Paso, cantidad: Int, guias: Set<String>, enGuia: Boolean = false,
+): AvisoArchivo = avisoInstalador(
+    h, paso, if (enGuia) "La guía de PowerShell" else "El instalador de PowerShell", cantidad,
+    if (cantidad == 1) "Ese comando es de Bash y no tiene versión para PowerShell."
+    else "Esos comandos son de Bash y no tienen versión para PowerShell.",
+    guias, enGuia,
+)
+
+private fun avisoInstalador(
+    h: Herramienta, paso: Paso, origen: String, cantidad: Int, motivo: String, guias: Set<String>,
+    enGuia: Boolean = false,
+): AvisoArchivo {
+    val guia = "instaladores/${h.id}.md"
+    val solucion = when {
+        enGuia -> "Consulta las instrucciones de instalación de «${h.nombre}» para Windows o completa el paso en Bash."
+        guia in guias -> "Sigue ese paso a mano con $guia."
+        else -> "Exporta con «Guía y scripts» e incluye $guia para seguir ese paso a mano."
     }
+    val comandos = if (cantidad == 1) "un comando" else "$cantidad comandos"
+    return AvisoArchivo(Aviso(
+        Gravedad.INFORMACION, CategoriaAviso.INSTALADOR, "Paso de instalación incompleto",
+        "$origen dejó fuera $comandos del paso «${paso.titulo}» de «${h.nombre}».",
+        motivo, solucion, LugarAviso.Archivo(guia),
+    ), cantidad)
+}
+
+private fun comandosPermitidos(
+    h: Herramienta,
+    paso: Paso,
+    destino: String,
+    comandos: List<String>,
+    guias: Set<String>,
+    avisos: MutableList<AvisoArchivo>,
+): List<String> {
+    val restringido = Regex("""\bsudo\b|\bcurl\b[^|]*\|[^\r\n]*(?:\bbash\b|\bsh\b)""", RegexOption.IGNORE_CASE)
+    val (omitidos, permitidos) = comandos.partition { restringido.containsMatchIn(it) }
+    if (omitidos.isNotEmpty()) {
+        avisos.add(avisoInstalador(
+            h, paso, "El instalador de $destino", omitidos.size,
+            "Los instaladores nunca usan sudo ni ejecutan descargas sin leerlas.", guias,
+        ))
+    }
+    return permitidos
 }

@@ -6,6 +6,9 @@ import ia.configurador.motor.modelo.FormatoInstalador
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.reglas.Aviso
 import ia.configurador.motor.reglas.ConfiguracionResuelta
+import ia.configurador.motor.reglas.CategoriaAviso
+import ia.configurador.motor.reglas.Gravedad
+import ia.configurador.motor.reglas.LugarAviso
 import ia.configurador.motor.reglas.Resolutor
 import ia.configurador.motor.reglas.avisoSeguridad
 import ia.configurador.motor.reglas.revisarPerfil
@@ -22,13 +25,29 @@ object Exportador {
         val excluidos = perfil.exportacion.excluidos.toSet()
         val avisos = revision.avisos.toMutableList()
         val resueltas = linkedMapOf<String, ConfiguracionResuelta>()
+        val avisosPorArchivo = linkedMapOf<String, MutableList<AvisoArchivo>>()
+        fun asociar(ruta: String, lista: List<AvisoArchivo>) {
+            if (lista.isEmpty()) return
+            avisosPorArchivo.getOrPut(ruta) { mutableListOf() }.addAll(lista)
+            avisos.addAll(lista.map { it.aviso })
+        }
+        fun omisiones(lista: List<Aviso>) = lista.map {
+            AvisoArchivo(it, if (it.categoria == CategoriaAviso.VARIABLE) 0 else 1)
+        }
+
         val archivos = linkedMapOf<String, ArchivoGenerado>()
         val herramientas = c.herramientas.associateBy { it.id }
         val elegidas = perfil.herramientas.distinctBy { it.id }.mapNotNull { seleccion ->
             herramientas[seleccion.id]?.let { HerramientaElegida(it, seleccion) }
                 ?: run {
-                    avisos.add(avisoSeguridad("Se omitió una herramienta con un identificador marcado.", seleccion.id)
-                        ?: Aviso("No se encontró la herramienta «${seleccion.id}» en el catálogo."))
+                    val lugar = LugarAviso.Herramienta(seleccion.id)
+                    avisos.add(avisoSeguridad("Se omitió una herramienta", lugar, seleccion.id)
+                        ?: Aviso(
+                            Gravedad.ADVERTENCIA, CategoriaAviso.CATALOGO, "Se omitió una herramienta",
+                            "Una herramienta del perfil quedó fuera del paquete.",
+                            "La herramienta no está en el catálogo de esta versión.",
+                            "Quita del perfil la herramienta que la app no reconoce.", lugar,
+                        ))
                     null
                 }
         }
@@ -36,11 +55,23 @@ object Exportador {
         fun agregar(archivo: ArchivoGenerado): Boolean {
             if (archivo.ruta in excluidos) return false
             if (!rutaRelativa(archivo.ruta)) {
-                avisos.add(Aviso("Se omitió «${archivo.ruta}» porque no es una ruta relativa válida."))
+                asociar(archivo.ruta, listOf(AvisoArchivo(Aviso(
+                    Gravedad.ADVERTENCIA, CategoriaAviso.ARCHIVO, "Se omitió un archivo",
+                    "«${archivo.ruta}» quedó fuera del ZIP.",
+                    "La ruta no indica una ubicación válida dentro del proyecto.",
+                    "Elige otro destino de exportación o prueba con una versión actualizada de la app.",
+                    LugarAviso.Archivo(archivo.ruta),
+                ), 1)))
                 return false
             }
             if (archivo.ruta in archivos) {
-                avisos.add(Aviso("Más de un archivo usa la ruta «${archivo.ruta}». Se conservó el primero."))
+                asociar(archivo.ruta, listOf(AvisoArchivo(Aviso(
+                    Gravedad.ADVERTENCIA, CategoriaAviso.ARCHIVO, "Se repitió una ruta",
+                    "Se conservó la primera versión de «${archivo.ruta}».",
+                    "Dos archivos terminarían en el mismo lugar del proyecto.",
+                    "Exporta cada destino por separado para conservar las dos versiones.",
+                    LugarAviso.Archivo(archivo.ruta),
+                ), 1)))
                 return false
             }
             archivos[archivo.ruta] = archivo
@@ -51,13 +82,18 @@ object Exportador {
         for (id in (listOf(perfil.destinoPrincipal) + perfil.destinosExtra).distinct()) {
             val destino = destinos[id]
             if (destino == null) {
-                avisos.add(avisoSeguridad("Se omitió un destino con un identificador marcado.", id)
-                    ?: Aviso("No se encontró el destino «$id» en el catálogo."))
+                val lugar = LugarAviso.Campo(if (id == perfil.destinoPrincipal) "destinoPrincipal" else "destinosExtra")
+                avisos.add(avisoSeguridad("Se omitió un destino de exportación", lugar, id)
+                    ?: Aviso(
+                        Gravedad.ADVERTENCIA, CategoriaAviso.CATALOGO, "Se omitió un destino de exportación",
+                        "El ZIP quedó sin las reglas para uno de los destinos elegidos.",
+                        "Ese destino no está en el catálogo de esta versión.",
+                        "Elige una IA disponible o vuelve a importar el perfil sin destinos desconocidos.", lugar,
+                    ))
                 continue
             }
             val resuelta = Resolutor.resolver(c, revision, id, fecha)
             resueltas[id] = resuelta
-            avisos.addAll(resuelta.avisos)
             val ruta = destino.archivoReglas.replace("{{nombre}}", slug)
             val archivosHerramienta = if (id == "claude-code") elegidas.mapNotNull { h ->
                 val archivo = ArchivoGenerado(
@@ -65,12 +101,21 @@ object Exportador {
                     "# Uso de ${h.catalogo.nombre}\n\n> $LINEA_SEGURIDAD\n\n${usoHerramienta(h)}",
                     TipoArchivo.HERRAMIENTA,
                 )
-                archivo.takeIf(::agregar)
+                archivo.takeIf(::agregar)?.also {
+                    asociar(archivo.ruta, omisiones(revision.avisos.filter { it.lugar == LugarAviso.Herramienta(h.catalogo.id) }))
+                }
             } else emptyList()
+            val recortes = mutableListOf<AvisoArchivo>()
             val contenido = if (id == "chat-web") {
-                cuerpoChat(perfil, resuelta, elegidas, destino.limiteCaracteres, avisos)
+                cuerpoChat(perfil, resuelta, elegidas, destino.limiteCaracteres, ruta, recortes)
             } else cabecera(id, perfil, slug) + cuerpoMarkdown(perfil, resuelta, elegidas, archivosHerramienta, id)
-            agregar(ArchivoGenerado(ruta, contenido, TipoArchivo.REGLAS))
+            avisos.addAll(resuelta.avisos)
+            if (agregar(ArchivoGenerado(ruta, contenido, TipoArchivo.REGLAS))) {
+                val avisosReglas = if (id == "chat-web") resuelta.avisos.filterNot {
+                    it.lugar == LugarAviso.Campo("descripcion")
+                } else resuelta.avisos
+                asociar(ruta, omisiones(avisosReglas) + recortes)
+            }
             if (id == "claude-code") {
                 agregar(ArchivoGenerado(
                     "CLAUDE.md.fragmento",
@@ -83,7 +128,11 @@ object Exportador {
         val instalables = elegidas.filter { it.perfil.instalar }.map { it.catalogo }
         if (perfil.exportacion.instalador != FormatoInstalador.SCRIPTS) {
             for (herramienta in instalables) {
-                agregar(ArchivoGenerado("instaladores/${herramienta.id}.md", guiaHerramienta(herramienta), TipoArchivo.INSTALADOR))
+                val ruta = "instaladores/${herramienta.id}.md"
+                if (ruta in excluidos) continue
+                val omitidos = mutableListOf<AvisoArchivo>()
+                val contenido = guiaHerramienta(herramienta, omitidos)
+                if (agregar(ArchivoGenerado(ruta, contenido, TipoArchivo.INSTALADOR))) asociar(ruta, omitidos)
             }
         }
         if (perfil.exportacion.instalador != FormatoInstalador.GUIA) {
@@ -91,17 +140,24 @@ object Exportador {
             val sh = "instaladores/instalar.sh"
             val ps1 = "instaladores/instalar.ps1"
             if (sh !in excluidos) {
-                agregar(ArchivoGenerado(sh, scriptBash(copiables, instalables, avisos), TipoArchivo.SCRIPT, ejecutable = true))
+                val omitidos = mutableListOf<AvisoArchivo>()
+                val contenido = scriptBash(copiables, instalables, archivos.keys, omitidos)
+                if (agregar(ArchivoGenerado(sh, contenido, TipoArchivo.SCRIPT, ejecutable = true))) asociar(sh, omitidos)
             }
             if (ps1 !in excluidos) {
-                agregar(ArchivoGenerado(ps1, scriptPowerShell(copiables, instalables, avisos), TipoArchivo.SCRIPT, ejecutable = true))
+                val omitidos = mutableListOf<AvisoArchivo>()
+                val contenido = scriptPowerShell(copiables, instalables, archivos.keys, omitidos)
+                if (agregar(ArchivoGenerado(ps1, contenido, TipoArchivo.SCRIPT, ejecutable = true))) asociar(ps1, omitidos)
             }
         }
-        if (perfil.exportacion.incluirPerfil) {
+        val rutaPerfil = "perfil.configia.json"
+        if (perfil.exportacion.incluirPerfil && rutaPerfil !in excluidos) {
             val contenido = jsonMotor.encodeToString(perfil)
-            val aviso = revisarCopiaPerfil(jsonMotor.parseToJsonElement(contenido))
-            if (aviso != null) avisos.add(aviso)
-            else agregar(ArchivoGenerado("perfil.configia.json", contenido, TipoArchivo.PERFIL))
+            val aviso = revisarCopiaPerfil(jsonMotor.parseToJsonElement(contenido), LugarAviso.Archivo(rutaPerfil))
+            if (aviso != null) asociar(rutaPerfil, listOf(AvisoArchivo(aviso, 1)))
+            else if (agregar(ArchivoGenerado(rutaPerfil, contenido, TipoArchivo.PERFIL))) {
+                asociar(rutaPerfil, omisiones(revision.avisos))
+            }
         }
         agregar(ArchivoGenerado("INSTALAR.md", guiaInstalar(archivos.values.toList()), TipoArchivo.GUIA))
         agregar(ArchivoGenerado("LEEME.md", guiaLeeme(archivos.values.toList()), TipoArchivo.GUIA))
@@ -109,20 +165,37 @@ object Exportador {
         val tokens = archivos.mapValues { (_, archivo) -> EstimadorTokens.estimar(archivo.contenido) }
         for (archivo in archivos.values) {
             if (archivo.tipo == TipoArchivo.REGLAS && tokens.getValue(archivo.ruta) > 6_000) {
-                avisos.add(Aviso("El archivo de reglas es largo: la IA lo relee en cada turno (${archivo.ruta})."))
+                asociar(archivo.ruta, listOf(AvisoArchivo(Aviso(
+                    Gravedad.ADVERTENCIA, CategoriaAviso.LIMITE, "El archivo de reglas es largo",
+                    "«${archivo.ruta}» ocupa unos ${tokens.getValue(archivo.ruta)} tokens.",
+                    "La IA relee este archivo en cada turno. Cuanto más largo, más consume.",
+                    "Desactiva lo que no uses o deja fuera los porqués en Exportar.",
+                    LugarAviso.Archivo(archivo.ruta),
+                ))))
             }
         }
-        return Exportacion(archivos.values.toList(), avisos.distinct(), tokens, resueltas)
+        return Exportacion(
+            archivos.values.toList(), avisos.distinct(), tokens, resueltas, avisosPorArchivo.mapValues { it.value.toList() },
+        )
     }
 
-    private fun revisarCopiaPerfil(elemento: JsonElement): Aviso? {
-        fun revisar(texto: String) = avisoSeguridad("Se omitió la copia del perfil por un dato marcado.", texto)
+    private fun revisarCopiaPerfil(
+        elemento: JsonElement,
+        lugar: LugarAviso,
+    ): Aviso? {
+        fun revisar(texto: String, donde: LugarAviso) =
+            avisoSeguridad("Se omitió la copia del perfil por un dato marcado", donde, texto)?.let {
+                if (donde is LugarAviso.Archivo) it.copy(
+                    comoSeArregla = "Vuelve a importar una copia corregida o desactiva «Incluir perfil» en Exportar.",
+                ) else it
+            }
         return when (elemento) {
             is JsonObject -> elemento.entries.firstNotNullOfOrNull { (clave, valor) ->
-                revisar(clave) ?: revisarCopiaPerfil(valor)
+                val donde = if (clave == "nombreZip" && lugar is LugarAviso.Archivo) LugarAviso.Campo("nombreZip") else lugar
+                revisar(clave, donde) ?: revisarCopiaPerfil(valor, donde)
             }
-            is JsonArray -> elemento.firstNotNullOfOrNull(::revisarCopiaPerfil)
-            is JsonPrimitive -> elemento.takeIf { it.isString }?.let { revisar(it.content) }
+            is JsonArray -> elemento.firstNotNullOfOrNull { revisarCopiaPerfil(it, lugar) }
+            is JsonPrimitive -> elemento.takeIf { it.isString }?.let { revisar(it.content, lugar) }
         }
     }
 }

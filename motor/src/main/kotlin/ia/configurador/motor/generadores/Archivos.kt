@@ -18,7 +18,10 @@ data class Exportacion(
     val avisos: List<Aviso>,
     val tokensPorArchivo: Map<String, Int>,
     val resueltas: Map<String, ConfiguracionResuelta>,
+    val avisosPorArchivo: Map<String, List<AvisoArchivo>> = emptyMap(),
 )
+
+data class AvisoArchivo(val aviso: Aviso, val cantidadOmitida: Int = 0)
 
 object Slug {
     fun de(nombre: String): String = Normalizer.normalize(nombre, Normalizer.Form.NFD)

@@ -18,7 +18,7 @@ internal fun fases(h: Herramienta): List<FaseInstalacion> = listOf(
 internal fun tieneEntradaDeBash(comando: String): Boolean =
     Regex("""<\s*/dev/null(?:\s|$)""").containsMatchIn(comando)
 
-internal fun guiaHerramienta(h: Herramienta): String = buildString {
+internal fun guiaHerramienta(h: Herramienta, avisos: MutableList<AvisoArchivo>): String = buildString {
     appendLine("# Instalación de ${h.nombre}")
     for ((titulo, _, pasos) in fases(h)) {
         appendLine()
@@ -47,6 +47,7 @@ internal fun guiaHerramienta(h: Herramienta): String = buildString {
                     val comandos = if (lenguaje == "powershell" && paso.sistema == Sistema.TODOS) {
                         val compatibles = paso.comandos.filterNot(::tieneEntradaDeBash)
                         if (compatibles.size != paso.comandos.size) {
+                            avisos.add(avisoSinPowerShell(h, paso, paso.comandos.size - compatibles.size, emptySet(), enGuia = true))
                             appendLine()
                             appendLine("Se requiere una variante para PowerShell de los comandos que usan la entrada de Bash.")
                         }

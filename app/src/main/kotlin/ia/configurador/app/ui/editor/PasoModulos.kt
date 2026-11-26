@@ -13,6 +13,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +40,8 @@ import ia.configurador.motor.modelo.Opcion
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.ReglaPropia
 import ia.configurador.motor.modelo.TipoOpcion
+import ia.configurador.motor.reglas.Aviso
+import ia.configurador.motor.reglas.LugarAviso
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -55,8 +58,10 @@ internal fun PasoModulos(
     acciones: AccionesEditor,
     revisionAvanzado: Int,
     activarReferencia: (String) -> Unit,
+    enfoque: EnfoqueAviso?,
+    ir: (LugarAviso) -> Unit,
 ) {
-    ConflictosYFaltantes(estado, acciones, activarReferencia)
+    ConflictosYFaltantes(estado, acciones, activarReferencia, ir)
     val conflictos = estado.resuelta?.conflictos.orEmpty()
     val idsConAvisos = buildSet {
         conflictos.forEach {
@@ -73,6 +78,8 @@ internal fun PasoModulos(
         }
     }
     val modulos = estado.catalogo.modulos.sortedBy { it.orden }
+    val opcionEnfocada = (enfoque?.lugar as? LugarAviso.Opcion)?.opcionId
+    val reglasEnfocadas = enfoque?.lugar == LugarAviso.Campo("reglasPropias")
     for ((indice, modulo) in modulos.withIndex()) {
         key(modulo.id) {
             val (avanzadas, basicas) = modulo.opciones.partition { it.avanzada }
@@ -80,8 +87,11 @@ internal fun PasoModulos(
             val ids = modulo.opciones.map { it.id }.toSet()
             val cantidadConflictos = conflictos.count { it.a.substringBefore('=') in ids || it.b.substringBefore('=') in ids }
             var expandida by rememberSaveable { mutableStateOf(indice == 0) }
+            val enfocaModulo = enfoque?.takeIf { opcionEnfocada in ids || (reglasEnfocadas && modulo.id == "propias") }
+            LaunchedEffect(enfocaModulo) { if (enfocaModulo != null) expandida = true }
             val (expandidaAvanzada, cambiarExpansionAvanzada) = recordarExpansionAvanzada(
                 estado.modoAvanzado, revisionAvanzado, avanzadas.any { it.id in idsConAvisos },
+                forzar = enfoque?.takeIf { avanzadas.any { opcion -> opcion.id == opcionEnfocada } }?.numero,
             )
             TarjetaModulo(
                 titulo = modulo.titulo, descripcion = modulo.descripcion, icono = iconoCatalogo(modulo.icono),
@@ -90,9 +100,9 @@ internal fun PasoModulos(
                 expandida = expandida, onCambioExpandida = { expandida = it },
             ) {
                 basicas.forEach { opcion ->
-                    key(opcion.id) { FilaOpcion(opcion, perfil, estado.modoAvanzado, acciones) }
+                    key(opcion.id) { OpcionConAviso(opcion, perfil, estado.modoAvanzado, acciones, enfoque) }
                 }
-                if (modulo.id == "propias") ReglasPropias(estado.catalogo, perfil, acciones)
+                if (modulo.id == "propias") ReglasPropias(estado, perfil, acciones, enfoque)
                 if (avanzadas.isNotEmpty()) {
                     SeccionAvanzada(
                         descripcion = "Ajustes de umbrales, archivos y comandos.",
@@ -102,16 +112,27 @@ internal fun PasoModulos(
                         onCambioExpandida = cambiarExpansionAvanzada,
                     ) {
                         avanzadas.forEach { opcion ->
-                            key(opcion.id) { FilaOpcion(opcion, perfil, estado.modoAvanzado, acciones) }
+                            key(opcion.id) { OpcionConAviso(opcion, perfil, estado.modoAvanzado, acciones, enfoque) }
                         }
                     }
                 }
             }
             estado.sugerencias.filter { it.origen.substringBefore('=') in ids }.forEach { sugerencia ->
-                AvisoSugerencia(estado.catalogo, sugerencia, acciones, activarReferencia)
+                AvisoSugerencia(estado.catalogo, sugerencia, acciones, activarReferencia, ir)
             }
         }
     }
+    if (opcionEnfocada != null && opcionEnfocada in perfil.selecciones &&
+        estado.catalogo.opcionDeReferencia(opcionEnfocada) == null
+    ) {
+        Column(Modifier.enfocarAviso(enfoque, LugarAviso.Opcion(opcionEnfocada))) {
+            Text("Opción no disponible")
+            TextButton(onClick = { acciones.quitarOpcion(opcionEnfocada) }) { Text("Quitar del perfil") }
+        }
+    }
+    if (modulos.none { it.id == "propias" }) ReglasPropias(estado, perfil, acciones, enfoque)
+    CamposAvanzadosPerfil(estado, perfil, acciones, revisionAvanzado, enfoque)
+
 }
 
 private fun opcionActiva(opcion: Opcion, valor: JsonElement): Boolean {
@@ -121,6 +142,21 @@ private fun opcionActiva(opcion: Opcion, valor: JsonElement): Boolean {
         TipoOpcion.UNICA, TipoOpcion.TEXTO -> !primitivo?.contentOrNull.isNullOrEmpty()
         TipoOpcion.MULTIPLE -> (valor as? JsonArray)?.isNotEmpty() == true
         TipoOpcion.NUMERO -> primitivo?.intOrNull != null
+    }
+}
+
+@Composable
+private fun OpcionConAviso(
+    opcion: Opcion, perfil: Perfil, modoAvanzado: Boolean, acciones: AccionesEditor, enfoque: EnfoqueAviso?,
+) {
+    val lugar = LugarAviso.Opcion(opcion.id)
+    val mostrarPorque = perfil.porques.containsKey(opcion.id)
+    Column(Modifier.enfocarAviso(enfoque, lugar)) {
+        FilaOpcion(opcion, perfil, modoAvanzado || enfoque?.lugar == lugar, acciones)
+        if (mostrarPorque) OutlinedTextField(
+            perfil.porques[opcion.id].orEmpty(), { acciones.cambiarPorque(opcion.id, it) },
+            label = { Text("Porqué personalizado") }, modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -178,29 +214,34 @@ private fun FilaOpcion(opcion: Opcion, perfil: Perfil, modoAvanzado: Boolean, ac
 }
 
 @Composable
-private fun ReglasPropias(catalogo: Catalogo, perfil: Perfil, acciones: AccionesEditor) {
+private fun ReglasPropias(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor, enfoque: EnfoqueAviso?) {
     var dialogo by rememberSaveable { mutableStateOf<String?>(null) }
-    for (regla in perfil.reglasPropias) {
-        key(regla.id) {
-            Text(regla.texto)
-            val seccion = catalogo.secciones.find { it.id == regla.seccion }?.titulo ?: regla.seccion
-            Text("$seccion · ${regla.obligacion.toNivel().etiqueta}", style = MaterialTheme.typography.labelMedium)
-            FlowRow {
-                TextButton(onClick = { dialogo = regla.id }) { Text("Editar") }
-                TextButton(onClick = { acciones.borrarRegla(regla.id) }) { Text("Borrar") }
+    Column(verticalArrangement = Arrangement.spacedBy(Espacio.xs)) {
+        Text("Tus reglas", style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.enfocarAviso(enfoque, LugarAviso.Campo("reglasPropias")))
+        for (regla in perfil.reglasPropias) {
+            key(regla.id) {
+                Text(regla.texto)
+                val seccion = estado.catalogo.secciones.find { it.id == regla.seccion }?.titulo ?: "Sección no disponible"
+                Text("$seccion · ${regla.obligacion.toNivel().etiqueta}", style = MaterialTheme.typography.labelMedium)
+                FlowRow {
+                    TextButton(onClick = { acciones.limpiarAvisoRegla(); dialogo = regla.id }) { Text("Editar") }
+                    TextButton(onClick = { acciones.borrarRegla(regla.id) }) { Text("Borrar") }
+                }
             }
         }
+        TextButton(onClick = { acciones.limpiarAvisoRegla(); dialogo = "" }) { Text("Agregar regla") }
     }
-    TextButton(onClick = { dialogo = "" }) { Text("Agregar regla") }
-
     val id = dialogo
     if (id != null) {
         val regla = perfil.reglasPropias.find { it.id == id }
         key(id) {
-            DialogoRegla(catalogo, regla, onCerrar = { dialogo = null }, onGuardar = { texto, seccion, obligacion ->
-                if (regla == null) acciones.agregarRegla(texto, seccion, obligacion)
-                else acciones.editarRegla(regla.copy(texto = texto, seccion = seccion, obligacion = obligacion))
-            })
+            DialogoRegla(estado.catalogo, regla, estado.avisoReglaPropia, acciones.limpiarAvisoRegla,
+                onCerrar = { dialogo = null; acciones.limpiarAvisoRegla() }, onGuardar = { texto, seccion, obligacion, porque ->
+                    if (regla == null) acciones.agregarRegla(texto, seccion, obligacion)
+                    else acciones.editarRegla(regla.copy(texto = texto, seccion = seccion, obligacion = obligacion, porque = porque))
+                },
+            )
         }
     }
 }
@@ -209,8 +250,10 @@ private fun ReglasPropias(catalogo: Catalogo, perfil: Perfil, acciones: Acciones
 private fun DialogoRegla(
     catalogo: Catalogo,
     regla: ReglaPropia?,
+    error: Aviso?,
+    limpiarError: () -> Unit,
     onCerrar: () -> Unit,
-    onGuardar: suspend (String, String, Obligacion) -> String?,
+    onGuardar: suspend (String, String, Obligacion, String?) -> Aviso?,
 ) {
     val alcance = rememberCoroutineScope()
     val secciones = remember(catalogo) { catalogo.secciones.sortedBy { it.orden }.map { it.id to it.titulo } }
@@ -219,7 +262,7 @@ private fun DialogoRegla(
         mutableStateOf(regla?.seccion ?: (secciones.find { it.first == "propias" } ?: secciones.first()).first)
     }
     var obligacion by rememberSaveable { mutableStateOf(regla?.obligacion ?: Obligacion.SIEMPRE) }
-    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    var porque by rememberSaveable { mutableStateOf(regla?.porque.orEmpty()) }
     var guardando by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = { if (!guardando) onCerrar() },
@@ -230,23 +273,29 @@ private fun DialogoRegla(
                 verticalArrangement = Arrangement.spacedBy(Espacio.sm)
             ) {
                 OutlinedTextField(
-                    texto, { texto = it; error = null }, label = { Text("Texto de la regla") }, minLines = 2,
+                    texto, { texto = it; limpiarError() }, label = { Text("Texto de la regla") }, minLines = 2,
                     enabled = !guardando, isError = error != null, modifier = Modifier.fillMaxWidth(),
+                    supportingText = error?.let { aviso ->
+                        { Text("${aviso.quePaso}\nPor qué: ${aviso.porque}\nCómo arreglarlo: ${aviso.comoSeArregla}") }
+                    },
                 )
-                Desplegable("Sección", secciones.find { it.first == seccion }?.second ?: seccion, secciones) { seccion = it }
+                if (regla?.porque != null) OutlinedTextField(
+                    porque, { porque = it; limpiarError() }, label = { Text("Porqué") },
+                    enabled = !guardando, modifier = Modifier.fillMaxWidth(),
+                )
+                Desplegable("Sección", secciones.find { it.first == seccion }?.second ?: seccion, secciones) { seccion = it; limpiarError() }
                 Desplegable("Obligación", obligacion.toNivel().etiqueta, Obligacion.entries.map { it to it.toNivel().etiqueta }) {
                     obligacion = it
                 }
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {
             TextButton(onClick = {
                 guardando = true
                 alcance.launch {
-                    val rechazo = onGuardar(texto.trim(), seccion, obligacion)
+                    val rechazo = onGuardar(texto.trim(), seccion, obligacion, porque.trim().ifEmpty { null })
                     guardando = false
-                    if (rechazo == null) onCerrar() else error = rechazo
+                    if (rechazo == null) onCerrar()
                 }
             }, enabled = texto.isNotBlank() && !guardando) { Text("Guardar") }
         },

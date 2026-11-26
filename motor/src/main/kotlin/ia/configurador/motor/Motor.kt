@@ -7,9 +7,15 @@ import ia.configurador.motor.generadores.ArchivoGenerado
 import ia.configurador.motor.generadores.Exportador
 import ia.configurador.motor.modelo.Catalogo
 import ia.configurador.motor.modelo.Perfil
+import ia.configurador.motor.modelo.ReglaPropia
+import ia.configurador.motor.reglas.CategoriaAviso
+import ia.configurador.motor.reglas.LugarAviso
 import ia.configurador.motor.reglas.Combinador
 import ia.configurador.motor.reglas.Resolutor
 import java.io.OutputStream
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 
 /** Punto de entrada para cargar catálogos, editar perfiles y generar los archivos de trabajo. */
 object Motor {
@@ -30,15 +36,31 @@ object Motor {
 
     fun aplicarPlantilla(c: Catalogo, p: Perfil, plantillaId: String) = Combinador.aplicarPlantilla(c, p, plantillaId)
 
+    fun cambiarReferencia(c: Catalogo, p: Perfil, referencia: String, activar: Boolean, texto: String? = null) =
+        Combinador.cambiarReferencia(c, p, referencia, activar, texto)
+
     fun validarPerfil(c: Catalogo, p: Perfil) = Combinador.validarPerfil(c, p)
 
+    fun prepararImportacion(c: Catalogo, p: Perfil) = Combinador.prepararImportacion(c, p)
+
     fun resolver(c: Catalogo, p: Perfil, destinoId: String) = Resolutor.resolver(c, p, destinoId)
+
+    fun revisarReglaPropia(c: Catalogo, p: Perfil, regla: ReglaPropia) =
+        resolver(c, p.copy(
+            reglasPropias = listOf(regla), exportacion = p.exportacion.copy(incluirPorques = true),
+        ), p.destinoPrincipal).avisos.firstOrNull {
+            it.lugar == LugarAviso.Campo("reglasPropias") &&
+                it.categoria in setOf(CategoriaAviso.SEGURIDAD, CategoriaAviso.CATALOGO)
+        }
 
     fun exportar(c: Catalogo, p: Perfil, fecha: String) = Exportador.exportar(c, p, fecha)
 
     fun empaquetar(archivos: List<ArchivoGenerado>, salida: OutputStream) = Empaquetador.zip(archivos, salida)
 
     fun perfilAJson(p: Perfil): String = jsonMotor.encodeToString(p)
+
+    fun formatoPerfil(json: String): Int? =
+        ((jsonMotor.parseToJsonElement(json) as? JsonObject)?.get("formato") as? JsonPrimitive)?.intOrNull
 
     fun perfilDesdeJson(json: String): Perfil = jsonMotor.decodeFromString<Perfil>(json)
 }

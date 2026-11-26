@@ -36,6 +36,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import ia.configurador.app.ui.tema.TemaConfigurador
+import ia.configurador.motor.reglas.Aviso
+import ia.configurador.motor.reglas.CategoriaAviso
+import ia.configurador.motor.reglas.Gravedad
+import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.automirrored.outlined.CompareArrows
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Widgets
 
 /**
  * Banner que expone un choque entre dos opciones activas y permite elegir con cuál quedarse.
@@ -284,24 +295,21 @@ fun ChipContadorAvisos(
     cantidadAvisos: Int = 0,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    gravedad: Gravedad? = null,
 ) {
     val total = (cantidadConflictos + cantidadAvisos).coerceAtLeast(0)
     val hayConflictos = cantidadConflictos > 0
 
-    val colorFondo = when {
-        hayConflictos -> MaterialTheme.colorScheme.errorContainer
-        total > 0 -> MaterialTheme.colorScheme.secondaryContainer
-        else -> MaterialTheme.colorScheme.surfaceContainerHigh
+    val nivel = gravedad ?: when {
+        hayConflictos -> Gravedad.ERROR
+        total > 0 -> Gravedad.INFORMACION
+        else -> null
     }
-    val colorContenido = when {
-        hayConflictos -> MaterialTheme.colorScheme.onErrorContainer
-        total > 0 -> MaterialTheme.colorScheme.onSecondaryContainer
-        else -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val icono = when {
-        hayConflictos -> Icons.Outlined.WarningAmber
-        total > 0 -> Icons.Outlined.Info
-        else -> Icons.Filled.CheckCircle
+    val (colorFondo, colorContenido) = coloresAviso(nivel)
+    val icono = when (nivel) {
+        Gravedad.ERROR, Gravedad.ADVERTENCIA -> Icons.Outlined.WarningAmber
+        Gravedad.INFORMACION -> Icons.Outlined.Info
+        null -> Icons.Filled.CheckCircle
     }
 
     val descripcionAccesible = when {
@@ -348,6 +356,56 @@ fun ChipContadorAvisos(
                     fontWeight = FontWeight.SemiBold,
                     color = colorContenido,
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun coloresAviso(gravedad: Gravedad?) = with(MaterialTheme.colorScheme) {
+    when (gravedad) {
+        Gravedad.ERROR -> errorContainer to onErrorContainer
+        Gravedad.ADVERTENCIA -> tertiaryContainer to onTertiaryContainer
+        Gravedad.INFORMACION -> secondaryContainer to onSecondaryContainer
+        null -> surfaceContainerHigh to onSurfaceVariant
+    }
+}
+
+@Composable
+internal fun TarjetaAviso(
+    aviso: Aviso,
+    acciones: List<Pair<String, () -> Unit>> = emptyList(),
+) {
+    val (fondo, contenido) = coloresAviso(aviso.gravedad)
+    val icono = when (aviso.categoria) {
+        CategoriaAviso.SEGURIDAD -> Icons.Outlined.Lock
+        CategoriaAviso.CONFLICTO -> Icons.Outlined.WarningAmber
+        CategoriaAviso.FALTANTE -> Icons.AutoMirrored.Outlined.HelpOutline
+        CategoriaAviso.SUGERENCIA -> Icons.Outlined.Lightbulb
+        CategoriaAviso.LIMITE -> Icons.Outlined.Speed
+        CategoriaAviso.VARIABLE -> Icons.Outlined.Tune
+        CategoriaAviso.INSTALADOR -> Icons.Outlined.Build
+        CategoriaAviso.CATALOGO -> Icons.Outlined.Widgets
+        CategoriaAviso.ARCHIVO -> Icons.Outlined.Description
+        CategoriaAviso.COMBINACION -> Icons.AutoMirrored.Outlined.CompareArrows
+    }
+    Surface(Modifier.fillMaxWidth(), shape = Formas.tarjeta, color = fondo, contentColor = contenido) {
+        Column(Modifier.padding(Espacio.md), verticalArrangement = Arrangement.spacedBy(Espacio.xs)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Espacio.sm), verticalAlignment = Alignment.CenterVertically) {
+                Icon(icono, contentDescription = null, modifier = Modifier.size(20.dp))
+                Text(aviso.titulo, style = MaterialTheme.typography.titleSmall)
+            }
+            Text(aviso.quePaso, style = MaterialTheme.typography.bodyMedium)
+            Text("Por qué: ${aviso.porque}", style = MaterialTheme.typography.bodyMedium)
+            Text("Cómo arreglarlo: ${aviso.comoSeArregla}", style = MaterialTheme.typography.bodyMedium)
+            if (acciones.isNotEmpty()) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Espacio.sm)) {
+                    acciones.forEach { (etiqueta, ejecutar) ->
+                        TextButton(onClick = ejecutar, colors = ButtonDefaults.textButtonColors(contentColor = contenido)) {
+                            Text(etiqueta)
+                        }
+                    }
+                }
             }
         }
     }

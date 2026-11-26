@@ -3,6 +3,9 @@ package ia.configurador.motor
 import ia.configurador.motor.modelo.Obligacion
 import ia.configurador.motor.modelo.ReglaPropia
 import ia.configurador.motor.reglas.ConfiguracionResuelta
+import ia.configurador.motor.reglas.CategoriaAviso
+import ia.configurador.motor.reglas.Gravedad
+import ia.configurador.motor.reglas.LugarAviso
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.jupiter.api.Test
@@ -86,7 +89,11 @@ class ResolutorTest {
         assertTrue(editada.reglas.isEmpty())
         assertFalse(r.reglas().any { it.origen == "propia:peligrosa" })
         assertEquals("Se revisa {{pendiente}} con main.", r.reglas().last().texto)
-        assertTrue(r.avisos.any { "peligrosa" in it.mensaje && "seguridad" in it.mensaje })
+        val aviso = r.avisos.single { it.gravedad == Gravedad.ERROR }
+        assertEquals(CategoriaAviso.SEGURIDAD, aviso.categoria)
+        assertEquals(LugarAviso.Campo("reglasPropias"), aviso.lugar)
+        assertTrue("seguridad" in aviso.porque && "Reescríbelo" in aviso.comoSeArregla)
+        assertFalse("peligrosa" in aviso.mensaje)
         assertTrue(r.avisos.any { "{{pendiente}}" in it.mensaje })
     }
 
@@ -103,7 +110,12 @@ class ResolutorTest {
         val conflicto = r.conflictos.single()
         assertEquals(setOf("equipo.narracion", "equipo.silencio"), setOf(conflicto.a, conflicto.b))
         assertTrue("Trabajo en silencio" in conflicto.mensaje && "Narración del avance" in conflicto.mensaje)
-        assertTrue("Apoyo externo" in r.faltantes.single().mensaje && "Codex" in r.faltantes.single().mensaje)
-        assertTrue("Nivel de revisión" in r.sugerencias.single().mensaje && "Integración" in r.sugerencias.single().mensaje)
+        assertTrue("incompatibles" in conflicto.porque)
+        assertTrue("Elige" in conflicto.comoSeArregla)
+        val faltante = r.faltantes.single()
+        assertTrue("Apoyo externo" in faltante.porque && "Codex" in faltante.comoSeArregla)
+        val sugerencia = r.sugerencias.single()
+        assertTrue("Nivel de revisión" in sugerencia.mensaje && "Integración" in sugerencia.mensaje)
+        assertTrue("complementarse" in sugerencia.porque && "Activa" in sugerencia.comoSeArregla)
     }
 }

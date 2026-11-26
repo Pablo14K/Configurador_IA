@@ -4,25 +4,29 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ia.configurador.app.datos.RepositorioPerfiles
+import ia.configurador.app.datos.PerfilDanado
+import ia.configurador.motor.reglas.ResultadoCombinacion
 import ia.configurador.motor.Motor
 import ia.configurador.motor.generadores.Exportacion
 import ia.configurador.motor.generadores.Slug
 import ia.configurador.motor.modelo.Catalogo
 import ia.configurador.motor.modelo.FormatoInstalador
+import ia.configurador.motor.modelo.FilaDelegacion
 import ia.configurador.motor.modelo.HerramientaPerfil
 import ia.configurador.motor.modelo.ModoHerramienta
 import ia.configurador.motor.modelo.Obligacion
-import ia.configurador.motor.modelo.Opcion
 import ia.configurador.motor.modelo.OpcionesExportacion
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.ReglaPropia
-import ia.configurador.motor.modelo.TipoOpcion
 import ia.configurador.motor.modelo.UsoModelo
+import ia.configurador.motor.reglas.Aviso
+import ia.configurador.motor.reglas.CategoriaAviso
+import ia.configurador.motor.reglas.Gravedad
+import ia.configurador.motor.reglas.LugarAviso
 import ia.configurador.motor.reglas.Choque
 import ia.configurador.motor.reglas.ConfiguracionResuelta
 import ia.configurador.motor.reglas.Conflicto
 import ia.configurador.motor.reglas.Sugerencia
-import ia.configurador.motor.seguridad.ControlSeguridad
 import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -38,11 +42,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonNull
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
 
 data class EstadoEditor(
     val catalogo: Catalogo,
@@ -56,14 +56,20 @@ data class EstadoEditor(
     val puedeDeshacer: Boolean = false,
     val puedeRehacer: Boolean = false,
     val choques: List<Choque> = emptyList(),
+    val otrosCambios: List<Aviso> = emptyList(),
     val sugerenciasDescartadas: Set<Sugerencia> = emptySet(),
     val errorCarga: String? = null,
+    val perfilDanado: Boolean = false,
+    val avisoAlMomento: AvisoAlMomento? = null,
+    val avisoReglaPropia: Aviso? = null,
     val errorGuardado: String? = null,
     val errorCalculo: String? = null,
 ) {
     val sugerencias: List<Sugerencia>
         get() = resuelta?.sugerencias.orEmpty().filterNot { it in sugerenciasDescartadas }
 }
+
+data class AvisoAlMomento(val id: Long, val texto: String, val verCambios: Boolean = false)
 
 class EditorViewModel(
     private val catalogo: Catalogo,
@@ -82,10 +88,11 @@ class EditorViewModel(
         modoAvanzado = restauracion?.get<Boolean>("modoAvanzado") ?: modoAvanzado,
     ))
     val estado = mutable.asStateFlow()
-    private val opciones = catalogo.modulos.flatMap { it.opciones }.associateBy { it.id }
+    private val perfilGuardado = perfilId
     private val anteriores = ArrayDeque<Perfil>()
     private val siguientes = ArrayDeque<Perfil>()
     private var revision = 0L
+    private var avisoId = 0L
     private var guardada = 0L
     private val escritura = Mutex()
     private var tareaCalculo: Job? = null
@@ -95,27 +102,43 @@ class EditorViewModel(
         viewModelScope.launch {
             try {
                 val idBorrador = restauracion?.get<String>("borrador")
-                val existente = (perfilId ?: idBorrador)?.let { repositorio.obtener(it) }
-                if (perfilId != null && existente == null) error("No se encontró la configuración.")
-                val perfil = existente ?: run {
-                    val plantilla = plantillaId?.let { id ->
-                        catalogo.plantillas.firstOrNull { it.id == id } ?: error("No se encontró la plantilla.")
-                    }
-                    val nuevo = Motor.nuevoPerfil(
-                        catalogo, idBorrador ?: UUID.randomUUID().toString(), plantilla?.titulo.orEmpty(),
-                        plantilla?.destinoPrincipal ?: catalogo.ias.first().destino, hoy(),
-                    )
-                    if (plantilla == null) nuevo else {
-                        Motor.aplicarPlantilla(catalogo, nuevo, plantilla.id).perfil
-                            .copy(descripcion = plantilla.descripcion)
-                    }
+                val existente = (perfilId ?: idBorrador)?.let { repositorio.abrir(it) }
+                if (perfilId != null && existente == null) {
+                    mutable.update { it.copy(
+                        errorCarga = "El perfil guardado ya no está en el dispositivo. Vuelve a Inicio e importa una copia.",
+                        calculando = false,
+                    ) }
+                    return@launch
                 }
-                if (perfilId == null) restauracion?.set("borrador", perfil.id)
-                presentar(perfil, guardar = existente == null && plantillaId != null, inmediato = true)
+                if (existente != null) {
+                    presentar(existente, guardar = false, inmediato = true)
+                    return@launch
+                }
+                val plantilla = plantillaId?.let { id -> catalogo.plantillas.first { it.id == id } }
+                val nuevo = Motor.nuevoPerfil(
+                    catalogo, idBorrador ?: UUID.randomUUID().toString(), plantilla?.titulo.orEmpty(),
+                    plantilla?.destinoPrincipal ?: catalogo.ias.first().destino, hoy(),
+                )
+                restauracion?.set("borrador", nuevo.id)
+                if (plantilla == null) {
+                    presentar(nuevo, guardar = false, inmediato = true)
+                } else {
+                    val resultado = Motor.aplicarPlantilla(catalogo, nuevo, plantilla.id)
+                    apilarAnterior(nuevo)
+                    presentar(
+                        resultado.perfil.copy(descripcion = plantilla.descripcion), guardar = true, inmediato = true,
+                        combinacion = resultado, aviso = avisoCombinacion(plantilla.titulo, resultado),
+                    )
+                }
+            } catch (_: PerfilDanado) {
+                mutable.update { it.copy(
+                    errorCarga = "El archivo guardado está dañado y no se puede leer. Puedes borrarlo e importar una copia.",
+                    perfilDanado = perfilId != null, calculando = false,
+                ) }
             } catch (cancelacion: CancellationException) {
                 throw cancelacion
             } catch (_: Exception) {
-                mutable.update { it.copy(errorCarga = "No se pudo abrir la configuración.", calculando = false) }
+                mutable.update { it.copy(errorCarga = "La configuración no se pudo leer. Vuelve a Inicio e intenta abrirla otra vez, o importa una copia.", calculando = false) }
             }
         }
     }
@@ -143,14 +166,51 @@ class EditorViewModel(
         else it.copy(destinosExtra = alternar(it.destinosExtra, destino))
     }
 
+    suspend fun borrarPerfilDanado(): Boolean {
+        val id = perfilGuardado ?: return false
+        return try {
+            repositorio.borrarDanado(id)
+            true
+        } catch (cancelacion: CancellationException) {
+            throw cancelacion
+        } catch (_: Exception) {
+            mutable.update { it.copy(
+                errorCarga = "El archivo dañado no se pudo borrar. Vuelve a intentarlo desde Guardadas.",
+            ) }
+            false
+        }
+    }
+
+    fun cambiarVariables(variables: Map<String, String>) = editar { it.copy(variables = variables) }
+    fun cambiarPrioridades(prioridades: List<String>) = editar { it.copy(prioridades = prioridades) }
+    fun cambiarDelegacion(filas: List<FilaDelegacion>) = editar { it.copy(delegacion = filas) }
+    fun cambiarEdicion(id: String, texto: String) = editar {
+        it.copy(ediciones = if (texto.isBlank()) it.ediciones - id else it.ediciones + (id to texto))
+    }
+    fun cambiarPorque(id: String, texto: String) = editar {
+        it.copy(porques = if (texto.isBlank()) it.porques - id else it.porques + (id to texto))
+    }
+    fun cambiarNotas(id: String, texto: String) = editarHerramienta(id) { it.copy(notas = texto) }
+
     fun alternarObjetivo(id: String) {
         val actual = estado.value.perfil ?: return
         if (id in actual.objetivos) {
             editar { it.copy(objetivos = it.objetivos - id) }
         } else {
-            val resultado = Motor.aplicarObjetivo(catalogo, actual, id)
-            editar(resultado.choques) { resultado.perfil }
+            val objetivo = catalogo.objetivos.firstOrNull { it.id == id } ?: return
+            try {
+                val resultado = Motor.aplicarObjetivo(catalogo, actual, id)
+                editar(resultado, avisoCombinacion(objetivo.titulo, resultado)) { resultado.perfil }
+            } catch (_: IllegalArgumentException) {
+                mutable.update { it.copy(
+                    errorCalculo = "El objetivo «${objetivo.titulo}» contiene ajustes que el catálogo no reconoce. Elige otro objetivo o ajusta los módulos manualmente.",
+                ) }
+            }
         }
+    }
+
+    fun quitarOpcion(id: String) = editar {
+        it.copy(selecciones = it.selecciones - id, obligaciones = it.obligaciones - id, porques = it.porques - id)
     }
 
     fun cambiarOpcion(id: String, valor: JsonElement) = editar { seleccionar(it, id, valor) }
@@ -159,45 +219,51 @@ class EditorViewModel(
         it.copy(obligaciones = it.obligaciones + (id to obligacion))
     }
 
-    fun resolverConflicto(conflicto: Conflicto, conservarA: Boolean) = editar {
-        modificarReferencia(it, if (conservarA) conflicto.b else conflicto.a, activar = false)
+    fun resolverConflicto(conflicto: Conflicto, conservarA: Boolean) {
+        val quitar = if (conservarA) conflicto.b else conflicto.a
+        val conservar = if (conservarA) conflicto.a else conflicto.b
+        val aviso = AvisoAlMomento(++avisoId,
+            "Se desactivó «${catalogo.tituloReferencia(quitar)}» porque choca con «${catalogo.tituloReferencia(conservar)}».")
+        editar(aviso = aviso) { Motor.cambiarReferencia(catalogo, it, quitar, activar = false) }
     }
 
     fun activarReferencia(referencia: String, texto: String? = null) = editar {
-        modificarReferencia(it, referencia, activar = true, texto = texto)
+        Motor.cambiarReferencia(catalogo, it, referencia, activar = true, texto = texto)
     }
 
     fun descartarSugerencia(sugerencia: Sugerencia) {
         mutable.update { it.copy(sugerenciasDescartadas = it.sugerenciasDescartadas + sugerencia) }
     }
 
-    suspend fun agregarRegla(texto: String, seccion: String, obligacion: Obligacion): String? =
+    suspend fun agregarRegla(texto: String, seccion: String, obligacion: Obligacion): Aviso? =
         guardarRegla(ReglaPropia(UUID.randomUUID().toString(), texto, seccion, obligacion))
 
-    suspend fun editarRegla(regla: ReglaPropia): String? = guardarRegla(regla)
+    suspend fun editarRegla(regla: ReglaPropia): Aviso? = guardarRegla(regla)
 
     fun borrarRegla(id: String) = editar {
         it.copy(reglasPropias = it.reglasPropias.filterNot { regla -> regla.id == id })
     }
 
-    private suspend fun guardarRegla(regla: ReglaPropia): String? {
-        val actual = estado.value.perfil ?: return "No se pudo abrir la configuración."
-        if (regla.texto.isBlank()) return "Escribe el texto de la regla."
-        val error = withContext(calculo) {
-            val directo = ControlSeguridad.revisar(listOfNotNull(regla.texto, regla.porque).joinToString("\n"))
-            if (directo.isNotEmpty()) {
-                directo.joinToString(" ") { it.mensaje }
-            } else {
-                // El motor también comprueba el texto luego de completar sus variables.
-                val prueba = actual.copy(
-                    reglasPropias = listOf(regla),
-                    exportacion = actual.exportacion.copy(incluirPorques = true),
-                )
-                Motor.resolver(catalogo, prueba, actual.destinoPrincipal).avisos.firstOrNull {
-                    it.mensaje.startsWith("Regla propia «${regla.id}» excluida")
-                }?.mensaje?.substringAfter("excluida")?.trimStart('.', ' ')
-            }
+    fun limpiarAvisoRegla() {
+        mutable.update { it.copy(avisoReglaPropia = null) }
+    }
+
+    private suspend fun guardarRegla(regla: ReglaPropia): Aviso? {
+        val actual = estado.value.perfil
+        val error = when {
+            actual == null -> Aviso(
+                Gravedad.ERROR, CategoriaAviso.ARCHIVO, "No se guardó la regla",
+                "El perfil no está abierto.", "La app necesita un perfil para guardar la regla.",
+                "Vuelve a abrir el perfil e inténtalo de nuevo.", LugarAviso.Campo("reglasPropias"),
+            )
+            regla.texto.isBlank() -> Aviso(
+                Gravedad.ADVERTENCIA, CategoriaAviso.FALTANTE, "Falta el texto de la regla",
+                "La regla quedó sin guardar.", "El campo de texto está vacío.",
+                "Escribe el texto de la regla.", LugarAviso.Campo("reglasPropias"),
+            )
+            else -> withContext(calculo) { Motor.revisarReglaPropia(catalogo, actual, regla) }
         }
+        mutable.update { it.copy(avisoReglaPropia = error) }
         if (error != null) return error
         editar { perfil ->
             val reglas = perfil.reglasPropias
@@ -218,27 +284,52 @@ class EditorViewModel(
     fun cambiarModoHerramienta(id: String, modo: ModoHerramienta) =
         editarHerramienta(id) { it.copy(modo = modo) }
 
-    fun cambiarModeloFijo(id: String, modelo: String?) = editarHerramienta(id) { seleccion ->
+    fun cambiarModeloFijo(id: String, modelo: String?) {
+        val seleccion = estado.value.perfil?.herramientas?.find { it.id == id } ?: return
         val herramienta = catalogo.herramientas.first { it.id == id }
         val modeloEfectivo = modelo ?: herramienta.modeloFijo
         val razonamientos = herramienta.modelos
             .filter { modeloEfectivo == null || it.id == modeloEfectivo }.flatMap { it.razonamientos }
         val razonamiento = seleccion.razonamientoFijo ?: herramienta.razonamientoFijo
-        seleccion.copy(
-            modeloFijo = modelo,
-            razonamientoFijo = if (razonamiento == null || razonamiento in razonamientos) {
-                seleccion.razonamientoFijo
-            } else razonamientos.firstOrNull(),
-        )
+        val reemplazo = razonamiento?.takeUnless { it in razonamientos }
+        val aviso = reemplazo?.let {
+            if (razonamientos.isEmpty()) AvisoAlMomento(
+                ++avisoId, "El modelo elegido para «${herramienta.nombre}» no ofrece niveles de razonamiento.",
+            ) else avisoCambioRazonamiento(herramienta.nombre, razonamientos.first())
+        }
+        editarHerramienta(id, aviso) {
+            it.copy(
+                modeloFijo = modelo,
+                razonamientoFijo = if (reemplazo == null) it.razonamientoFijo else razonamientos.firstOrNull(),
+            )
+        }
     }
 
     fun cambiarRazonamientoFijo(id: String, razonamiento: String?) =
         editarHerramienta(id) { it.copy(razonamientoFijo = razonamiento) }
 
-    fun cambiarModeloUso(id: String, indice: Int, modelo: String) = editarUsos(id, indice) { uso ->
-        val niveles = catalogo.herramientas.first { it.id == id }.modelos.first { it.id == modelo }.razonamientos
-        uso.copy(modelo = modelo, razonamiento = uso.razonamiento.takeIf { it in niveles } ?: niveles.firstOrNull().orEmpty())
+    fun cambiarModeloUso(id: String, indice: Int, modelo: String) {
+        val herramienta = catalogo.herramientas.first { it.id == id }
+        val seleccion = estado.value.perfil?.herramientas?.find { it.id == id } ?: return
+        val uso = seleccion.usos.ifEmpty { herramienta.usosSugeridos }.getOrNull(indice) ?: return
+        val niveles = herramienta.modelos.first { it.id == modelo }.razonamientos
+        val razonamiento = uso.razonamiento.takeIf { it in niveles } ?: niveles.firstOrNull().orEmpty()
+        val aviso = if (uso.razonamiento != razonamiento) avisoCambioRazonamiento(herramienta.nombre, razonamiento)
+        else null
+        editarUsos(id, indice, aviso) { it.copy(modelo = modelo, razonamiento = razonamiento) }
     }
+
+    private fun avisoCambioRazonamiento(herramienta: String, nivel: String?): AvisoAlMomento {
+        val cambio = if (nivel.isNullOrBlank()) "Se quitó el nivel de razonamiento"
+        else "El nivel de razonamiento cambió a «$nivel»"
+        return AvisoAlMomento(++avisoId, "$cambio en «$herramienta» porque el modelo elegido no admite el nivel anterior.")
+    }
+
+    fun cambiarCasoUso(id: String, indice: Int, texto: String) =
+        editarUsos(id, indice) { it.copy(caso = texto) }
+
+    fun cambiarNotaUso(id: String, indice: Int, texto: String) =
+        editarUsos(id, indice) { it.copy(nota = texto.ifBlank { null }) }
 
     fun cambiarRazonamientoUso(id: String, indice: Int, razonamiento: String) =
         editarUsos(id, indice) { it.copy(razonamiento = razonamiento) }
@@ -248,7 +339,29 @@ class EditorViewModel(
     fun cambiarIncluirPorques(incluir: Boolean) = editarExportacion { it.copy(incluirPorques = incluir) }
     fun cambiarNombreZip(nombre: String) = editarExportacion { it.copy(nombreZip = nombre) }
 
-    fun alternarArchivo(ruta: String) = editarExportacion { it.copy(excluidos = alternar(it.excluidos, ruta)) }
+    fun alternarArchivo(ruta: String) {
+        val exportacion = estado.value.perfil?.exportacion ?: return
+        val aviso = if (ruta in exportacion.excluidos) null
+        else AvisoAlMomento(++avisoId, "«$ruta» no va a ir en el ZIP porque lo quitaste de la lista.")
+        editar(aviso = aviso) {
+            it.copy(exportacion = it.exportacion.copy(excluidos = alternar(it.exportacion.excluidos, ruta)))
+        }
+    }
+
+    fun deshacerAviso(id: Long) {
+        if (estado.value.avisoAlMomento?.id == id) deshacer()
+    }
+
+    private fun avisoCombinacion(titulo: String, resultado: ResultadoCombinacion): AvisoAlMomento? {
+        if (resultado.cambios.isEmpty() && resultado.otrosCambios.isEmpty()) return null
+        val cantidad = resultado.cambios.size
+        val cambio = when (cantidad) {
+            0 -> "aplicó sus ajustes"
+            1 -> "cambió 1 opción"
+            else -> "cambió $cantidad opciones"
+        }
+        return AvisoAlMomento(++avisoId, "«$titulo» $cambio.", verCambios = true)
+    }
 
     fun deshacer() {
         val actual = estado.value.perfil ?: return
@@ -280,7 +393,7 @@ class EditorViewModel(
                 } catch (cancelacion: CancellationException) {
                     throw cancelacion
                 } catch (_: Exception) {
-                    mutable.update { it.copy(errorGuardado = "No se pudieron guardar los cambios.") }
+                    mutable.update { it.copy(errorGuardado = "El almacenamiento no aceptó los cambios. Comprueba que tengas espacio y pulsa «Reintentar».") }
                 }
             }
         }
@@ -291,13 +404,17 @@ class EditorViewModel(
         super.onCleared()
     }
 
-    private fun editar(choques: List<Choque> = emptyList(), cambio: (Perfil) -> Perfil) {
+    private fun editar(
+        combinacion: ResultadoCombinacion? = null,
+        aviso: AvisoAlMomento? = null,
+        cambio: (Perfil) -> Perfil,
+    ) {
         val actual = estado.value.perfil ?: return
         val siguiente = cambio(actual)
         if (actual == siguiente) return
         apilarAnterior(actual)
         siguientes.clear()
-        presentar(siguiente.copy(modificadoEl = hoy()), guardar = true, choques = choques)
+        presentar(siguiente.copy(modificadoEl = hoy()), guardar = true, combinacion = combinacion, aviso = aviso)
     }
 
     private fun apilarAnterior(perfil: Perfil) {
@@ -309,12 +426,14 @@ class EditorViewModel(
         perfil: Perfil,
         guardar: Boolean,
         inmediato: Boolean = false,
-        choques: List<Choque> = emptyList(),
+        combinacion: ResultadoCombinacion? = null,
+        aviso: AvisoAlMomento? = null,
     ) {
         mutable.update {
             it.copy(
                 perfil = perfil, calculando = true, puedeDeshacer = anteriores.isNotEmpty(),
-                puedeRehacer = siguientes.isNotEmpty(), choques = choques, errorCalculo = null,
+                puedeRehacer = siguientes.isNotEmpty(), choques = combinacion?.cambios.orEmpty(),
+                otrosCambios = combinacion?.otrosCambios.orEmpty(), errorCalculo = null, avisoAlMomento = aviso,
             )
         }
         tareaCalculo?.cancel()
@@ -342,7 +461,7 @@ class EditorViewModel(
                 mutable.update {
                     it.copy(
                         resuelta = null, exportacion = null, rutasExportables = emptyList(),
-                        calculando = false, errorCalculo = "No se pudieron generar los archivos.",
+                        calculando = false, errorCalculo = "La app no pudo preparar los archivos con la configuración actual. Revisa los avisos o deshaz el último cambio y vuelve a Exportar.",
                     )
                 }
             }
@@ -358,63 +477,26 @@ class EditorViewModel(
         }
     }
 
-    private fun editarHerramienta(id: String, cambio: (HerramientaPerfil) -> HerramientaPerfil) = editar { perfil ->
+    private fun editarHerramienta(
+        id: String,
+        aviso: AvisoAlMomento? = null,
+        cambio: (HerramientaPerfil) -> HerramientaPerfil,
+    ) = editar(aviso = aviso) { perfil ->
         perfil.copy(herramientas = perfil.herramientas.map { if (it.id == id) cambio(it) else it })
     }
 
     private fun editarUsos(
         id: String,
         indice: Int,
+        aviso: AvisoAlMomento? = null,
         cambio: (UsoModelo) -> UsoModelo,
-    ) = editarHerramienta(id) { seleccion ->
+    ) = editarHerramienta(id, aviso) { seleccion ->
         val usos = seleccion.usos.ifEmpty { catalogo.herramientas.first { it.id == id }.usosSugeridos }
         seleccion.copy(usos = usos.mapIndexed { i, uso -> if (i == indice) cambio(uso) else uso })
     }
 
     private fun editarExportacion(cambio: (OpcionesExportacion) -> OpcionesExportacion) =
         editar { it.copy(exportacion = cambio(it.exportacion)) }
-
-    private fun modificarReferencia(perfil: Perfil, referencia: String, activar: Boolean, texto: String? = null): Perfil {
-        if (referencia.startsWith("herramienta:")) {
-            return elegirHerramienta(perfil, referencia.substringAfter(':'), activar)
-        }
-        val id = referencia.substringBefore('=')
-        val valor = referencia.substringAfter('=', "")
-        val opcion = opciones[id] ?: return perfil
-        val seleccion = perfil.selecciones[id] ?: opcion.porDefecto
-        val nuevo = when (opcion.tipo) {
-            TipoOpcion.INTERRUPTOR -> JsonPrimitive(activar)
-            TipoOpcion.UNICA -> if (activar) valorElegible(opcion, valor) else JsonNull
-            TipoOpcion.MULTIPLE -> {
-                val actuales = (seleccion as? JsonArray).orEmpty()
-                if (activar) {
-                    val elegido = valorElegible(opcion, valor)
-                    val agregados = if (elegido is JsonArray) elegido else listOf(elegido).filterNot { it == JsonNull }
-                    JsonArray((actuales + agregados).distinct())
-                } else {
-                    JsonArray(if (valor.isEmpty()) emptyList() else actuales - JsonPrimitive(valor))
-                }
-            }
-            TipoOpcion.NUMERO -> when {
-                !activar -> JsonNull
-                opcion.porDefecto != JsonNull -> opcion.porDefecto
-                else -> JsonPrimitive(0.coerceIn(opcion.minimo ?: Int.MIN_VALUE, opcion.maximo ?: Int.MAX_VALUE))
-            }
-            TipoOpcion.TEXTO -> when {
-                !activar -> JsonNull
-                !texto.isNullOrBlank() -> JsonPrimitive(texto)
-                !(opcion.porDefecto as? JsonPrimitive)?.contentOrNull.isNullOrBlank() -> opcion.porDefecto
-                else -> return perfil
-            }
-        }
-        return seleccionar(perfil, id, nuevo)
-    }
-
-    private fun valorElegible(opcion: Opcion, valor: String): JsonElement = when {
-        valor.isNotEmpty() -> JsonPrimitive(valor)
-        opcion.porDefecto != JsonNull && (opcion.porDefecto as? JsonArray)?.isEmpty() != true -> opcion.porDefecto
-        else -> opcion.valores.firstOrNull()?.let { JsonPrimitive(it.id) } ?: JsonNull
-    }
 
     private fun seleccionar(perfil: Perfil, id: String, valor: JsonElement): Perfil =
         perfil.copy(selecciones = perfil.selecciones + (id to valor))
@@ -439,4 +521,16 @@ internal fun Perfil.nombreArchivoZip(): String {
     val seguro = solicitado.map { if (it.isISOControl() || it in "/\\:*?\"<>|") '_' else it }
         .joinToString("").take(60).trim(' ', '.')
     return "${seguro.ifEmpty { Slug.de(nombre) }}.zip"
+}
+
+
+internal fun Catalogo.tituloReferencia(referencia: String): String {
+    if (referencia.startsWith("herramienta:")) {
+        return herramientas.find { it.id == referencia.substringAfter(':') }?.nombre ?: "Herramienta desconocida"
+    }
+    val opcion = modulos.firstNotNullOfOrNull { modulo ->
+        modulo.opciones.find { it.id == referencia.substringBefore('=') }
+    } ?: return "Opción desconocida"
+    val valor = opcion.valores.find { it.id == referencia.substringAfter('=', "") }
+    return if (valor == null) opcion.titulo else "${opcion.titulo} · ${valor.titulo}"
 }

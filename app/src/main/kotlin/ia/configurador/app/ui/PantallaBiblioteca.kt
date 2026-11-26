@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ia.configurador.app.estado.BibliotecaViewModel
 import ia.configurador.app.estado.EstadoBiblioteca
 import ia.configurador.app.estado.ResumenPerfil
+import ia.configurador.app.ui.componentes.BannerAviso
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.componentes.TarjetaPerfil
@@ -72,16 +73,22 @@ fun ContenidoBiblioteca(estado: EstadoBiblioteca, acciones: AccionesBiblioteca) 
                 )
             }
         }
+        items(estado.perfilesDanados) { id ->
+            BannerAviso(
+                "Hay un archivo guardado que la app no puede leer. Ábrelo para ver cómo retirarlo.",
+                titulo = "Perfil dañado", textoAccion = "Revisar archivo", onAccion = { acciones.abrir(id) },
+            )
+        }
         when {
             estado.cargando -> item { CircularProgressIndicator() }
-            estado.perfiles.isEmpty() -> item {
+            estado.perfiles.isEmpty() && estado.perfilesDanados.isEmpty() -> item {
                 EstadoVacio(
                     Icons.Outlined.FolderOpen, "Aún no tienes configuraciones",
                     "Crea tu primera guía de trabajo.",
                     textoAccion = "Nueva configuración", onAccion = acciones.nuevo,
                 )
             }
-            visibles.isEmpty() -> item {
+            visibles.isEmpty() && estado.perfiles.isNotEmpty() -> item {
                 EstadoVacio(Icons.Outlined.Search, "Sin resultados", "Prueba con otro nombre o IA.")
             }
             else -> items(visibles, key = { it.perfil.id }) { TarjetaEnBiblioteca(it, acciones) }

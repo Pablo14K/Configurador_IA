@@ -1,5 +1,6 @@
 package ia.configurador.app.ui.editor
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountTree
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -49,21 +51,29 @@ import ia.configurador.app.ui.componentes.ModoSeleccion
 import ia.configurador.app.ui.componentes.SeccionAvanzada
 import ia.configurador.app.ui.componentes.TarjetaSeleccionable
 import ia.configurador.motor.modelo.Perfil
+import ia.configurador.motor.reglas.LugarAviso
 
 @Composable
-internal fun PasoIa(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor, revisionAvanzado: Int) {
-    val (expandida, cambiarExpansion) = recordarExpansionAvanzada(estado.modoAvanzado, revisionAvanzado)
+internal fun PasoIa(
+    estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor, revisionAvanzado: Int, enfoque: EnfoqueAviso?,
+) {
+    val focoDestinos = enfoque?.takeIf { it.lugar == LugarAviso.Campo("destinosExtra") }
+    val (expandida, cambiarExpansion) = recordarExpansionAvanzada(
+        estado.modoAvanzado, revisionAvanzado, forzar = focoDestinos?.numero,
+    )
     OutlinedTextField(
         value = perfil.nombre, onValueChange = acciones.cambiarNombre,
-        label = { Text("Nombre (obligatorio)") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+        label = { Text("Nombre (obligatorio)") }, singleLine = true,
+        modifier = Modifier.fillMaxWidth().enfocarAviso(enfoque, LugarAviso.Campo("nombre")),
     )
     OutlinedTextField(
         value = perfil.descripcion, onValueChange = acciones.cambiarDescripcion,
         label = { Text("Descripción") },
         supportingText = { Text("Cuándo tiene que usar la IA estas reglas.") },
-        minLines = 2, modifier = Modifier.fillMaxWidth(),
+        minLines = 2, modifier = Modifier.fillMaxWidth().enfocarAviso(enfoque, LugarAviso.Campo("descripcion")),
     )
-    Text("Elige tu IA principal", style = MaterialTheme.typography.titleMedium)
+    Text("Elige tu IA principal", style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.enfocarAviso(enfoque, LugarAviso.Campo("destinoPrincipal")))
     for (ia in estado.catalogo.ias) {
         val destino = estado.catalogo.destinos.find { it.id == ia.destino }
         TarjetaSeleccionable(
@@ -81,8 +91,15 @@ internal fun PasoIa(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEdit
         expandida = expandida,
         onCambioExpandida = cambiarExpansion,
     ) {
-        destinosExtra.forEach { destino ->
-            Casilla(destino.nombre, destino.id in perfil.destinosExtra) { acciones.alternarDestinoExtra(destino.id) }
+        Column(Modifier.enfocarAviso(enfoque, LugarAviso.Campo("destinosExtra"))) {
+            destinosExtra.forEach { destino ->
+                Casilla(destino.nombre, destino.id in perfil.destinosExtra) { acciones.alternarDestinoExtra(destino.id) }
+            }
+            perfil.destinosExtra.filter { id -> estado.catalogo.destinos.none { it.id == id } }.forEach { id ->
+                TextButton(onClick = { acciones.alternarDestinoExtra(id) }) {
+                    Text("Quitar destino no disponible")
+                }
+            }
         }
     }
 }
@@ -90,12 +107,6 @@ internal fun PasoIa(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEdit
 @Composable
 internal fun PasoObjetivo(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor) {
     BannerAviso("Quitar un objetivo no deshace sus cambios. Para revertirlos, usa «Deshacer».")
-    if (estado.choques.isNotEmpty()) {
-        BannerAviso(
-            estado.choques.joinToString("\n") { it.mensaje }, titulo = "Selecciones reemplazadas",
-            textoAccion = "Deshacer", onAccion = acciones.deshacer,
-        )
-    }
     estado.catalogo.objetivos.forEach {
         TarjetaSeleccionable(
             titulo = it.titulo, descripcion = it.descripcion, icono = iconoCatalogo(it.icono),

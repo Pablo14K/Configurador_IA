@@ -3,6 +3,7 @@ package ia.configurador.app.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,6 +50,7 @@ fun PantallaInicio(viewModel: BibliotecaViewModel, acciones: AccionesBiblioteca,
             ))
         },
         onCerrarProblemas = viewModel::cerrarProblemasImportacion,
+        onImportarCompatible = viewModel::importarCompatible,
     )
 }
 
@@ -59,6 +61,7 @@ fun ContenidoInicio(
     onPlantillas: () -> Unit,
     onImportar: () -> Unit,
     onCerrarProblemas: () -> Unit = {},
+    onImportarCompatible: () -> Unit = {},
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -95,11 +98,24 @@ fun ContenidoInicio(
         }
     }
     if (estado.problemasImportacion.isNotEmpty()) {
+        val puedeImportar = estado.puedeImportarCompatible
         AlertDialog(
             onDismissRequest = onCerrarProblemas,
-            title = { Text("No se pudo importar") },
-            text = { Text(estado.problemasImportacion.joinToString("\n\n"), Modifier.verticalScroll(rememberScrollState())) },
-            confirmButton = { TextButton(onClick = onCerrarProblemas) { Text("Aceptar") } },
+            title = { Text(if (puedeImportar) "Revisa qué cambiará al importar" else "No se pudo importar el perfil") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
+                    estado.problemasImportacion.forEach { problema ->
+                        Text(if (puedeImportar) "• $problema" else problema)
+                    }
+                }
+            },
+            confirmButton = {
+                if (puedeImportar) TextButton(onClick = onImportarCompatible) { Text("Importar igual") }
+                else TextButton(onClick = onCerrarProblemas) { Text("Cerrar") }
+            },
+            dismissButton = {
+                if (puedeImportar) TextButton(onClick = onCerrarProblemas) { Text("Cancelar") }
+            },
         )
     }
 }

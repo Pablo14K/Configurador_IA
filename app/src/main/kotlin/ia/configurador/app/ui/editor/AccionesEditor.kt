@@ -1,9 +1,11 @@
 package ia.configurador.app.ui.editor
 
 import ia.configurador.motor.modelo.FormatoInstalador
+import ia.configurador.motor.modelo.FilaDelegacion
 import ia.configurador.motor.modelo.ModoHerramienta
 import ia.configurador.motor.modelo.Obligacion
 import ia.configurador.motor.modelo.ReglaPropia
+import ia.configurador.motor.reglas.Aviso
 import ia.configurador.motor.reglas.Conflicto
 import ia.configurador.motor.reglas.Sugerencia
 import kotlinx.serialization.json.JsonElement
@@ -12,6 +14,8 @@ data class AccionesEditor(
     val salir: () -> Unit = {},
     val irAlPaso: (Int) -> Unit = {},
     val deshacer: () -> Unit = {},
+    val deshacerAviso: (Long) -> Unit = {},
+    val borrarPerfilDanado: (() -> Unit)? = null,
     val rehacer: () -> Unit = {},
     val cambiarModoAvanzado: (Boolean) -> Unit = {},
     val cambiarNombre: (String) -> Unit = {},
@@ -19,19 +23,29 @@ data class AccionesEditor(
     val elegirIa: (String) -> Unit = {},
     val alternarDestinoExtra: (String) -> Unit = {},
     val alternarObjetivo: (String) -> Unit = {},
+    val quitarOpcion: (String) -> Unit = {},
     val cambiarOpcion: (String, JsonElement) -> Unit = { _, _ -> },
     val cambiarObligacion: (String, Obligacion) -> Unit = { _, _ -> },
     val resolverConflicto: (Conflicto, Boolean) -> Unit = { _, _ -> },
     val activarReferencia: (String, String?) -> Unit = { _, _ -> },
     val descartarSugerencia: (Sugerencia) -> Unit = {},
-    val agregarRegla: suspend (String, String, Obligacion) -> String? = { _, _, _ -> null },
-    val editarRegla: suspend (ReglaPropia) -> String? = { null },
+    val cambiarVariables: (Map<String, String>) -> Unit = {},
+    val cambiarPrioridades: (List<String>) -> Unit = {},
+    val cambiarDelegacion: (List<FilaDelegacion>) -> Unit = {},
+    val cambiarEdicion: (String, String) -> Unit = { _, _ -> },
+    val cambiarPorque: (String, String) -> Unit = { _, _ -> },
+    val cambiarNotas: (String, String) -> Unit = { _, _ -> },
+    val limpiarAvisoRegla: () -> Unit = {},
+    val agregarRegla: suspend (String, String, Obligacion) -> Aviso? = { _, _, _ -> null },
+    val editarRegla: suspend (ReglaPropia) -> Aviso? = { null },
     val borrarRegla: (String) -> Unit = {},
     val alternarHerramienta: (String) -> Unit = {},
     val cambiarInstalacion: (String, Boolean) -> Unit = { _, _ -> },
     val cambiarModoHerramienta: (String, ModoHerramienta) -> Unit = { _, _ -> },
     val cambiarModeloFijo: (String, String?) -> Unit = { _, _ -> },
     val cambiarRazonamientoFijo: (String, String?) -> Unit = { _, _ -> },
+    val cambiarCasoUso: (String, Int, String) -> Unit = { _, _, _ -> },
+    val cambiarNotaUso: (String, Int, String) -> Unit = { _, _, _ -> },
     val cambiarModeloUso: (String, Int, String) -> Unit = { _, _, _ -> },
     val cambiarRazonamientoUso: (String, Int, String) -> Unit = { _, _, _ -> },
     val cambiarFormatoInstalador: (FormatoInstalador) -> Unit = {},

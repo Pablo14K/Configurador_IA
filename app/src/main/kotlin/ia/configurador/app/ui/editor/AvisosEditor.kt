@@ -20,9 +20,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import ia.configurador.app.estado.EstadoEditor
-import ia.configurador.app.ui.componentes.BannerAviso
-import ia.configurador.app.ui.componentes.BannerConflicto
-import ia.configurador.app.ui.componentes.BannerSugerencia
+import ia.configurador.app.estado.tituloReferencia
+import ia.configurador.app.ui.componentes.TarjetaAviso
+import ia.configurador.motor.reglas.Aviso
+import ia.configurador.motor.reglas.CategoriaAviso
+import ia.configurador.motor.reglas.Gravedad
+import ia.configurador.motor.reglas.Conflicto
+import ia.configurador.motor.reglas.LugarAviso
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.motor.modelo.Catalogo
 import ia.configurador.motor.modelo.Opcion
@@ -31,32 +35,84 @@ import ia.configurador.motor.reglas.Sugerencia
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
+internal val EstadoEditor.avisos: List<Aviso>
+    get() = (exportacion?.avisos ?: resuelta?.avisos.orEmpty()) + avisosCombinacion
+
+private val EstadoEditor.avisosCombinacion: List<Aviso>
+    get() = choques.map {
+        Aviso(Gravedad.INFORMACION, CategoriaAviso.COMBINACION, "Cambio de selección", it.mensaje,
+            it.porque, it.comoSeArregla, LugarAviso.Opcion(it.opcionId))
+    } + otrosCambios
+
+private fun lugarReferencia(referencia: String): LugarAviso =
+    if (referencia.startsWith("herramienta:")) LugarAviso.Herramienta(referencia.substringAfter(':'))
+    else LugarAviso.Opcion(referencia.substringBefore('='))
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HojaAvisos(
     estado: EstadoEditor,
     acciones: AccionesEditor,
     activarReferencia: (String) -> Unit,
+    ir: (LugarAviso) -> Unit,
+    resolver: (Conflicto, Boolean) -> Unit,
     onCerrar: () -> Unit,
+    filtro: String? = null,
 ) {
-    val avisos = estado.exportacion?.avisos.orEmpty()
-    val resuelta = estado.resuelta
+    val combinacion = estado.avisosCombinacion
+    val avisos = when (filtro) {
+        null -> estado.avisos
+        "" -> combinacion
+        else -> estado.exportacion?.avisosPorArchivo?.get(filtro).orEmpty().map { it.aviso }.distinct()
+    }
     ModalBottomSheet(onDismissRequest = onCerrar) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(Espacio.md),
-            verticalArrangement = Arrangement.spacedBy(Espacio.md),
+            verticalArrangement = Arrangement.spacedBy(Espacio.sm),
         ) {
-            Text("Avisos de la configuración", style = MaterialTheme.typography.titleLarge)
-            if (resuelta?.conflictos.orEmpty().isEmpty() && resuelta?.faltantes.orEmpty().isEmpty() &&
-                estado.sugerencias.isEmpty() && avisos.isEmpty()
-            ) {
+            Text(when (filtro) {
+                null -> "Avisos de la configuración"
+                "" -> "Cambios en la configuración"
+                else -> filtro
+            }, style = MaterialTheme.typography.titleLarge)
+            val quedanEnlaces = filtro == null && (
+                !estado.resuelta?.conflictos.isNullOrEmpty() || !estado.resuelta?.faltantes.isNullOrEmpty() ||
+                    estado.sugerencias.isNotEmpty()
+                )
+            if (avisos.isEmpty() && !quedanEnlaces) {
                 Text(if (estado.calculando) "Revisando la configuración…" else "No hay avisos.")
             }
-            ConflictosYFaltantes(estado, acciones, activarReferencia)
-            estado.sugerencias.forEach { AvisoSugerencia(estado.catalogo, it, acciones, activarReferencia) }
-            avisos.forEach { BannerAviso(it.mensaje, titulo = "Aviso de exportación") }
+            for (gravedad in Gravedad.entries) {
+                val grupo = avisos.filter { it.gravedad == gravedad }
+                if (grupo.isEmpty()) continue
+                EncabezadoAvisos(when (gravedad) {
+                    Gravedad.ERROR -> "Errores"
+                    Gravedad.ADVERTENCIA -> "Advertencias"
+                    Gravedad.INFORMACION -> "Información"
+                })
+                grupo.forEach { aviso ->
+                    TarjetaAviso(aviso, buildList {
+                        aviso.lugar?.let { lugar -> add("Ir" to { ir(lugar) }) }
+                        if (aviso in combinacion) {
+                            estado.avisoAlMomento?.let { pendiente ->
+                                add("Deshacer" to { acciones.deshacerAviso(pendiente.id); onCerrar() })
+                            }
+                        }
+                    })
+                }
+            }
+            if (filtro == null) {
+                ConflictosYFaltantes(estado, acciones, activarReferencia, ir, resolver, conEncabezados = true)
+                if (estado.sugerencias.isNotEmpty()) EncabezadoAvisos("Sugerencias")
+                estado.sugerencias.forEach { AvisoSugerencia(estado.catalogo, it, acciones, activarReferencia, ir) }
+            }
         }
     }
+}
+
+@Composable
+private fun EncabezadoAvisos(titulo: String) {
+    Text(titulo, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -64,21 +120,36 @@ internal fun ConflictosYFaltantes(
     estado: EstadoEditor,
     acciones: AccionesEditor,
     activarReferencia: (String) -> Unit,
+    ir: (LugarAviso) -> Unit,
+    resolver: (Conflicto, Boolean) -> Unit = acciones.resolverConflicto,
+    conEncabezados: Boolean = false,
 ) {
     val catalogo = estado.catalogo
-    estado.resuelta?.conflictos.orEmpty().forEach { conflicto ->
-        BannerConflicto(
-            opcionA = catalogo.tituloReferencia(conflicto.a),
-            opcionB = catalogo.tituloReferencia(conflicto.b),
-            mensaje = conflicto.mensaje,
-            onQuedarseConA = { acciones.resolverConflicto(conflicto, true) },
-            onQuedarseConB = { acciones.resolverConflicto(conflicto, false) },
+    val conflictos = estado.resuelta?.conflictos.orEmpty()
+    val faltantes = estado.resuelta?.faltantes.orEmpty()
+    if (conEncabezados && conflictos.isNotEmpty()) EncabezadoAvisos("Conflictos")
+    conflictos.forEach { conflicto ->
+        val a = catalogo.tituloReferencia(conflicto.a)
+        val b = catalogo.tituloReferencia(conflicto.b)
+        TarjetaAviso(
+            Aviso(Gravedad.ERROR, CategoriaAviso.CONFLICTO, "Dos opciones chocan", conflicto.mensaje,
+                conflicto.porque, conflicto.comoSeArregla),
+            listOf(
+                "Quedarme con «$a»" to { resolver(conflicto, true) },
+                "Quedarme con «$b»" to { resolver(conflicto, false) },
+                "Ir" to { ir(lugarReferencia(conflicto.a)) },
+            ),
         )
     }
-    estado.resuelta?.faltantes.orEmpty().forEach { faltante ->
-        BannerAviso(
-            faltante.mensaje, titulo = "Falta una opción",
-            textoAccion = "Activar", onAccion = { activarReferencia(faltante.referencia) },
+    if (conEncabezados && faltantes.isNotEmpty()) EncabezadoAvisos("Opciones necesarias")
+    faltantes.forEach { faltante ->
+        TarjetaAviso(
+            Aviso(Gravedad.ADVERTENCIA, CategoriaAviso.FALTANTE, "Falta una opción", faltante.mensaje,
+                faltante.porque, faltante.comoSeArregla),
+            listOf(
+                "Activar" to { activarReferencia(faltante.referencia) },
+                "Ir" to { ir(lugarReferencia(faltante.referencia)) },
+            ),
         )
     }
 }
@@ -89,12 +160,16 @@ internal fun AvisoSugerencia(
     sugerencia: Sugerencia,
     acciones: AccionesEditor,
     activarReferencia: (String) -> Unit,
+    ir: (LugarAviso) -> Unit,
 ) {
-    BannerSugerencia(
-        titulo = catalogo.tituloReferencia(sugerencia.referencia),
-        mensaje = sugerencia.mensaje,
-        onActivar = { activarReferencia(sugerencia.referencia) },
-        onDescartar = { acciones.descartarSugerencia(sugerencia) },
+    TarjetaAviso(
+        Aviso(Gravedad.INFORMACION, CategoriaAviso.SUGERENCIA, catalogo.tituloReferencia(sugerencia.referencia),
+            sugerencia.mensaje, sugerencia.porque, sugerencia.comoSeArregla),
+        listOf(
+            "Activar" to { activarReferencia(sugerencia.referencia) },
+            "Ir" to { ir(lugarReferencia(sugerencia.referencia)) },
+            "Descartar" to { acciones.descartarSugerencia(sugerencia) },
+        ),
     )
 }
 
@@ -103,15 +178,6 @@ internal fun Catalogo.opcionDeReferencia(referencia: String): Opcion? =
 
 internal fun requiereTexto(opcion: Opcion): Boolean =
     opcion.tipo == TipoOpcion.TEXTO && (opcion.porDefecto as? JsonPrimitive)?.contentOrNull.isNullOrBlank()
-
-private fun Catalogo.tituloReferencia(referencia: String): String {
-    if (referencia.startsWith("herramienta:")) {
-        return herramientas.find { it.id == referencia.substringAfter(':') }?.nombre ?: referencia
-    }
-    val opcion = opcionDeReferencia(referencia) ?: return referencia
-    val valor = opcion.valores.find { it.id == referencia.substringAfter('=', "") }
-    return if (valor == null) opcion.titulo else "${opcion.titulo} · ${valor.titulo}"
-}
 
 @Composable
 internal fun DialogoActivarTexto(opcion: Opcion, onCerrar: () -> Unit, onActivar: (String) -> Unit) {

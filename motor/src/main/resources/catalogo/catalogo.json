@@ -75,9 +75,54 @@
       "orden": 140
     },
     {
+      "id": "planificacion",
+      "titulo": "Planificación",
+      "orden": 150
+    },
+    {
+      "id": "contexto",
+      "titulo": "Contexto y memoria",
+      "orden": 160
+    },
+    {
+      "id": "codigo",
+      "titulo": "Estilo de código",
+      "orden": 170
+    },
+    {
+      "id": "dependencias",
+      "titulo": "Dependencias y entorno",
+      "orden": 180
+    },
+    {
+      "id": "irreversibles",
+      "titulo": "Acciones irreversibles",
+      "orden": 190
+    },
+    {
+      "id": "documentacion",
+      "titulo": "Documentación",
+      "orden": 200
+    },
+    {
+      "id": "investigacion",
+      "titulo": "Investigación y fuentes",
+      "orden": 210
+    },
+    {
+      "id": "formato",
+      "titulo": "Formato de las respuestas",
+      "orden": 220
+    },
+    {
+      "id": "errores",
+      "titulo": "Errores y depuración",
+      "orden": 230
+    },
+    {
       "id": "propias",
       "titulo": "Reglas propias",
-      "orden": 150
+      "orden": 240
     }
   ],
   "modulos": [
@@ -219,6 +264,24 @@
           "avanzada": true,
           "ejemplo": "Portal de clientes y servicio de notificaciones",
           "seccion": "direccion"
+        },
+        {
+          "id": "identidad.glosario_del_proyecto",
+          "titulo": "Glosario del proyecto",
+          "ayuda": "Indica dónde puede encontrar el agente los nombres y significados que usa tu equipo.",
+          "tipo": "texto",
+          "porDefecto": null,
+          "reglas": [
+            {
+              "texto": "Antes de introducir o cambiar un término del dominio, se consulta el glosario en `{{valor}}` si existe. Se usa el término que corresponda al significado documentado."
+            }
+          ],
+          "avanzada": true,
+          "ejemplo": "docs/glosario.md",
+          "sugiere": [
+            "codigo.convenciones_del_proyecto",
+            "documentacion.idioma=proyecto"
+          ]
         }
       ]
     },
@@ -292,6 +355,21 @@
             {
               "texto": "Si dos indicaciones de igual prioridad obligan a cambios incompatibles, se citan ambas y se pide al usuario que elija antes de aplicar el cambio afectado."
             }
+          ]
+        },
+        {
+          "id": "prioridades.registrar_excepcion_acordada",
+          "titulo": "Registrar las excepciones acordadas",
+          "ayuda": "Deja constancia de qué regla cambia para la tarea y hasta dónde llega la excepción que acordaste.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Si el usuario acuerda una excepción a una regla de trabajo para una tarea, se registra la regla afectada, el alcance de la excepción y cuándo termina. En otros encargos se aplica el criterio habitual."
+            }
+          ],
+          "sugiere": [
+            "propias.registrar_decisiones"
           ]
         }
       ]
@@ -390,6 +468,22 @@
             {
               "texto": "Si el mismo encargo delegado falla dos verificaciones, el director toma esa parte. En modo arquitecto se rehace el diseño o se reformula el encargo para el ejecutor, manteniendo la separación entre ambos roles."
             }
+          ]
+        },
+        {
+          "id": "direccion.comprobar_integracion",
+          "titulo": "Comprobar el resultado integrado",
+          "ayuda": "Pide a quien dirige que revise cómo encajan las partes después de reunirlas.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Quien dirige comprueba el resultado integrado con una prueba del flujo que conecta las partes. Se incluye al menos una entrada que pase por el punto donde se unen los cambios."
+            }
+          ],
+          "sugiere": [
+            "herramientas.un_escritor_por_archivo",
+            "calidad.verificacion_proporcional"
           ]
         }
       ]
@@ -641,6 +735,25 @@
               ]
             }
           ]
+        },
+        {
+          "id": "delegacion.informe_maximo_lineas",
+          "titulo": "Máximo de líneas por informe delegado",
+          "ayuda": "Fija cuántas líneas puede devolver cada ayudante al cerrar su encargo.",
+          "tipo": "numero",
+          "porDefecto": null,
+          "reglas": [
+            {
+              "texto": "Cada encargo delegado pide un informe de hasta {{valor}} líneas con el resultado, las referencias y los pendientes. Los detalles adicionales se dejan como referencias consultables."
+            }
+          ],
+          "avanzada": true,
+          "minimo": 3,
+          "maximo": 30,
+          "paso": 1,
+          "sugiere": [
+            "delegacion.encargo_cerrado"
+          ]
         }
       ]
     },
@@ -714,6 +827,39 @@
             }
           ],
           "avanzada": true
+        },
+        {
+          "id": "herramientas.recuperar_encargo_activo",
+          "titulo": "Recuperar un encargo en curso",
+          "ayuda": "Consulta el estado de un encargo de la herramienta antes de volver a lanzarlo.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Si una herramienta devuelve un identificador de encargo, se conserva para consultar su estado y recuperar el resultado. Tras una interrupción se comprueba ese estado antes de lanzar un encargo equivalente."
+            }
+          ],
+          "avanzada": true,
+          "porque": "Volver a lanzar un encargo activo repite el gasto y puede duplicar una edición.",
+          "sugiere": [
+            "continuidad.guardar_encargo_en_curso"
+          ]
+        },
+        {
+          "id": "herramientas.consultas_solo_lectura",
+          "titulo": "Consultas externas en sólo lectura",
+          "ayuda": "Haz que los encargos de búsqueda o revisión devuelvan sus resultados sin editar archivos.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Las consultas externas de búsqueda, lectura y revisión se asignan en el modo de sólo lectura de la herramienta, si existe. Si ese modo no está disponible, la consulta se resuelve con un medio de lectura de la sesión."
+            }
+          ],
+          "avanzada": true,
+          "sugiere": [
+            "delegacion.verificador_no_arregla"
+          ]
         }
       ]
     },
@@ -870,6 +1016,22 @@
           "sugiere": [
             "calidad.medir_lo_que_dice"
           ]
+        },
+        {
+          "id": "consumo.limite_agentes_por_tarea",
+          "titulo": "Límite de agentes por tarea",
+          "ayuda": "Decide cuántos encargos a subagentes o herramientas de IA puedes iniciar por tarea, incluidos los reintentos.",
+          "tipo": "numero",
+          "porDefecto": null,
+          "reglas": [
+            {
+              "texto": "Se inician como máximo {{valor}} encargos a agentes o herramientas externas de IA por tarea, incluidos los reintentos. Al alcanzar el límite, se continúa en la sesión principal y se informa cualquier parte que siga bloqueada."
+            }
+          ],
+          "avanzada": true,
+          "minimo": 1,
+          "maximo": 20,
+          "paso": 1
         }
       ]
     },
@@ -961,6 +1123,37 @@
           ],
           "sugiere": [
             "calidad.verificacion_proporcional"
+          ]
+        },
+        {
+          "id": "calidad.casos_limite",
+          "titulo": "Comprobar casos límite",
+          "ayuda": "Cubre las entradas que cambian de comportamiento justo antes, en y después de un límite.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Para cada límite que introduzca o cambie el encargo, se comprueba el valor en el límite y los casos representativos a ambos lados. Si el cambio afecta colecciones o texto, se incluye la entrada vacía cuando sea válida para el flujo."
+            }
+          ],
+          "sugiere": [
+            "calidad.prueba_dos_direcciones"
+          ]
+        },
+        {
+          "id": "calidad.estado_base_de_pruebas",
+          "titulo": "Medir el estado inicial de las pruebas",
+          "ayuda": "Distingue un fallo que ya existía de uno introducido por la tarea.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de editar se ejecutan las pruebas del área afectada cuando el entorno lo permite y se registran los fallos existentes. Al cierre se comparan los resultados de las mismas pruebas."
+            }
+          ],
+          "porque": "Una comprobación inicial permite reconocer un fallo preexistente después de editar.",
+          "sugiere": [
+            "calidad.mostrar_resultado_pruebas"
           ]
         }
       ]
@@ -1116,6 +1309,30 @@
               "texto": "La entrega identifica el alcance que se llegó a revisar y cualquier archivo, flujo o comprobación prevista que haya quedado pendiente."
             }
           ]
+        },
+        {
+          "id": "comunicacion.avisar_espera_larga",
+          "titulo": "Avisar al empezar una espera larga",
+          "ayuda": "Si una herramienta tarda y no puedes seguir con otra parte, recibe un aviso al inicio de la espera.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Si no queda trabajo independiente y se prevé que una herramienta tardará al menos dos minutos, se avisa al iniciar la espera. Se indica qué operación está pendiente y el plazo estimado si se conoce."
+            }
+          ]
+        },
+        {
+          "id": "comunicacion.pendientes_accionables",
+          "titulo": "Pendientes con siguiente paso",
+          "ayuda": "Ve qué falta, qué impide terminarlo y quién puede dar el siguiente paso.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Si queda un pendiente al entregar, se indica qué resultado falta, qué lo impide y cuál es la siguiente acción. Se identifica a la persona que puede realizarla cuando haga falta su intervención."
+            }
+          ]
         }
       ]
     },
@@ -1204,6 +1421,36 @@
           ],
           "sugiere": [
             "preguntas.antes_de_apagar"
+          ]
+        },
+        {
+          "id": "preguntas.opciones_con_recomendacion",
+          "titulo": "Ofrecer opciones con una recomendación",
+          "ayuda": "Compara alternativas concretas y recibe una recomendación con su motivo.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Al pedir una decisión se presentan las alternativas viables y el efecto de cada una sobre el resultado. Se recomienda una con el motivo concreto por el que encaja mejor con el pedido."
+            }
+          ],
+          "sugiere": [
+            "investigacion.hechos_y_supuestos"
+          ]
+        },
+        {
+          "id": "preguntas.agrupar_decisiones",
+          "titulo": "Agrupar decisiones independientes",
+          "ayuda": "Responde juntas las preguntas que no dependen de la respuesta a otra.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "En un mismo punto de consulta se agrupan las decisiones que no dependan entre sí. Cada pregunta identifica la parte que afecta, y las preguntas dependientes se hacen al conocer la respuesta previa."
+            }
+          ],
+          "sugiere": [
+            "preguntas.opciones_con_recomendacion"
           ]
         }
       ]
@@ -1363,6 +1610,22 @@
           "sugiere": [
             "prioridades.convenciones_del_proyecto"
           ]
+        },
+        {
+          "id": "git.commits_de_un_proposito",
+          "titulo": "Commits pequeños con un solo propósito",
+          "ayuda": "Haz que cada commit se pueda revisar como una unidad con sus pruebas.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Si se crean commits, cada uno contiene un solo cambio de comportamiento o mantenimiento y las pruebas necesarias para revisarlo. Antes de confirmar se comprueba el diff preparado y se dejan fuera los cambios ajenos al propósito del commit."
+            }
+          ],
+          "avanzada": true,
+          "sugiere": [
+            "codigo.sin_refactor_fuera_de_alcance"
+          ]
         }
       ]
     },
@@ -1422,6 +1685,36 @@
             {
               "texto": "Si un registro o archivo autorizado contiene un valor sensible, se cita la ruta, la línea o el nombre del campo. Se oculta el valor antes de mostrar una salida o guardar un informe."
             }
+          ]
+        },
+        {
+          "id": "datos.anonimizar_ejemplos",
+          "titulo": "Anonimizar ejemplos",
+          "ayuda": "Conserva el formato de tus ejemplos sin mostrar personas, cuentas o registros reales.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "En ejemplos y capturas se usan valores ficticios en lugar de nombres, identificadores y otros datos personales. Si varios campos deben coincidir para ilustrar un caso, se mantiene la correspondencia entre los valores ficticios."
+            }
+          ],
+          "sugiere": [
+            "datos.ocultar_valores_en_salidas"
+          ]
+        },
+        {
+          "id": "datos.extracto_minimo_de_registros",
+          "titulo": "Compartir sólo el tramo pertinente de un registro",
+          "ayuda": "Pide un extracto que contenga el fallo sin volcar el registro entero.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Cuando se cite un registro, se extraen las líneas necesarias para mostrar el evento y su causa. Se revisa el extracto antes de adjuntarlo y se ocultan los campos privados."
+            }
+          ],
+          "sugiere": [
+            "datos.ocultar_valores_en_salidas"
           ]
         }
       ]
@@ -1518,6 +1811,40 @@
             }
           ],
           "avanzada": true
+        },
+        {
+          "id": "delicado.comprobar_reversion",
+          "titulo": "Comprobar cómo se recupera el estado anterior",
+          "ayuda": "Para cambios delicados, comprueba en un entorno de prueba que puedes recuperar el estado anterior.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Si un cambio en un área delicada requiere un plan de reversión, se ensaya la restauración en un entorno de prueba. Se documenta qué se restauró y cómo se comprobó el estado recuperado."
+            }
+          ],
+          "avanzada": true,
+          "requiere": [
+            "delicado.areas"
+          ]
+        },
+        {
+          "id": "delicado.comprobar_efectos_indirectos",
+          "titulo": "Probar los flujos que dependen del área",
+          "ayuda": "Comprueba tanto el flujo que cambiaste como otro que consuma sus resultados.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "En un cambio sobre un área delicada se identifica al menos un flujo que dependa del resultado y se comprueba que siga funcionando. Si no hay flujos dependientes, se registra cómo se verificó."
+            }
+          ],
+          "requiere": [
+            "delicado.areas"
+          ],
+          "sugiere": [
+            "calidad.casos_limite"
+          ]
         }
       ]
     },
@@ -1590,6 +1917,44 @@
           ],
           "requiere": [
             "continuidad.archivo_continuacion"
+          ]
+        },
+        {
+          "id": "continuidad.referencias_de_evidencia",
+          "titulo": "Enlazar la evidencia al dejar un hito",
+          "ayuda": "Deja referencias a los resultados de las pruebas para que puedas encontrarlos al retomar.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "En el archivo de continuación se enlaza la evidencia de cada hito completado mediante una ruta, un commit o el resultado de prueba correspondiente. Se comprueba que la referencia permita localizar el resultado."
+            }
+          ],
+          "avanzada": true,
+          "requiere": [
+            "continuidad.archivo_continuacion"
+          ],
+          "sugiere": [
+            "calidad.mostrar_resultado_pruebas"
+          ]
+        },
+        {
+          "id": "continuidad.verificar_base_al_retomar",
+          "titulo": "Comprobar la versión al retomar",
+          "ayuda": "Comprueba que la próxima sesión continúe sobre la versión y los archivos que quedaron registrados.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de reanudar una entrega interrumpida se comparan la versión o revisión de trabajo y los archivos modificados con el punto de continuación. Si difieren, se anota la diferencia y se repite la comprobación afectada antes de seguir."
+            }
+          ],
+          "avanzada": true,
+          "requiere": [
+            "continuidad.archivo_continuacion"
+          ],
+          "sugiere": [
+            "continuidad.retomar"
           ]
         }
       ]
@@ -1668,6 +2033,36 @@
               "texto": "Se comprueba cada afirmación de funcionamiento con el código o la pantalla correspondientes y cada cifra o norma con la fuente que la respalda. Se indican las afirmaciones pendientes de comprobar antes de publicar."
             }
           ]
+        },
+        {
+          "id": "entregables.nombre_con_fecha",
+          "titulo": "Fecha en el nombre del archivo",
+          "ayuda": "Identifica de qué día es cada archivo nuevo sin tener que abrirlo.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Los archivos finales nuevos llevan la fecha de entrega en formato AAAA-MM-DD antes de la extensión, salvo que se haya pedido un nombre fijo."
+            }
+          ],
+          "sugiere": [
+            "entregables.comprobar_apertura"
+          ]
+        },
+        {
+          "id": "entregables.comprobar_apertura",
+          "titulo": "Comprobar que el archivo final abre",
+          "ayuda": "Comprueba que puedes abrir el archivo entregado y que contiene lo previsto.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de entregar un archivo se abre con un lector compatible con su formato y se comprueba que contiene el material previsto. En un paquete se verifica que se pueda extraer y que estén presentes los archivos solicitados."
+            }
+          ],
+          "sugiere": [
+            "entregables.revision_visual"
+          ]
         }
       ]
     },
@@ -1717,6 +2112,941 @@
             }
           ],
           "avanzada": true
+        },
+        {
+          "id": "terceros.fijar_revision",
+          "titulo": "Fijar la revisión de las extensiones",
+          "ayuda": "Recupera la misma versión de una extensión cuando reinstales el entorno.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se registra la versión o revisión exacta de cada extensión instalada cuando el sistema de instalación permite fijarla. Se usa esa revisión al reproducir el entorno."
+            }
+          ],
+          "avanzada": true,
+          "sugiere": [
+            "terceros.revisar_antes_de_instalar"
+          ]
+        },
+        {
+          "id": "terceros.comprobar_carga",
+          "titulo": "Comprobar que la extensión se cargó",
+          "ayuda": "Confirma que puedes usar la extensión antes de confiarle parte del trabajo.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Tras instalar o actualizar una extensión se recarga la sesión cuando lo requiere la aplicación. Se comprueba que la extensión figura como disponible y que responde en una consulta de prueba."
+            }
+          ],
+          "sugiere": [
+            "terceros.fijar_revision"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "planificacion",
+      "titulo": "Planificación",
+      "descripcion": "Ordena el trabajo en pasos y define cómo comprobar que cada etapa quedó completa.",
+      "icono": "checklist",
+      "seccion": "planificacion",
+      "orden": 160,
+      "opciones": [
+        {
+          "id": "planificacion.plan_antes_de_cambiar",
+          "titulo": "Plan antes de editar",
+          "ayuda": "Antes de la primera edición, define qué vas a cambiar y cómo vas a comprobarlo.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de editar se identifican los componentes afectados, se ordenan los cambios previstos y se define cómo se comprobará el resultado."
+            }
+          ],
+          "sugiere": [
+            "planificacion.criterio_de_terminado"
+          ]
+        },
+        {
+          "id": "planificacion.lista_visible",
+          "titulo": "Lista de pasos visible",
+          "ayuda": "Consulta la lista de pasos al inicio y ve cómo avanza al cerrar cada tanda.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de empezar la ejecución se comparte una lista de pasos numerados. Al cerrar cada tanda se actualiza la lista visible con los pasos completados y los que siguen pendientes."
+            }
+          ],
+          "requiere": [
+            "planificacion.plan_antes_de_cambiar"
+          ],
+          "excluye": [
+            "comunicacion.estilo=silencioso"
+          ]
+        },
+        {
+          "id": "planificacion.confirmar_plan_grande",
+          "titulo": "Confirmar el plan en tareas grandes",
+          "ayuda": "Revisa el alcance y la verificación cuando el trabajo cruza módulos o necesita varias tandas.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Si el trabajo cruza módulos o requiere varias tandas, se presenta el plan con el alcance, las dependencias y las comprobaciones previstas. Se espera la confirmación del usuario antes de la primera edición."
+            }
+          ],
+          "requiere": [
+            "planificacion.plan_antes_de_cambiar"
+          ],
+          "sugiere": [
+            "preguntas.opciones_con_recomendacion"
+          ]
+        },
+        {
+          "id": "planificacion.dividir_en_tandas",
+          "titulo": "Dividir en tandas comprobables",
+          "ayuda": "Recibe avances que se pueden comprobar por etapa y retomar desde el último resultado.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se divide el trabajo de varias etapas en tandas con un resultado verificable. Se comprueba el resultado de cada tanda antes de iniciar otra que dependa de él."
+            }
+          ],
+          "porque": "Una tanda comprobada deja un punto de partida claro si se interrumpe la sesión.",
+          "sugiere": [
+            "planificacion.criterio_de_terminado",
+            "contexto.resumir_tanda"
+          ]
+        },
+        {
+          "id": "planificacion.criterio_de_terminado",
+          "titulo": "Definir cuándo está terminado",
+          "ayuda": "Fija antes de empezar qué resultado y qué evidencia necesitas para dar el trabajo por terminado.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de ejecutar se anota qué debe quedar entregado y qué condición observable permite aceptarlo. Al cierre se contrasta el resultado con esa condición."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contexto",
+      "titulo": "Contexto y memoria",
+      "descripcion": "Elige qué se lee primero, cuánto se lee y qué información se conserva para seguir.",
+      "icono": "memory",
+      "seccion": "contexto",
+      "orden": 170,
+      "opciones": [
+        {
+          "id": "contexto.archivos_clave",
+          "titulo": "Archivos que se leen primero",
+          "ayuda": "Indica las rutas de las guías o referencias que quieres que se consulten al comenzar.",
+          "tipo": "texto",
+          "porDefecto": null,
+          "reglas": [
+            {
+              "texto": "Al iniciar una tarea nueva se leen primero los archivos aplicables de la lista «{{valor}}», en el orden indicado."
+            }
+          ],
+          "avanzada": true,
+          "ejemplo": "README.md, docs/arquitectura.md",
+          "sugiere": [
+            "codigo.convenciones_del_proyecto"
+          ]
+        },
+        {
+          "id": "contexto.evitar_relecturas",
+          "titulo": "Reutilizar lo ya leído",
+          "ayuda": "Aprovecha las notas y referencias de la sesión mientras los archivos sigan iguales.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se reutilizan las notas y referencias de la lectura anterior. Se vuelve a abrir el tramo pertinente si cambió la fuente, faltan datos o hay que comprobar una afirmación."
+            }
+          ],
+          "porque": "Reutilizar las referencias conserva espacio de contexto para los archivos que sí cambiaron."
+        },
+        {
+          "id": "contexto.resumir_tanda",
+          "titulo": "Resumen al cerrar una tanda",
+          "ayuda": "Conserva en pocas líneas qué se comprobó, qué decidiste y cuál es el siguiente paso.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Al cerrar una tanda se condensa el contexto de trabajo en un resumen con los resultados verificados, las referencias, las decisiones vigentes y el siguiente paso."
+            }
+          ],
+          "sugiere": [
+            "continuidad.archivo_continuacion"
+          ]
+        },
+        {
+          "id": "contexto.compactar_entre_tandas",
+          "titulo": "Compactar en un punto de continuidad",
+          "ayuda": "Prepara un resumen antes de compactar cuando el contexto se acerque al límite.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Si el contexto se acerca al límite, se prepara un resumen con las decisiones, la evidencia y lo pendiente. Si la herramienta permite compactar, se hace al cerrar una tanda, tras resolver las consultas de consumo que correspondan. Se verifica que el resumen siga disponible antes de continuar."
+            }
+          ],
+          "requiere": [
+            "contexto.resumir_tanda"
+          ]
+        },
+        {
+          "id": "contexto.archivo_memoria",
+          "titulo": "Archivo de memoria del proyecto",
+          "ayuda": "Indica dónde quieres conservar las decisiones y referencias reutilizables entre tareas.",
+          "tipo": "texto",
+          "porDefecto": null,
+          "reglas": [
+            {
+              "texto": "Al iniciar se consulta el archivo de memoria `{{valor}}` si existe. Al cerrar se registran allí las decisiones estables y las referencias comprobadas que puedan servir en otras tareas."
+            }
+          ],
+          "avanzada": true,
+          "ejemplo": "docs/MEMORIA.md",
+          "sugiere": [
+            "datos.sin_credenciales_en_repo",
+            "propias.registrar_decisiones"
+          ]
+        },
+        {
+          "id": "contexto.maximo_lineas_por_lectura",
+          "titulo": "Líneas por lectura de archivos grandes",
+          "ayuda": "Elige cuántas líneas se leen de una vez al examinar un archivo grande.",
+          "tipo": "numero",
+          "porDefecto": null,
+          "reglas": [
+            {
+              "texto": "Si un archivo supera {{valor}} líneas, se localiza primero el tramo pertinente con una búsqueda o un índice y se lee en bloques de hasta ese tamaño. Cuando se requiere una lectura completa, se recorren todos los bloques en orden."
+            }
+          ],
+          "avanzada": true,
+          "minimo": 50,
+          "maximo": 2000,
+          "paso": 50,
+          "sugiere": [
+            "contexto.evitar_relecturas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "codigo",
+      "titulo": "Estilo de código",
+      "descripcion": "Ajusta el alcance de las ediciones y las convenciones que se aplican al código.",
+      "icono": "code",
+      "seccion": "codigo",
+      "orden": 180,
+      "opciones": [
+        {
+          "id": "codigo.convenciones_del_proyecto",
+          "titulo": "Seguir las convenciones del código",
+          "ayuda": "Mantén la estructura y el estilo que ya usa la parte del proyecto que vas a cambiar.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de editar código se consultan las convenciones del proyecto y un ejemplo del mismo componente. Se siguen sus patrones de nombres, estructura y manejo de errores."
+            }
+          ],
+          "sugiere": [
+            "codigo.formatear_y_lint"
+          ]
+        },
+        {
+          "id": "codigo.cambio_minimo",
+          "titulo": "El cambio más pequeño que resuelve la tarea",
+          "ayuda": "Limita las ediciones a lo necesario para cumplir el pedido y comprobarlo.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se elige el cambio que cumple los criterios de aceptación con menos elementos afectados. Si hace falta ampliar su alcance para conservar un comportamiento, se identifica esa dependencia antes de editarla."
+            }
+          ],
+          "sugiere": [
+            "codigo.sin_refactor_fuera_de_alcance"
+          ]
+        },
+        {
+          "id": "codigo.sin_refactor_fuera_de_alcance",
+          "titulo": "Refactorizar dentro del alcance",
+          "ayuda": "Mantén el diff centrado en el pedido y recibe por separado las mejoras ajenas a él.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se limitan los refactores, renombrados y ajustes de formato a lo que exige el encargo. Las mejoras ajenas detectadas se pueden señalar al cierre sin incluirlas en el cambio."
+            }
+          ],
+          "sugiere": [
+            "git.commits_de_un_proposito"
+          ]
+        },
+        {
+          "id": "codigo.idioma",
+          "titulo": "Idioma de nombres y comentarios",
+          "ayuda": "Elige el idioma de los nombres y comentarios nuevos en el código.",
+          "tipo": "unica",
+          "porDefecto": null,
+          "valores": [
+            {
+              "id": "proyecto",
+              "titulo": "El del proyecto",
+              "ayuda": "Conserva el idioma que ya usa el componente.",
+              "reglas": [
+                {
+                  "texto": "En nombres y comentarios nuevos se sigue el idioma que usa el componente. Los identificadores de interfaces existentes se conservan."
+                }
+              ]
+            },
+            {
+              "id": "espanol",
+              "titulo": "Español",
+              "ayuda": "Escribe en español los nombres y comentarios nuevos que controles.",
+              "reglas": [
+                {
+                  "texto": "Los nombres de dominio y los comentarios nuevos se escriben en español. Se conservan los identificadores exigidos por interfaces, librerías y convenciones del lenguaje."
+                }
+              ]
+            },
+            {
+              "id": "ingles",
+              "titulo": "Inglés",
+              "ayuda": "Escribe en inglés los nombres y comentarios nuevos que controles.",
+              "reglas": [
+                {
+                  "texto": "Los nombres de dominio y los comentarios nuevos se escriben en inglés. Se conservan los identificadores exigidos por interfaces, librerías y convenciones del lenguaje."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "codigo.formatear_y_lint",
+          "titulo": "Formato y linter antes de entregar",
+          "ayuda": "Comprueba el formato y el análisis estático con las herramientas configuradas en el proyecto.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de entregar se ejecutan el formateador y el linter configurados para el alcance editado. Si alguno no está disponible o queda un hallazgo sin resolver, se identifica al cierre."
+            }
+          ],
+          "avanzada": true,
+          "sugiere": [
+            "errores.no_silenciar_fallos"
+          ]
+        },
+        {
+          "id": "codigo.sin_codigo_muerto",
+          "titulo": "Quitar código muerto del cambio",
+          "ayuda": "Evita que el cambio deje ramas, importaciones o bloques comentados que ya no se usan.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "En el diff se comprueba si quedaron importaciones, funciones o ramas sin uso a raíz de la edición. Se retiran los restos confirmados y los bloques comentados que sólo guardan versiones anteriores."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dependencias",
+      "titulo": "Dependencias y entorno",
+      "descripcion": "Define cómo se incorporan librerías y cómo se prepara un entorno reproducible.",
+      "icono": "build",
+      "seccion": "dependencias",
+      "orden": 190,
+      "opciones": [
+        {
+          "id": "dependencias.consultar_nuevas",
+          "titulo": "Consultar antes de sumar dependencias",
+          "ayuda": "Decide si incorporas una librería o herramienta nueva después de conocer su función y su alternativa.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de incorporar una dependencia directa al proyecto se presenta su uso, su costo de mantenimiento y una alternativa con lo que ya está disponible, si existe. Se espera la decisión del usuario."
+            }
+          ],
+          "sugiere": [
+            "dependencias.preferir_estandar",
+            "preguntas.opciones_con_recomendacion"
+          ]
+        },
+        {
+          "id": "dependencias.preferir_estandar",
+          "titulo": "Preferir la biblioteca estándar",
+          "ayuda": "Aprovecha las funciones del lenguaje cuando cubran el comportamiento que necesitas.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se prefiere la biblioteca estándar si cubre el comportamiento requerido en las versiones que admite el proyecto."
+            }
+          ],
+          "obligacion": "preferentemente",
+          "porque": "Cada dependencia nueva agrega una versión que instalar y mantener."
+        },
+        {
+          "id": "dependencias.fijar_versiones",
+          "titulo": "Fijar versiones reproducibles",
+          "ayuda": "Conserva la misma resolución de dependencias al reinstalar el proyecto.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Cuando cambien dependencias, se fijan las versiones con el mecanismo del proyecto. Se actualiza el archivo de bloqueo cuando se usa y se incluye con el manifiesto en la entrega."
+            }
+          ],
+          "avanzada": true,
+          "sugiere": [
+            "dependencias.reproducir_con_un_comando"
+          ]
+        },
+        {
+          "id": "dependencias.sin_configuracion_global",
+          "titulo": "Mantener la configuración global",
+          "ayuda": "Prepara el entorno dentro del proyecto o en un entorno aislado.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se preparan las herramientas y variables en el proyecto, el entorno aislado o el proceso que las necesita. Se conservan la configuración global del sistema y los perfiles de la terminal."
+            }
+          ],
+          "avanzada": true,
+          "sugiere": [
+            "dependencias.reproducir_con_un_comando"
+          ]
+        },
+        {
+          "id": "dependencias.reproducir_con_un_comando",
+          "titulo": "Reproducir el entorno con un comando",
+          "ayuda": "Recibe un comando probado para preparar el entorno desde el estado inicial indicado.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se usa el punto de entrada de preparación del proyecto para instalar lo necesario con un solo comando. Se comprueba desde un entorno limpio y se indican los prerrequisitos, el comando y el resultado."
+            }
+          ],
+          "avanzada": true,
+          "sugiere": [
+            "dependencias.fijar_versiones"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "irreversibles",
+      "titulo": "Acciones irreversibles",
+      "descripcion": "Define cuándo se pide confirmación, se hace un respaldo o se simula una operación.",
+      "icono": "delete_forever",
+      "seccion": "irreversibles",
+      "orden": 200,
+      "opciones": [
+        {
+          "id": "irreversibles.confirmar_borrado",
+          "titulo": "Confirmar antes de borrar",
+          "ayuda": "Revisa qué archivos o datos se perderán antes de confirmar su eliminación.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de borrar archivos o datos se informa qué elementos se eliminarán y qué opción de recuperación existe. Se espera la confirmación explícita del usuario antes de ejecutar el borrado."
+            }
+          ],
+          "sugiere": [
+            "irreversibles.simular_primero"
+          ]
+        },
+        {
+          "id": "irreversibles.sin_force_push",
+          "titulo": "Preservar el historial publicado",
+          "ayuda": "Conserva los commits que otras personas ya pudieron descargar.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Quedan prohibidos `git push --force`, sus variantes y cualquier reescritura de commits publicados."
+            }
+          ],
+          "avanzada": true,
+          "sugiere": [
+            "git.integrar_sin_reescribir"
+          ]
+        },
+        {
+          "id": "irreversibles.migracion_con_respaldo",
+          "titulo": "Confirmación y respaldo para migraciones",
+          "ayuda": "Revisa qué cambia en los datos o el esquema y cómo puedes restaurarlos antes de aplicar la migración.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de aplicar una migración o un cambio de esquema se informa el alcance, el impacto y el procedimiento de restauración, y se espera la confirmación del usuario. Antes de ejecutar el cambio se crea y comprueba el respaldo correspondiente."
+            }
+          ],
+          "avanzada": true,
+          "sugiere": [
+            "irreversibles.simular_primero",
+            "delicado.comprobar_reversion"
+          ]
+        },
+        {
+          "id": "irreversibles.produccion_con_pedido",
+          "titulo": "Producción sólo con pedido explícito",
+          "ayuda": "Decide qué operación se realiza en producción antes de que el agente la ejecute.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se comprueba el destino antes de operar en producción. Toda operación sobre producción requiere un pedido explícito del usuario que abarque la acción y el entorno."
+            }
+          ],
+          "sugiere": [
+            "irreversibles.migracion_con_respaldo"
+          ]
+        },
+        {
+          "id": "irreversibles.simular_primero",
+          "titulo": "Simular antes de una acción irreversible",
+          "ayuda": "Revisa los efectos previstos con el modo de simulación cuando esté disponible.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de ejecutar una operación irreversible se usa el modo de simulación documentado, si existe. Se revisan los elementos afectados y se mantiene la confirmación cuando corresponda."
+            }
+          ],
+          "avanzada": true,
+          "porque": "La simulación permite detectar un destino inesperado antes de modificarlo."
+        }
+      ]
+    },
+    {
+      "id": "documentacion",
+      "titulo": "Documentación",
+      "descripcion": "Define qué se actualiza, cómo se explican las decisiones y en qué idioma se escribe.",
+      "icono": "menu_book",
+      "seccion": "documentacion",
+      "orden": 210,
+      "opciones": [
+        {
+          "id": "documentacion.actualizar_afectada",
+          "titulo": "Actualizar la documentación afectada",
+          "ayuda": "Mantén al día las instrucciones que tu cambio vuelva incorrectas.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se actualizan en la misma entrega los pasos, ejemplos o referencias de la documentación que el cambio deja desactualizados. Se comprueban contra el comportamiento entregado."
+            }
+          ],
+          "sugiere": [
+            "documentacion.ejemplos_de_uso"
+          ]
+        },
+        {
+          "id": "documentacion.registro_de_cambios",
+          "titulo": "Registrar cambios para el usuario",
+          "ayuda": "Añade al historial una entrada sobre las novedades que cambian cómo se usa el proyecto.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Si cambia un comportamiento visible, se añade una entrada al registro de cambios en el formato del proyecto. Se describe qué cambió y si el usuario debe ajustar algún paso."
+            }
+          ],
+          "sugiere": [
+            "git.version_y_registro"
+          ]
+        },
+        {
+          "id": "documentacion.decisiones_con_motivo",
+          "titulo": "Documentar decisiones y motivos",
+          "ayuda": "Deja una explicación que permita entender por qué se tomó una decisión de diseño.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Para cada decisión de diseño con efectos duraderos se registra qué se eligió, qué alternativa se consideró y qué evidencia respaldó la elección."
+            }
+          ],
+          "sugiere": [
+            "investigacion.hechos_y_supuestos"
+          ]
+        },
+        {
+          "id": "documentacion.ejemplos_de_uso",
+          "titulo": "Incluir ejemplos de uso comprobados",
+          "ayuda": "Recibe un ejemplo que puedas seguir desde los requisitos hasta el resultado esperado.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Al documentar una función o una interfaz se incluye un ejemplo mínimo con sus entradas y el resultado esperado. Se comprueba el ejemplo con la versión que se documenta."
+            }
+          ],
+          "sugiere": [
+            "datos.anonimizar_ejemplos"
+          ]
+        },
+        {
+          "id": "documentacion.idioma",
+          "titulo": "Idioma de la documentación",
+          "ayuda": "Elige el idioma de los textos de documentación que se escriban o actualicen.",
+          "tipo": "unica",
+          "porDefecto": null,
+          "valores": [
+            {
+              "id": "proyecto",
+              "titulo": "El del proyecto",
+              "ayuda": "Conserva el idioma de la documentación que estás ampliando.",
+              "reglas": [
+                {
+                  "texto": "Las páginas nuevas siguen el idioma del resto de la documentación. Las ediciones siguen el idioma de la página que se actualiza."
+                }
+              ]
+            },
+            {
+              "id": "espanol",
+              "titulo": "Español neutro",
+              "ayuda": "Recibe en español neutro los textos nuevos y las actualizaciones.",
+              "reglas": [
+                {
+                  "texto": "Los textos nuevos y las actualizaciones de documentación se redactan en español neutro. Se conservan los nombres técnicos que deban coincidir con la interfaz o el código."
+                }
+              ]
+            },
+            {
+              "id": "ingles",
+              "titulo": "Inglés",
+              "ayuda": "Recibe en inglés los textos nuevos y las actualizaciones.",
+              "reglas": [
+                {
+                  "texto": "Los textos nuevos y las actualizaciones de documentación se redactan en inglés. Se conservan los nombres técnicos que deban coincidir con la interfaz o el código."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "investigacion",
+      "titulo": "Investigación y fuentes",
+      "descripcion": "Elige cómo se comprueban y citan los datos de una investigación.",
+      "icono": "travel_explore",
+      "seccion": "investigacion",
+      "orden": 220,
+      "opciones": [
+        {
+          "id": "investigacion.citar_cada_dato",
+          "titulo": "Enlazar la fuente de cada dato",
+          "ayuda": "Encuentra la página que respalda cada dato que aparece en el resultado.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Cada dato verificable de una investigación se cita junto al enlace directo a la página, tabla o documento que lo respalda."
+            }
+          ],
+          "porque": "La portada de un sitio no permite comprobar una cifra publicada en otra página.",
+          "sugiere": [
+            "investigacion.preferir_oficial",
+            "investigacion.fecha_de_consulta"
+          ]
+        },
+        {
+          "id": "investigacion.preferir_oficial",
+          "titulo": "Preferir documentación oficial",
+          "ayuda": "Usa fuentes originales y comprueba que correspondan a la versión o al ámbito de tu consulta.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se prefiere la documentación oficial o la publicación original que corresponda a la versión y al ámbito consultados. Si se usa una fuente secundaria, se identifica como tal."
+            }
+          ],
+          "obligacion": "preferentemente"
+        },
+        {
+          "id": "investigacion.hechos_y_supuestos",
+          "titulo": "Distinguir hechos de supuestos",
+          "ayuda": "Identifica qué está comprobado y qué depende de una inferencia o información pendiente.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se separan los hechos comprobados de los supuestos y las inferencias. Para cada supuesto que afecte la conclusión se indica qué dato permitiría confirmarlo."
+            }
+          ],
+          "sugiere": [
+            "investigacion.citar_cada_dato"
+          ]
+        },
+        {
+          "id": "investigacion.no_inventar_apis",
+          "titulo": "Comprobar APIs, opciones y comandos",
+          "ayuda": "Recibe nombres y ejemplos que existan en la versión con la que trabajas.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Antes de proponer una API, una opción o un comando se comprueba que exista en el código, la ayuda de la versión instalada o su documentación. Si no se puede confirmar, se indica qué quedó pendiente."
+            }
+          ],
+          "porque": "Una opción válida en otra versión puede fallar al copiar el ejemplo."
+        },
+        {
+          "id": "investigacion.fecha_de_consulta",
+          "titulo": "Fechar los datos que cambian rápido",
+          "ayuda": "Ve cuándo se verificaron precios, límites de uso o versiones disponibles.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Junto a cada dato que cambia con frecuencia, como un precio, un límite de uso o la última versión disponible, se indica la fecha de consulta de la fuente."
+            }
+          ],
+          "requiere": [
+            "investigacion.citar_cada_dato"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formato",
+      "titulo": "Formato de las respuestas",
+      "descripcion": "Ajusta la extensión y la presentación de las respuestas.",
+      "icono": "format_align_left",
+      "seccion": "formato",
+      "orden": 230,
+      "opciones": [
+        {
+          "id": "formato.largo",
+          "titulo": "Largo de las respuestas",
+          "ayuda": "Elige cuánto detalle quieres en la respuesta final.",
+          "tipo": "unica",
+          "porDefecto": null,
+          "valores": [
+            {
+              "id": "minimo",
+              "titulo": "Mínimo",
+              "ayuda": "Recibe el resultado y el siguiente paso si hace falta.",
+              "reglas": [
+                {
+                  "texto": "Se responde con el resultado y, si corresponde, el siguiente paso imprescindible. Se conservan los datos que el usuario pidió y los avisos necesarios para actuar."
+                }
+              ],
+              "excluye": [
+                "comunicacion.estilo=didactico"
+              ]
+            },
+            {
+              "id": "breve",
+              "titulo": "Breve",
+              "ayuda": "Recibe el resultado, la comprobación principal y los pendientes importantes.",
+              "reglas": [
+                {
+                  "texto": "Se presenta el resultado, la evidencia principal y los pendientes que afecten el uso de la entrega. Se omite la cronología del trabajo cuando no aporta al resultado."
+                }
+              ]
+            },
+            {
+              "id": "detallado",
+              "titulo": "Detallado",
+              "ayuda": "Recibe los motivos de las decisiones y los pasos para verificar el resultado.",
+              "reglas": [
+                {
+                  "texto": "Se presenta primero el resultado y después las decisiones que lo explican, las comprobaciones que se puedan repetir y los límites de la evidencia."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "formato.estructura_cuando_ayuda",
+          "titulo": "Títulos y listas cuando ordenan",
+          "ayuda": "Usa títulos para separar temas y listas para leer pasos o elementos por separado.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se usan títulos para separar temas distintos y listas para enumerar pasos o elementos comparables. Una idea que cabe en un párrafo se presenta como tal."
+            }
+          ]
+        },
+        {
+          "id": "formato.bloques_con_lenguaje",
+          "titulo": "Lenguaje en los bloques de código",
+          "ayuda": "Distingue de un vistazo los comandos, el código y las salidas copiables.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Los bloques de código indican su lenguaje o consola en Markdown. Las salidas de ejemplo se muestran en un bloque de texto aparte de los comandos."
+            }
+          ],
+          "sugiere": [
+            "investigacion.no_inventar_apis"
+          ]
+        },
+        {
+          "id": "formato.tablas_para_comparar",
+          "titulo": "Tablas para comparar",
+          "ayuda": "Compara varias opciones bajo los mismos criterios en una sola vista.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se usa una tabla cuando hay varias alternativas y todas se pueden comparar con los mismos criterios. Cada columna representa un criterio con datos disponibles para las alternativas."
+            }
+          ]
+        },
+        {
+          "id": "formato.sin_emojis",
+          "titulo": "Respuestas sin emojis",
+          "ayuda": "Recibe texto sin emojis añadidos por el agente.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Las respuestas se redactan sin añadir emojis. Se conserva el contenido original cuando se cita literalmente."
+            }
+          ]
+        },
+        {
+          "id": "formato.rutas_con_linea",
+          "titulo": "Referencias con archivo y línea",
+          "ayuda": "Ve la ubicación exacta cuando una respuesta menciona un fragmento del proyecto.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Al citar un fragmento concreto del proyecto, se incluye su ruta relativa y el número de línea con el formato `archivo:línea`, comprobados en la versión revisada."
+            }
+          ],
+          "avanzada": true,
+          "sugiere": [
+            "calidad.verificar_hallazgos"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "errores",
+      "titulo": "Errores y depuración",
+      "descripcion": "Define cómo se reproduce un fallo, se comprueba su causa y se conserva la prueba.",
+      "icono": "bug_report",
+      "seccion": "errores",
+      "orden": 240,
+      "opciones": [
+        {
+          "id": "errores.reproducir_antes",
+          "titulo": "Reproducir el fallo antes de corregir",
+          "ayuda": "Comprueba que el síntoma aparece con pasos repetibles antes de cambiar el código.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de intentar una corrección se reproduce el fallo en un entorno de prueba y se anotan la entrada, los pasos y el resultado. Si no se reproduce, se indica qué se probó y qué información falta."
+            }
+          ],
+          "sugiere": [
+            "errores.leer_mensaje_completo",
+            "errores.prueba_que_reproduce"
+          ]
+        },
+        {
+          "id": "errores.leer_mensaje_completo",
+          "titulo": "Leer el mensaje de error completo",
+          "ayuda": "Revisa la causa y el contexto del error antes de decidir qué probar.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se lee el mensaje completo y, cuando existen, la cadena de causas y la traza. Se identifica la operación que falló y la primera ubicación del proyecto relacionada con ella."
+            }
+          ],
+          "sugiere": [
+            "errores.buscar_causa_raiz"
+          ]
+        },
+        {
+          "id": "errores.buscar_causa_raiz",
+          "titulo": "Comprobar la causa raíz",
+          "ayuda": "Sigue los datos desde el síntoma hasta la condición que desencadena el fallo.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se sigue el flujo desde el síntoma hasta la primera condición incorrecta que lo explica. Se comprueba esa relación con una prueba, una traza o la lectura del código antes de elegir el arreglo."
+            }
+          ],
+          "sugiere": [
+            "errores.una_hipotesis_por_vez"
+          ]
+        },
+        {
+          "id": "errores.no_silenciar_fallos",
+          "titulo": "Conservar visibles los errores y las pruebas fallidas",
+          "ayuda": "Mantén visibles los fallos para saber qué se corrigió y qué queda pendiente.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se mantiene visible el error original hasta corregir su causa o registrar el pendiente. Se conservan activas las pruebas que fallan y se informa su resultado al cierre."
+            }
+          ],
+          "sugiere": [
+            "calidad.mostrar_resultado_pruebas"
+          ]
+        },
+        {
+          "id": "errores.una_hipotesis_por_vez",
+          "titulo": "Probar una hipótesis por vez",
+          "ayuda": "Cambia una condición por intento para saber qué modifica el resultado.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "En cada intento se formula una hipótesis y se cambia sólo la condición necesaria para probarla, manteniendo las demás constantes. Se registra si el resultado la confirma o la descarta."
+            }
+          ],
+          "porque": "Si cambian varias condiciones a la vez, el resultado no identifica cuál causó el fallo."
+        },
+        {
+          "id": "errores.prueba_que_reproduce",
+          "titulo": "Conservar la prueba que reproduce el fallo",
+          "ayuda": "Deja una comprobación repetible junto al arreglo para detectar si el fallo vuelve.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se incorpora al conjunto de pruebas un caso que reproduce el fallo original. Si no puede automatizarse, se dejan los pasos, la entrada y el resultado esperado para repetirlo."
+            }
+          ],
+          "sugiere": [
+            "calidad.prueba_dos_direcciones"
+          ]
         }
       ]
     },
@@ -1726,7 +3056,7 @@
       "descripcion": "Da a las indicaciones que agregues el mismo lugar que a las del catálogo.",
       "icono": "edit_note",
       "seccion": "propias",
-      "orden": 160,
+      "orden": 250,
       "opciones": [
         {
           "id": "propias.nota",
@@ -1763,6 +3093,36 @@
               "texto": "Se registra como regla propia una decisión de trabajo cuando el usuario confirma que se aplica a tareas futuras. Los pedidos limitados a un encargo quedan en el registro de ese encargo."
             }
           ]
+        },
+        {
+          "id": "propias.delimitar_aplicacion",
+          "titulo": "Indicar cuándo se aplica una regla propia",
+          "ayuda": "Define el tipo de tarea o la etapa en la que quieres que se aplique cada indicación.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Cada regla propia que se agregue indica la situación que la activa y qué comportamiento se espera cuando se cumple esa condición."
+            }
+          ],
+          "sugiere": [
+            "propias.registrar_decisiones"
+          ]
+        },
+        {
+          "id": "propias.ejemplo_para_regla",
+          "titulo": "Añadir un ejemplo a las reglas ambiguas",
+          "ayuda": "Aclara con un caso concreto qué debe pasar cuando una regla propia deje lugar a dudas.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Si una regla propia admite varias interpretaciones, se añade un ejemplo breve de una situación en la que aplica y del resultado esperado. Se actualiza el ejemplo si cambia la regla."
+            }
+          ],
+          "sugiere": [
+            "propias.delimitar_aplicacion"
+          ]
         }
       ]
     }
@@ -1786,7 +3146,13 @@
         "consumo.calidad_no_se_negocia": true,
         "consumo.razonamiento_preferido": "low",
         "comunicacion.estilo": "resumido",
-        "comunicacion.formato_resultados": "lista_breve"
+        "comunicacion.formato_resultados": "lista_breve",
+        "contexto.evitar_relecturas": true,
+        "contexto.resumir_tanda": true,
+        "contexto.compactar_entre_tandas": true,
+        "consumo.limite_agentes_por_tarea": 6,
+        "delegacion.informe_maximo_lineas": 8,
+        "formato.largo": "breve"
       }
     },
     {
@@ -1808,7 +3174,13 @@
           "hallazgos",
           "resumen"
         ],
-        "comunicacion.citar_alcance_revisado": true
+        "comunicacion.citar_alcance_revisado": true,
+        "calidad.casos_limite": true,
+        "calidad.estado_base_de_pruebas": true,
+        "errores.reproducir_antes": true,
+        "errores.buscar_causa_raiz": true,
+        "formato.rutas_con_linea": true,
+        "investigacion.hechos_y_supuestos": true
       }
     },
     {
@@ -1828,7 +3200,11 @@
         "comunicacion.que_decir_al_entregar": [
           "resumen"
         ],
-        "preguntas.cuando": "solo_bloqueante"
+        "preguntas.cuando": "solo_bloqueante",
+        "contexto.evitar_relecturas": true,
+        "codigo.cambio_minimo": true,
+        "comunicacion.avisar_espera_larga": true,
+        "formato.largo": "minimo"
       }
     },
     {
@@ -1846,7 +3222,11 @@
         "calidad.verificar_hallazgos": true,
         "calidad.verificacion_proporcional": true,
         "comunicacion.estilo": "resumido",
-        "preguntas.cuando": "solo_bloqueante"
+        "preguntas.cuando": "solo_bloqueante",
+        "planificacion.plan_antes_de_cambiar": true,
+        "planificacion.criterio_de_terminado": true,
+        "codigo.convenciones_del_proyecto": true,
+        "formato.largo": "breve"
       }
     },
     {
@@ -1862,7 +3242,12 @@
           "comandos"
         ],
         "calidad.mostrar_resultado_pruebas": true,
-        "preguntas.cuando": "decidir_y_avisar"
+        "preguntas.cuando": "decidir_y_avisar",
+        "formato.largo": "detallado",
+        "formato.bloques_con_lenguaje": true,
+        "investigacion.hechos_y_supuestos": true,
+        "preguntas.opciones_con_recomendacion": true,
+        "documentacion.ejemplos_de_uso": true
       }
     },
     {
@@ -1902,7 +3287,10 @@
           "resumen",
           "comandos"
         ],
-        "git.quien_commitea": true
+        "git.quien_commitea": true,
+        "planificacion.dividir_en_tandas": true,
+        "direccion.comprobar_integracion": true,
+        "delegacion.informe_maximo_lineas": 10
       },
       "herramientas": [
         "codex"
@@ -1985,7 +3373,12 @@
         "continuidad.registrar_restricciones": true,
         "entregables.editar_en_copia": true,
         "entregables.afirmaciones_con_fuente": true,
-        "propias.mantener_al_dia": true
+        "propias.mantener_al_dia": true,
+        "planificacion.dividir_en_tandas": true,
+        "direccion.comprobar_integracion": true,
+        "delegacion.informe_maximo_lineas": 10,
+        "investigacion.citar_cada_dato": true,
+        "irreversibles.sin_force_push": true
       },
       "herramientas": [
         {
@@ -2067,102 +3460,99 @@
           "quien": "Agente de lectura",
           "modelo": "claude-haiku-5-5",
           "razonamiento": "low",
-          "nota": "Devuelve ubicaciones y evidencia sin editar archivos."
+          "nota": "Sólo lectura. Devuelve ubicaciones y evidencia."
         },
         {
           "situacion": "Hacer la primera lectura de hallazgos y resultados de pruebas",
           "quien": "Agente de lectura",
           "modelo": "claude-sonnet-5-5",
           "razonamiento": "medium",
-          "nota": "Cita `archivo:línea` para cada hallazgo y devuelve sólo las pruebas que fallaron."
+          "nota": "Cita `archivo:línea` y devuelve las pruebas que fallaron."
         },
         {
           "situacion": "Edición mecánica acotada",
           "quien": "Agente de apoyo",
           "modelo": "claude-sonnet-5-5",
           "razonamiento": "medium",
-          "nota": "Asume también la edición mecánica amplia si Codex se queda sin cupo y el director decide mantener la delegación."
+          "nota": "Alternativa para edición amplia si Codex se queda sin cupo."
         },
         {
           "situacion": "Edición mecánica amplia, cambios repetitivos o varias pruebas similares",
           "quien": "codex",
           "modelo": "gpt-6.2-sol",
           "razonamiento": "high",
-          "nota": "Se lanza en segundo plano con archivos separados. Sonnet en medium es la alternativa para lo mecánico."
+          "nota": "En segundo plano, con archivos separados."
         },
         {
           "situacion": "Código chico o mediano con sus pruebas",
           "quien": "codex",
           "modelo": "gpt-6.2-sol",
-          "razonamiento": "high",
-          "nota": "Se entrega un encargo cerrado y el director lee el diff y comprueba el arreglo."
+          "razonamiento": "high"
         },
         {
           "situacion": "Cambio grande o importante con varios archivos acoplados",
           "quien": "codex",
           "modelo": "gpt-6.2-sol",
           "razonamiento": "xhigh",
-          "nota": "El director decide el diseño y puede ejecutar la parte central por su cuenta. Cada escritor recibe archivos distintos."
+          "nota": "El director diseña y puede ejecutar la parte central."
         },
         {
           "situacion": "Escribir documentación acotada",
           "quien": "codex",
           "modelo": "gpt-6-luna",
-          "razonamiento": "high",
-          "nota": "Se incluyen las fuentes y se usa high para comprobar que el texto cubra todas las reglas aplicables."
+          "razonamiento": "high"
         },
         {
           "situacion": "Escribir un documento largo por capítulos",
           "quien": "codex",
           "modelo": "gpt-6.2-sol",
           "razonamiento": "high",
-          "nota": "Se asigna un archivo por capítulo con fuentes y criterios de aceptación. El director ensambla y renderiza el documento."
+          "nota": "Un archivo por capítulo con fuentes y criterios de aceptación."
         },
         {
           "situacion": "Auditar prosa o documentación contra el código",
           "quien": "codex",
           "modelo": "gpt-6.2-sol",
           "razonamiento": "high",
-          "nota": "Sólo lectura. Se cita el texto y la ubicación que confirma o contradice cada afirmación."
+          "nota": "Sólo lectura, con referencias al texto y al código."
         },
         {
           "situacion": "Proponer la apariencia de una interfaz",
           "quien": "gemini",
           "modelo": "gemini-4-hydrogen",
           "razonamiento": "xhigh",
-          "nota": "Modo plan. Se piden cambios visuales y el director los aplica después de revisar la respuesta."
+          "nota": "Modo plan. El director revisa y aplica la propuesta."
         },
         {
           "situacion": "Investigar para un documento",
           "quien": "gemini",
           "modelo": "gemini-4-hydrogen",
           "razonamiento": "xhigh",
-          "nota": "Modo plan. Se devuelve la URL que respalda cada dato."
+          "nota": "Modo plan. Devuelve la URL de cada dato."
         },
         {
           "situacion": "Memoria de archivos cuando se desconoce la ubicación",
           "quien": "gemini",
           "modelo": "gemini-4-hydrogen",
           "razonamiento": "xhigh",
-          "nota": "Modo plan. Se devuelve `ruta:línea` para que el director la compruebe."
+          "nota": "Modo plan. Devuelve `ruta:línea`."
         },
         {
           "situacion": "Segunda opinión en un área delicada o sobre el diseño",
           "quien": "codex",
           "modelo": "gpt-6.2-sol",
           "razonamiento": "xhigh",
-          "nota": "Sólo lectura con `task --effort xhigh`. El director valida cada hallazgo antes de incorporarlo."
+          "nota": "Sólo lectura con `task --effort xhigh`."
         },
         {
           "situacion": "Diseño, decisiones y verificación de lo delicado",
-          "quien": "director",
-          "nota": "El modelo de la sesión conserva el diseño y comprueba los cambios con los recursos locales autorizados."
+          "quien": "director"
         },
         {
           "situacion": "Implementación cuando el usuario elige el modo arquitecto",
           "quien": "Agente ejecutor",
           "modelo": "claude-opus-5-5",
-          "nota": "El arquitecto fija el nivel en un encargo autosuficiente, decide lo crítico y da el visto bueno."
+          "nota": "El arquitecto fija el nivel y da el visto bueno."
         },
         {
           "situacion": "Tarea corta o más rápida de hacer que de encargar",
@@ -2170,13 +3560,12 @@
         },
         {
           "situacion": "Ejecutar la batería de pruebas o regenerar y renderizar un documento",
-          "quien": "director",
-          "nota": "Se ejecuta directamente en el entorno autorizado."
+          "quien": "director"
         },
         {
           "situacion": "Leer diffs, confirmar hallazgos, versionar, hacer el commit y entregar",
           "quien": "director",
-          "nota": "En modo arquitecto, el ejecutor cierra la tarea tras el visto bueno."
+          "nota": "En modo arquitecto, el ejecutor cierra tras la aprobación."
         }
       ]
     },
@@ -2209,7 +3598,14 @@
         "delegacion.evidencia_archivo_linea": true,
         "delegacion.verificador_no_arregla": true,
         "direccion.leer_diffs": true,
-        "direccion.tras_dos_intentos": true
+        "direccion.tras_dos_intentos": true,
+        "contexto.evitar_relecturas": true,
+        "contexto.resumir_tanda": true,
+        "contexto.compactar_entre_tandas": true,
+        "consumo.limite_agentes_por_tarea": 6,
+        "delegacion.informe_maximo_lineas": 8,
+        "formato.largo": "breve",
+        "contexto.maximo_lineas_por_lectura": 200
       },
       "delegacion": [
         {
@@ -2262,7 +3658,15 @@
         ],
         "comunicacion.citar_alcance_revisado": true,
         "delegacion.politica": "nunca",
-        "comunicacion.formato_resultados": "tabla_o_diff"
+        "comunicacion.formato_resultados": "tabla_o_diff",
+        "calidad.casos_limite": true,
+        "calidad.estado_base_de_pruebas": true,
+        "errores.reproducir_antes": true,
+        "errores.buscar_causa_raiz": true,
+        "formato.rutas_con_linea": true,
+        "investigacion.hechos_y_supuestos": true,
+        "errores.no_silenciar_fallos": true,
+        "errores.prueba_que_reproduce": true
       }
     },
     {
@@ -2281,7 +3685,13 @@
         "comunicacion.que_decir_al_entregar": [
           "resumen",
           "comandos"
-        ]
+        ],
+        "planificacion.plan_antes_de_cambiar": true,
+        "planificacion.criterio_de_terminado": true,
+        "codigo.cambio_minimo": true,
+        "irreversibles.confirmar_borrado": true,
+        "comunicacion.pendientes_accionables": true,
+        "formato.largo": "breve"
       }
     },
     {
@@ -2305,7 +3715,15 @@
         "comunicacion.que_decir_al_entregar": [
           "delegacion",
           "resumen"
-        ]
+        ],
+        "documentacion.actualizar_afectada": true,
+        "documentacion.ejemplos_de_uso": true,
+        "documentacion.idioma": "proyecto",
+        "investigacion.citar_cada_dato": true,
+        "investigacion.preferir_oficial": true,
+        "investigacion.fecha_de_consulta": true,
+        "datos.anonimizar_ejemplos": true,
+        "entregables.comprobar_apertura": true
       },
       "herramientas": [
         {

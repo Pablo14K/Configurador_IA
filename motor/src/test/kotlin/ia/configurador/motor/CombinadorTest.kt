@@ -40,6 +40,9 @@ class CombinadorTest {
         assertEquals(JsonPrimitive("estricto"), choque.anterior)
         assertEquals(JsonPrimitive("normal"), choque.nuevo)
         assertTrue("Nivel de revisión" in choque.mensaje)
+        assertTrue("Normal" in choque.porque && "Estricto" in choque.porque)
+        assertTrue("Deshacer" in choque.comoSeArregla)
+        assertTrue("calidad.nivel" !in choque.porque)
     }
 
     @Test
@@ -81,5 +84,10 @@ class CombinadorTest {
             "destinoPrincipal", "destinosExtra[0]", "selecciones.no.existe", "selecciones.calidad.intentos",
             "herramientas[0].id", "herramientas[1].modeloFijo", "herramientas[1].usos[0]", "herramientas[1].usos[1]",
         ), Motor.validarPerfil(c, p).map { it.ruta }.toSet())
+        val compatible = Motor.prepararImportacion(c, p)
+        assertEquals(Motor.validarPerfil(c, p), compatible.problemas)
+        assertTrue(compatible.problemas.all { it.comoSeArregla.isNotBlank() })
+        assertTrue(Motor.validarPerfil(c, compatible.perfil).isEmpty())
+        assertEquals(listOf(HerramientaPerfil("codex")), compatible.perfil.herramientas)
     }
 }

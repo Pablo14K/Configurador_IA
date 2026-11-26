@@ -72,7 +72,7 @@ opción trae un «¿qué hace esto?» con un ejemplo del texto que agrega.
 
 ### 5.1 Módulos iniciales
 
-Salen de tu guía, generalizados para cualquier IA. En modo simple cada módulo muestra 2 o 3 preguntas; en avanzado, todas.
+Salen de tu guía, generalizados para cualquier IA. (26/11/2026: el catálogo se duplicó a 150 opciones con nueve módulos más —planificación, contexto y memoria, estilo de código, dependencias y entorno, acciones irreversibles, documentación, investigación y fuentes, formato de las respuestas, errores y depuración—.) En modo simple cada módulo muestra 2 o 3 preguntas; en avanzado, todas.
 
 | # | Módulo | Ejemplos de opciones |
 |---|---|---|

@@ -23,11 +23,13 @@ data class ConfiguracionResuelta(
 )
 
 data class SeccionResuelta(val seccion: Seccion, val reglas: List<ReglaResuelta>, val textoEditado: String?)
-data class ReglaResuelta(val origen: String, val texto: String, val obligacion: Obligacion, val porque: String?)
-data class Conflicto(val a: String, val b: String, val mensaje: String)
-data class Faltante(val origen: String, val referencia: String, val mensaje: String)
-data class Sugerencia(val origen: String, val referencia: String, val mensaje: String)
-data class Aviso(val mensaje: String)
+data class ReglaResuelta(
+    val origen: String,
+    val texto: String,
+    val obligacion: Obligacion,
+    val porque: String?,
+    val titulo: String = "Regla",
+)
 
 object Resolutor {
     fun resolver(c: Catalogo, p: Perfil, destinoId: String): ConfiguracionResuelta =
@@ -44,7 +46,7 @@ object Resolutor {
         val titulos = c.titulosReferencias()
         val activas = mutableSetOf<String>()
         val vinculos = mutableListOf<Vinculos>()
-        val avisoFecha = avisoSeguridad("Se omitió la fecha usada en las variables.", fecha)
+        val avisoFecha = avisoSeguridad("Se omitió la fecha usada en las variables", LugarAviso.Campo("variables"), fecha)
         avisoFecha?.let(avisos::add)
         val variablesOmitidas = if (avisoFecha == null) revision.variablesOmitidas else revision.variablesOmitidas + "fecha"
         val variables = p.variables + mapOf(
@@ -55,21 +57,29 @@ object Resolutor {
         )
         val patronVariable = Regex("""\{\{([^{}]+)}}""")
 
-        fun completar(texto: String, titulo: String, valor: String? = null): String =
+        fun completar(texto: String, titulo: String, lugar: LugarAviso, valor: String? = null): String =
             patronVariable.replace(texto) { coincidencia ->
                 val variable = coincidencia.groupValues[1]
                 when {
                     variable == "valor" && valor != null -> valor
                     variable in variablesOmitidas -> coincidencia.value
                     else -> variables[variable] ?: coincidencia.value.also {
-                        avisos.add(Aviso("La variable «$it» de «$titulo» no tiene un valor definido."))
+                        avisos.add(Aviso(
+                            Gravedad.ADVERTENCIA, CategoriaAviso.VARIABLE, "Falta un valor para una variable",
+                            "El texto de «$titulo» conserva el marcador $it.",
+                            "La regla de «$titulo» usa $it y la configuración no le da valor.",
+                            if (lugar is LugarAviso.Opcion) "Defínela en Variables, en modo avanzado, o desactiva la opción."
+                            else "Defínela en Variables, en modo avanzado, o quita la regla que la usa.",
+                            lugar,
+                        ))
                     }
                 }
             }
 
         val prioridades = p.prioridades.mapIndexedNotNull { i, prioridad ->
-            val texto = completar(prioridad, "Qué manda ante un conflicto")
-            val aviso = avisoSeguridad("Se omitió una prioridad tras sustituir sus variables (línea ${i + 1} revisada).", texto)
+            val lugar = LugarAviso.Campo("prioridades")
+            val texto = completar(prioridad, "Qué manda ante un conflicto", lugar)
+            val aviso = avisoSeguridad("Se omitió una prioridad tras sustituir sus variables (línea ${i + 1})", lugar, texto)
             aviso?.let(avisos::add)
             texto.takeIf { aviso == null }
         }
@@ -77,6 +87,24 @@ object Resolutor {
             secciones.add(0, Seccion("prioridades", "Qué manda ante un conflicto", Int.MIN_VALUE))
         }
         val reglas = secciones.associate { it.id to mutableListOf<ReglaResuelta>() }
+
+        fun sinSeccion(titulo: String, lugar: LugarAviso) = Aviso(
+            Gravedad.ADVERTENCIA, CategoriaAviso.CATALOGO, "Se omitió una regla",
+            "La regla de «$titulo» quedó fuera del archivo.",
+            "La sección que le corresponde no está disponible.",
+            if (lugar == LugarAviso.Campo("reglasPropias")) "Edita la regla y elige una sección disponible."
+            else "Desactiva esa opción o prueba con una versión actualizada de la app.",
+            lugar,
+        )
+
+        fun reemplazo(titulo: String, seccion: String, lugar: LugarAviso) {
+            avisos.add(Aviso(
+                Gravedad.INFORMACION, CategoriaAviso.COMBINACION, "Se reemplazó una regla",
+                "La regla de «$titulo» quedó fuera de «$seccion».",
+                "El texto que elegiste para esa sección reemplaza las reglas que se incluyen ahí.",
+                "Quita ese texto o incorpora la regla a la sección editada.", lugar,
+            ))
+        }
 
         fun agregar(
             fragmento: Fragmento,
@@ -88,42 +116,65 @@ object Resolutor {
             valor: String? = null,
         ) {
             if (fragmento.soloDestinos.isNotEmpty() && destinoId !in fragmento.soloDestinos) return
+            val esOpcion = !origen.startsWith("herramienta:")
+            val lugar = if (esOpcion) LugarAviso.Opcion(origen) else LugarAviso.Herramienta(origen.substringAfter(':'))
             val idSeccion = fragmento.seccion ?: seccion
-            if (idSeccion == "prioridades" && prioridades.isNotEmpty()) return
-            val lista = reglas[idSeccion]
-            if (lista == null) {
-                avisos.add(Aviso("La regla de «$titulo» no tiene una sección disponible."))
+            if (idSeccion == "prioridades" && prioridades.isNotEmpty()) {
+                reemplazo(titulo, "Qué manda ante un conflicto", LugarAviso.Campo("prioridades"))
                 return
             }
-            val texto = completar(fragmento.texto, titulo, valor)
-            val aviso = avisoSeguridad("Se omitió una regla de «$titulo» tras sustituir sus variables.", texto)
+            val lista = reglas[idSeccion]
+            if (lista == null) {
+                avisos.add(sinSeccion(titulo, lugar))
+                return
+            }
+            val texto = completar(fragmento.texto, titulo, lugar, valor)
+            val aviso = avisoSeguridad("Se omitió una regla de «$titulo» tras sustituir sus variables", lugar, texto)
             if (aviso != null) {
                 avisos.add(aviso)
                 return
             }
-            val esOpcion = !origen.startsWith("herramienta:")
             fun revisarPorque(motivo: String?, omision: String): String? {
-                val completo = motivo?.let { completar(it, titulo, valor) } ?: return null
-                val avisoPorque = avisoSeguridad(omision, "$texto\n$completo") ?: return completo
+                val completo = motivo?.let { completar(it, titulo, lugar, valor) } ?: return null
+                val avisoPorque = avisoSeguridad(omision, lugar, "$texto\n$completo") ?: return completo
                 avisos.add(avisoPorque)
                 return null
             }
             val motivo = if (p.exportacion.incluirPorques) {
-                revisarPorque(p.porques[origen].takeIf { esOpcion }, "Se omitió el porqué personalizado de «$titulo».")
-                    ?: revisarPorque(fragmento.porque ?: porque, "Se omitió el porqué del catálogo de «$titulo».")
+                revisarPorque(p.porques[origen].takeIf { esOpcion }, "Se omitió el porqué personalizado de «$titulo»")
+                    ?: revisarPorque(fragmento.porque ?: porque, "Se omitió el porqué del catálogo de «$titulo»")
             } else null
             lista.add(ReglaResuelta(
                 origen,
                 texto,
                 p.obligaciones[origen].takeIf { esOpcion } ?: fragmento.obligacion ?: obligacion,
                 motivo,
+                titulo,
             ))
         }
 
+        val idsOpciones = c.modulos.flatMap { modulo -> modulo.opciones.map { it.id } }.toSet()
+        for (id in p.selecciones.keys - idsOpciones) {
+            avisos.add(Aviso(
+                Gravedad.ADVERTENCIA, CategoriaAviso.CATALOGO, "Se omitió una opción desconocida",
+                "Una selección del perfil quedó fuera de la configuración.",
+                "Esa opción no está en el catálogo de esta versión de la app.",
+                "Quita del perfil la opción que la app no reconoce.", LugarAviso.Opcion(id),
+            ))
+        }
         for (modulo in c.modulos.sortedBy { it.orden }) {
             for (opcion in modulo.opciones) {
                 val valor = p.selecciones[opcion.id] ?: opcion.porDefecto
-                if (valor == JsonNull || !opcion.acepta(valor)) continue
+                if (valor == JsonNull) continue
+                if (!opcion.acepta(valor)) {
+                    avisos.add(Aviso(
+                        Gravedad.ADVERTENCIA, CategoriaAviso.CATALOGO, "Se omitió una selección",
+                        "La opción «${opcion.titulo}» quedó fuera del archivo.",
+                        "El valor guardado no está disponible para esa opción.",
+                        "Elige un valor disponible o desactiva la opción.", LugarAviso.Opcion(opcion.id),
+                    ))
+                    continue
+                }
                 val primitivo = valor as? JsonPrimitive
                 val seleccionados = when (opcion.tipo) {
                     TipoOpcion.UNICA -> setOf((valor as JsonPrimitive).content)
@@ -171,22 +222,26 @@ object Resolutor {
             }
         }
 
-        for (regla in p.reglasPropias) {
-            val titulo = "Regla propia «${regla.id}»"
-            val texto = completar(regla.texto, titulo)
-            val porque = regla.porque?.takeIf { p.exportacion.incluirPorques }?.let { completar(it, titulo) }
-            val aviso = avisoSeguridad("$titulo excluida.", listOfNotNull(texto, porque).joinToString("\n"))
+        for ((indice, regla) in p.reglasPropias.withIndex()) {
+            val titulo = "Regla propia ${indice + 1}"
+            val lugar = LugarAviso.Campo("reglasPropias")
+            val texto = completar(regla.texto, titulo, lugar)
+            val porque = regla.porque?.takeIf { p.exportacion.incluirPorques }?.let { completar(it, titulo, lugar) }
+            val aviso = avisoSeguridad("Se omitió una regla propia", lugar, listOfNotNull(texto, porque).joinToString("\n"))
             val lista = reglas[regla.seccion]
             when {
                 aviso != null -> avisos.add(aviso)
-                lista == null -> avisos.add(Aviso("$titulo excluida porque no hay una sección disponible."))
-                regla.seccion == "prioridades" && prioridades.isNotEmpty() -> Unit
-                else -> lista.add(ReglaResuelta("propia:${regla.id}", texto, regla.obligacion, porque))
+                lista == null -> avisos.add(sinSeccion(titulo, lugar))
+                regla.seccion == "prioridades" && prioridades.isNotEmpty() ->
+                    reemplazo(titulo, "Qué manda ante un conflicto", LugarAviso.Campo("prioridades"))
+                else -> lista.add(ReglaResuelta("propia:${regla.id}", texto, regla.obligacion, porque, titulo))
             }
         }
 
         for (prioridad in prioridades) {
-            reglas.getValue("prioridades").add(ReglaResuelta("prioridades", prioridad, Obligacion.SIEMPRE, null))
+            reglas.getValue("prioridades").add(ReglaResuelta(
+                "prioridades", prioridad, Obligacion.SIEMPRE, null, "Qué manda ante un conflicto",
+            ))
         }
 
         val pares = mutableSetOf<Set<String>>()
@@ -195,25 +250,45 @@ object Resolutor {
             for (referencia in excluye) {
                 if (referencia in activas && pares.add(setOf(origen, referencia))) {
                     conflictos.add(Conflicto(origen, referencia,
-                        "«$titulo» es incompatible con «${titulos.getValue(referencia)}»."))
+                        "«$titulo» es incompatible con «${titulos.getValue(referencia)}».",
+                        "Las dos opciones le darían a la IA instrucciones incompatibles.", "Elige con cuál te quedas."))
                 }
             }
             for (referencia in requiere) {
                 if (referencia !in activas && referencia in titulos) {
-                    faltantes.add(Faltante(origen, referencia, "«$titulo» requiere «${titulos.getValue(referencia)}»."))
+                    val requerida = titulos.getValue(referencia)
+                    faltantes.add(Faltante(
+                        origen, referencia, "Falta activar «$requerida».",
+                        "«$titulo» necesita que «$requerida» esté activa para tener sentido.",
+                        "Activa «$requerida» o desactiva «$titulo».",
+                    ))
                 }
             }
             for (referencia in sugiere) {
                 if (referencia !in activas && referencia in titulos) {
                     sugerencias.add(Sugerencia(origen, referencia,
-                        "Para acompañar «$titulo» se sugiere activar «${titulos.getValue(referencia)}»."))
+                        "Puedes acompañar «$titulo» con «${titulos.getValue(referencia)}».",
+                        "Las dos opciones están pensadas para complementarse.",
+                        "Activa la opción sugerida si te sirve o pulsa «Descartar»."))
                 }
             }
+        }
+
+        for (id in p.ediciones.keys - reglas.keys) {
+            avisos.add(Aviso(
+                Gravedad.ADVERTENCIA, CategoriaAviso.CATALOGO, "Se omitió una sección editada",
+                "El texto de una sección editada quedó fuera del archivo.",
+                "Esa sección ya no está disponible en el catálogo.",
+                "Quita la edición o mueve su texto a una sección disponible.", LugarAviso.Seccion(id),
+            ))
         }
 
         val resueltas = secciones.mapNotNull { seccion ->
             val lista = reglas.getValue(seccion.id)
             val editado = p.ediciones[seccion.id]
+            if (editado != null) {
+                lista.forEach { reemplazo(it.titulo, seccion.titulo, LugarAviso.Seccion(seccion.id)) }
+            }
             if (lista.isEmpty() && editado == null) null else SeccionResuelta(seccion, lista.toList(), editado)
         }
         return ConfiguracionResuelta(resueltas, conflictos, faltantes.distinct(), sugerencias.distinct(), avisos.distinct())

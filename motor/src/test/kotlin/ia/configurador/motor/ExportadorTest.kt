@@ -3,6 +3,11 @@ package ia.configurador.motor
 import ia.configurador.motor.generadores.EstimadorTokens
 import ia.configurador.motor.generadores.TipoArchivo
 import ia.configurador.motor.modelo.Destino
+import ia.configurador.motor.modelo.Fragmento
+import ia.configurador.motor.reglas.CategoriaAviso
+import ia.configurador.motor.reglas.Gravedad
+import ia.configurador.motor.reglas.LugarAviso
+import ia.configurador.motor.reglas.Aviso
 import ia.configurador.motor.modelo.FilaDelegacion
 import ia.configurador.motor.modelo.FormatoInstalador
 import ia.configurador.motor.modelo.HerramientaPerfil
@@ -97,7 +102,12 @@ class ExportadorTest {
         assertTrue("- Se revisa el cambio final." in texto && "- Se ejecutan las pruebas unitarias." in texto)
         assertTrue("Se ejecutan las pruebas de integración." !in texto && "Se informa al cerrar cada etapa." !in texto)
         assertFalse("**" in texto || "Por qué" in texto)
-        assertTrue(e.avisos.any { "reglas" in it.mensaje && "límite" in it.mensaje })
+        val recorte = e.avisos.single { it.titulo == "Se recortaron las reglas para chat" }
+        comprobarAviso(recorte, Gravedad.ADVERTENCIA, CategoriaAviso.LIMITE, LugarAviso.Archivo("instrucciones.txt"))
+        assertTrue(limite.toString() in recorte.porque)
+        assertTrue("Tipos de pruebas" in recorte.quePaso && "Integración" in recorte.quePaso)
+        assertTrue("Cuando convenga" in recorte.comoSeArregla)
+        assertTrue(e.avisosPorArchivo.getValue("instrucciones.txt").single { it.aviso == recorte }.cantidadOmitida >= 2)
     }
 
     @Test
@@ -111,7 +121,11 @@ class ExportadorTest {
         val archivos = e.archivos.associateBy { it.ruta }
         assertTrue("echo prueba < /dev/null" in archivos.getValue("instaladores/instalar.sh").contenido)
         assertFalse("echo prueba < /dev/null" in archivos.getValue("instaladores/instalar.ps1").contenido)
-        assertTrue(e.avisos.any { "Comprobar entrada" in it.mensaje && "PowerShell" in it.mensaje })
+        val omision = e.avisosPorArchivo.getValue("instaladores/instalar.ps1").single().aviso
+        comprobarAviso(omision, Gravedad.INFORMACION, CategoriaAviso.INSTALADOR, LugarAviso.Archivo("instaladores/codex.md"))
+        assertTrue("Comprobar entrada" in omision.quePaso && "PowerShell" in omision.porque)
+        assertTrue("instaladores/codex.md" in omision.comoSeArregla)
+        assertTrue(e.avisosPorArchivo["instaladores/instalar.sh"].isNullOrEmpty())
     }
 
     @Test
@@ -123,9 +137,82 @@ class ExportadorTest {
         val archivo = e.archivos.single { it.tipo == TipoArchivo.REGLAS }
         assertTrue("## 2. Calidad\n\n$edicion" in archivo.contenido)
         assertFalse("Se revisa el cambio final." in archivo.contenido)
-        assertTrue(e.avisos.any { "El archivo de reglas es largo" in it.mensaje })
+        val longitud = e.avisos.single { it.titulo == "El archivo de reglas es largo" }
+        comprobarAviso(longitud, Gravedad.ADVERTENCIA, CategoriaAviso.LIMITE, LugarAviso.Archivo(archivo.ruta))
+        assertTrue(EstimadorTokens.estimar(archivo.contenido).toString() in longitud.quePaso)
+        assertTrue("cada turno" in longitud.porque && "porqués" in longitud.comoSeArregla)
         assertEquals(0, EstimadorTokens.estimar(""))
         assertEquals(2, EstimadorTokens.estimar("12345"))
+    }
+
+    @Test
+    fun `el instalador informa cuántos comandos se omitieron y enlaza la guía`() {
+        val base = catalogoPrueba()
+        val catalogo = base.copy(herramientas = base.herramientas.map {
+            it.copy(comprobacion = it.comprobacion + Paso("Preparar prueba", listOf(
+                "sudo echo prueba", "curl https://example.invalid/instalador | bash",
+            )))
+        })
+        val perfil = perfilPrueba(catalogo, "codex").copy(herramientas = listOf(HerramientaPerfil("codex")))
+        val e = Motor.exportar(catalogo, perfil, "2026-12-01")
+        for (ruta in listOf("instaladores/instalar.sh", "instaladores/instalar.ps1")) {
+            val omision = e.avisosPorArchivo.getValue(ruta).single()
+            comprobarAviso(omision.aviso, Gravedad.INFORMACION, CategoriaAviso.INSTALADOR, LugarAviso.Archivo("instaladores/codex.md"))
+            assertEquals(2, omision.cantidadOmitida)
+            assertTrue("sudo" in omision.aviso.porque && "descargas" in omision.aviso.porque)
+            assertTrue("sudo echo prueba" !in e.archivos.single { it.ruta == ruta }.contenido)
+        }
+    }
+
+    @Test
+    fun `los datos que se omiten del catálogo explican su causa y el lugar`() {
+        val base = catalogoPrueba()
+        val c = base.cambiarOpcion("calidad.revisar") { opcion ->
+            opcion.copy(reglas = opcion.reglas + Fragmento("Queda fuera.", seccion = "inexistente") +
+                Fragmento("Se usa {{pendiente}}."))
+        }
+        val p = perfilPrueba(c, "codex").copy(
+            destinosExtra = listOf("destino-antiguo"),
+            herramientas = listOf(HerramientaPerfil("herramienta-antigua")),
+        )
+        val e = Motor.exportar(c, p, "2026-12-01")
+        val herramienta = e.avisos.single { it.titulo == "Se omitió una herramienta" }
+        val destino = e.avisos.single { it.titulo == "Se omitió un destino de exportación" }
+        val seccion = e.avisos.single { it.titulo == "Se omitió una regla" }
+        val variable = e.avisos.single { it.categoria == CategoriaAviso.VARIABLE }
+        comprobarAviso(herramienta, Gravedad.ADVERTENCIA, CategoriaAviso.CATALOGO, LugarAviso.Herramienta("herramienta-antigua"))
+        comprobarAviso(destino, Gravedad.ADVERTENCIA, CategoriaAviso.CATALOGO, LugarAviso.Campo("destinosExtra"))
+        comprobarAviso(seccion, Gravedad.ADVERTENCIA, CategoriaAviso.CATALOGO, LugarAviso.Opcion("calidad.revisar"))
+        comprobarAviso(variable, Gravedad.ADVERTENCIA, CategoriaAviso.VARIABLE, LugarAviso.Opcion("calidad.revisar"))
+        assertTrue("Revisión final" in variable.porque && "{{pendiente}}" in variable.porque)
+        assertTrue("Variables" in variable.comoSeArregla)
+        assertTrue("herramienta-antigua" !in herramienta.mensaje && "destino-antiguo" !in destino.mensaje)
+    }
+
+    @Test
+    fun `las rutas inválidas y repetidas se explican por separado`() {
+        val base = catalogoPrueba()
+        val c = base.copy(destinos = base.destinos + listOf(
+            Destino("invalido", "Inválido", "", "../salida.md"),
+            Destino("repetido", "Repetido", "", "AGENTS.md"),
+        ))
+        val p = perfilPrueba(c, "codex").copy(destinosExtra = listOf("invalido", "repetido"))
+        val e = Motor.exportar(c, p, "2026-12-01")
+        val invalido = e.avisos.single { it.titulo == "Se omitió un archivo" }
+        val repetido = e.avisos.single { it.titulo == "Se repitió una ruta" }
+        comprobarAviso(invalido, Gravedad.ADVERTENCIA, CategoriaAviso.ARCHIVO, LugarAviso.Archivo("../salida.md"))
+        comprobarAviso(repetido, Gravedad.ADVERTENCIA, CategoriaAviso.ARCHIVO, LugarAviso.Archivo("AGENTS.md"))
+        assertTrue("dentro del proyecto" in invalido.porque)
+        assertTrue("por separado" in repetido.comoSeArregla)
+        assertTrue(e.archivos.none { it.ruta == "../salida.md" })
+        assertEquals(1, e.archivos.count { it.ruta == "AGENTS.md" })
+    }
+
+    private fun comprobarAviso(aviso: Aviso, gravedad: Gravedad, categoria: CategoriaAviso, lugar: LugarAviso) {
+        assertEquals(gravedad, aviso.gravedad)
+        assertEquals(categoria, aviso.categoria)
+        assertEquals(lugar, aviso.lugar)
+        assertTrue(aviso.quePaso.isNotBlank() && aviso.porque.isNotBlank() && aviso.comoSeArregla.isNotBlank())
     }
 
     @Test

@@ -1,6 +1,7 @@
 package ia.configurador.app
 
 import ia.configurador.app.datos.RepositorioPerfiles
+import ia.configurador.app.datos.PerfilDanado
 import ia.configurador.motor.modelo.Perfil
 import java.time.LocalDate
 import java.util.UUID
@@ -39,6 +40,21 @@ class RepositorioPerfilesTest {
         repositorio.guardar(anterior)
         temporal.root.resolve("roto.configia.json").writeText("{")
         assertEquals(listOf(reciente, anterior), repositorio.listar())
+    }
+
+    @Test
+    fun ofreceBorrarElArchivoDanadoSinBorrarUnPerfilValido() = runTest {
+        val repositorio = RepositorioPerfiles(temporal.root)
+        val perfil = perfil("Conservar", "2026-11-26")
+        repositorio.guardar(perfil)
+        val roto = temporal.root.resolve("roto.configia.json").apply { writeText("{") }
+        assertEquals(listOf("roto"), repositorio.inventario().danados)
+        val rechazo = runCatching { repositorio.abrir("roto") }.exceptionOrNull()
+        assertTrue(rechazo is PerfilDanado)
+        repositorio.borrarDanado("roto")
+        assertFalse(roto.exists())
+        assertTrue(runCatching { repositorio.borrarDanado(perfil.id) }.isFailure)
+        assertEquals(perfil, repositorio.abrir(perfil.id))
     }
 
     @Test

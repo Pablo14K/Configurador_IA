@@ -6,6 +6,9 @@ import ia.configurador.motor.modelo.ModoHerramienta
 import ia.configurador.motor.modelo.Obligacion
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.reglas.Aviso
+import ia.configurador.motor.reglas.CategoriaAviso
+import ia.configurador.motor.reglas.Gravedad
+import ia.configurador.motor.reglas.LugarAviso
 import ia.configurador.motor.reglas.ConfiguracionResuelta
 
 internal const val LINEA_SEGURIDAD =
@@ -166,7 +169,8 @@ internal fun cuerpoChat(
     resuelta: ConfiguracionResuelta,
     herramientas: List<HerramientaElegida>,
     limite: Int?,
-    avisos: MutableList<Aviso>,
+    ruta: String,
+    avisos: MutableList<AvisoArchivo>,
 ): String {
     fun compactar(texto: String): String = texto.replace(Regex("\\s+"), " ").trim()
     fun plano(texto: String): String = compactar(texto
@@ -174,14 +178,14 @@ internal fun cuerpoChat(
         .replace(Regex("""\[([^\]]+)]\(([^)]+)\)"""), "$1 ($2)")
         .replace(Regex("""(`+|\*\*|\*)([^\r\n]+?)\1"""), "$2"))
 
-    data class Linea(val texto: String, val obligacion: Obligacion? = null)
+    data class Linea(val texto: String, val obligacion: Obligacion? = null, val titulo: String? = null)
     data class Grupo(val titulo: String, val lineas: List<Linea>)
 
     val cabecera = "${plano(p.nombre)}\n$LINEA_SEGURIDAD"
     val grupos = buildList {
         for ((seccion, reglas, editado) in resuelta.secciones) {
-            val lineas = if (editado == null) reglas.map { Linea("- ${plano(it.texto)}", it.obligacion) }
-            else listOf(Linea(plano(editado), Obligacion.SIEMPRE))
+            val lineas = if (editado == null) reglas.map { Linea("- ${plano(it.texto)}", it.obligacion, it.titulo) }
+            else listOf(Linea(plano(editado), Obligacion.SIEMPRE, seccion.titulo))
             add(Grupo(plano(seccion.titulo).uppercase(), lineas))
         }
         if (p.delegacion.isNotEmpty()) {
@@ -224,23 +228,41 @@ internal fun cuerpoChat(
     }
 
     val maximo = limite?.coerceAtLeast(0) ?: Int.MAX_VALUE
-    var omitidas = 0
-    var datosOmitidos = false
+    val omitidas = mutableListOf<String>()
+    val datosOmitidos = mutableListOf<String>()
     for (obligacion in listOf(Obligacion.SI_CONVIENE, Obligacion.PREFERENTEMENTE, Obligacion.SIEMPRE, null)) {
         for (grupo in grupos.indices.reversed()) {
             for (linea in grupos[grupo].lineas.indices.reversed()) {
                 if (longitud <= maximo) break
                 if (grupos[grupo].lineas[linea].obligacion == obligacion) {
                     quitar(grupo, linea)
-                    if (obligacion == null) datosOmitidos = true else omitidas++
+                    val titulo = grupos[grupo].lineas[linea].titulo
+                    if (titulo == null) datosOmitidos.add(grupos[grupo].titulo) else omitidas.add(titulo)
                 }
             }
         }
     }
-    if (omitidas > 0) avisos.add(Aviso("Se omitieron $omitidas reglas en la versión para chat por el límite de caracteres."))
-    if (datosOmitidos) avisos.add(Aviso("Se omitieron datos de delegación o herramientas en la versión para chat por el límite de caracteres."))
+    fun listar(titulos: List<String>): String {
+        val distintos = titulos.distinct()
+        val primeros = distintos.take(5).joinToString(", ") { "«$it»" }
+        return if (distintos.size > 5) "$primeros y ${distintos.size - 5} más" else primeros
+    }
+    fun avisarRecorte(titulo: String, quePaso: String, cantidad: Int) {
+        avisos.add(AvisoArchivo(Aviso(
+            Gravedad.ADVERTENCIA, CategoriaAviso.LIMITE, titulo, quePaso,
+            "Ese destino usa un campo de instrucciones personalizadas con un límite de $maximo caracteres.",
+            "Quita opciones que no necesites, márcalas como «Cuando convenga» para que salgan primero al recortar o exporta para otra IA.",
+            LugarAviso.Archivo(ruta),
+        ), cantidad))
+    }
+    if (omitidas.isNotEmpty()) avisarRecorte(
+        "Se recortaron las reglas para chat", "Quedaron fuera reglas de ${listar(omitidas)}.", omitidas.size,
+    )
+    if (datosOmitidos.isNotEmpty()) avisarRecorte(
+        "Se recortaron los datos para chat", "Quedaron fuera datos de ${listar(datosOmitidos)}.", datosOmitidos.size,
+    )
     if (cabecera.length > maximo) {
-        avisos.add(Aviso("El encabezado de la versión para chat supera el límite de caracteres y se acortó."))
+        avisarRecorte("Se acortó el encabezado para chat", "El encabezado quedó cortado en la versión para chat.", 1)
         val corte = if (maximo > 0 && cabecera[maximo - 1].isHighSurrogate()) maximo - 1 else maximo
         return cabecera.take(corte)
     }
