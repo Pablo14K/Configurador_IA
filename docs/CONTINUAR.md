@@ -47,23 +47,25 @@ export GRADLE_USER_HOME=$PWD/.gradle-home ANDROID_HOME=/root/android-sdk
 |---|---|
 | 0. Idea | aprobada (26/11/2026) |
 | 1. Base | Codex y Gemini conectados y comprobados; SDK 37.2, esqueleto `:motor` + `:app` que compila (APK de depuración y de publicación sin firmar), GitHub Actions `.github/workflows/apk.yml`. Falta: decidir la firma del APK |
-| 2. Motor | en curso: modelo (contrato) escrito por el director; Codex escribe el motor (`docs/encargos/fase2_motor.md`, Sol `xhigh`) y el catálogo (`docs/encargos/fase2_catalogo.md`, Sol `high`) en paralelo. Cómo saber si terminaron: `node ~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs status` |
-| 3–6 | pendientes |
+| 2. Motor | terminada (0.2.0): motor y catálogo de Codex revisados por el director; 25 pruebas; `MuestrasTest` deja un zip por plantilla en `motor/build/muestras/` |
+| 3. Modo guiado | componentes visuales listos (Gemini, `app/.../ui/componentes/`); falta el cableado: navegación, estado, guardar, exportar y compartir |
+| 4–6 | pendientes |
 
 ## Lo que falta, en orden
 
-1. Cuando Codex termine: leer los dos diffs enteros, correr `./gradlew :motor:test`, verificar cada cosa contra el
-   encargo, revisión adversarial del director, corregir (o devolver a Codex con la corrección concreta) y commitear.
-2. Fase 3: modo guiado en la app (Gemini para cómo se ve; Codex para la lógica de pantallas).
-3. GitHub Actions da `startup_failure` sin crear trabajos (repo privado): lo tiene que mirar el usuario en la página de la
+1. Fase 3: cablear el modo guiado (Codex, Sol `xhigh`) sobre los componentes de Gemini y el motor.
+2. GitHub Actions da `startup_failure` sin crear trabajos (repo privado): lo tiene que mirar el usuario en la página de la
    corrida (configuración de Actions o minutos de la cuenta).
-4. Firma del APK: decisión del usuario pendiente (para que un APK nuevo se instale encima del anterior, todos tienen que
+3. Firma del APK: decisión del usuario pendiente (para que un APK nuevo se instale encima del anterior, todos tienen que
    estar firmados con la misma clave).
 
 ## Lo que se aprendió
 
 - **Codex no puede correr Gradle**: su sandbox no permite sockets («Could not determine a usable wildcard IP»). Codex
-  escribe el código; las pruebas las corre el director.
+  escribe el código; las pruebas las corre el director. (Codex encontró la vuelta de compilar con el compilador de Kotlin
+  de `.gradle-home/` sin Gradle, para comprobar lo suyo.)
+- **Capturas sin emulador**: `./gradlew :app:testDebugUnitTest` (Robolectric + Roborazzi) deja PNG en
+  `app/build/outputs/roborazzi/`. Robolectric se baja del espejo de Google de Maven Central (429 en Maven Central).
 
 ## Qué no hacer
 

@@ -1,0 +1,126 @@
+{
+  "formato": 1,
+  "verificadoEl": "2026-11-26",
+  "secciones": [
+    {"id": "delegacion", "titulo": "Delegación", "orden": 30},
+    {"id": "prioridades", "titulo": "Prioridades", "orden": 10},
+    {"id": "calidad", "titulo": "Calidad", "orden": 20, "intro": "Se verifica cada cambio antes de entregarlo."}
+  ],
+  "modulos": [
+    {
+      "id": "equipo", "titulo": "Equipo", "descripcion": "Reparte el trabajo.",
+      "icono": "groups", "seccion": "delegacion", "orden": 30,
+      "opciones": [
+        {"id": "equipo.apoyo", "titulo": "Apoyo externo", "ayuda": "Permite delegar tareas acotadas.",
+          "tipo": "interruptor", "porDefecto": false, "requiere": ["herramienta:codex"],
+          "reglas": [{"texto": "Se usa apoyo externo para tareas acotadas."}]},
+        {"id": "equipo.silencio", "titulo": "Trabajo en silencio", "ayuda": "Reduce los avisos de avance.",
+          "tipo": "interruptor", "porDefecto": false, "excluye": ["equipo.narracion"],
+          "reglas": [{"texto": "Se informa al cerrar cada etapa.", "obligacion": "si_conviene"}]},
+        {"id": "equipo.narracion", "titulo": "Narración del avance", "ayuda": "Muestra el avance de la tarea.",
+          "tipo": "interruptor", "porDefecto": false, "excluye": ["equipo.silencio"],
+          "reglas": [{"texto": "Se informa cada avance.", "obligacion": "preferentemente"}]}
+      ]
+    },
+    {
+      "id": "calidad", "titulo": "Calidad", "descripcion": "Configura las comprobaciones.",
+      "icono": "rule", "seccion": "calidad", "orden": 20,
+      "opciones": [
+        {"id": "calidad.revisar", "titulo": "Revisión final", "ayuda": "Comprueba los cambios antes de entregar.",
+          "tipo": "interruptor", "porDefecto": true, "porque": "Reduce errores.",
+          "reglas": [{"texto": "Se revisa el cambio final."}]},
+        {"id": "calidad.nivel", "titulo": "Nivel de revisión", "ayuda": "Elige cuánto revisar.",
+          "tipo": "unica", "porDefecto": "normal",
+          "valores": [
+            {"id": "normal", "titulo": "Normal", "ayuda": "Revisión proporcional.",
+              "reglas": [{"texto": "Se revisa en proporción al cambio.", "obligacion": "preferentemente"}]},
+            {"id": "estricto", "titulo": "Estricto", "ayuda": "Revisión independiente.",
+              "sugiere": ["calidad.pruebas=integracion"],
+              "reglas": [{"texto": "Se realiza una revisión independiente."}]}
+          ]},
+        {"id": "calidad.pruebas", "titulo": "Tipos de pruebas", "ayuda": "Elige las comprobaciones automáticas.",
+          "tipo": "multiple", "porDefecto": ["unitarias"],
+          "valores": [
+            {"id": "unitarias", "titulo": "Unitarias", "ayuda": "Comprueban unidades.",
+              "reglas": [{"texto": "Se ejecutan las pruebas unitarias."}]},
+            {"id": "integracion", "titulo": "Integración", "ayuda": "Comprueban integraciones.",
+              "reglas": [{"texto": "Se ejecutan las pruebas de integración.", "obligacion": "si_conviene"}]}
+          ]},
+        {"id": "calidad.intentos", "titulo": "Intentos", "ayuda": "Fija el máximo de intentos.",
+          "tipo": "numero", "porDefecto": 3, "minimo": 1, "maximo": 8,
+          "reglas": [{"texto": "Se hacen hasta {{valor}} intentos.", "obligacion": "preferentemente",
+            "porque": "Limita las repeticiones a {{valor}}"}]},
+        {"id": "calidad.nota", "titulo": "Nota de verificación", "ayuda": "Añade un criterio del proyecto.",
+          "tipo": "texto",
+          "reglas": [{"texto": "Se comprueba {{valor}} en {{proyecto}} ({{rama}}, {{fecha}}, {{nombre}})."}]},
+        {"id": "calidad.skill", "titulo": "Carga de la skill", "ayuda": "Comprueba que se cargó la skill.",
+          "tipo": "interruptor", "porDefecto": true,
+          "reglas": [{"texto": "Se verifica que la skill esté activa.", "soloDestinos": ["claude-code"]}]}
+      ]
+    },
+    {
+      "id": "orden", "titulo": "Orden", "descripcion": "Fija las prioridades.",
+      "icono": "sort", "seccion": "prioridades", "orden": 10,
+      "opciones": [
+        {"id": "orden.persona", "titulo": "Decisión de la persona", "ayuda": "Atiende el pedido actual.",
+          "tipo": "interruptor", "porDefecto": true,
+          "reglas": [{"texto": "Se sigue el pedido actual de la persona."}]}
+      ]
+    }
+  ],
+  "objetivos": [
+    {"id": "precision", "titulo": "Precisión", "descripcion": "Aumenta la verificación.", "icono": "check",
+      "selecciones": {"calidad.nivel": "estricto", "calidad.pruebas": ["integracion"]},
+      "herramientas": ["codex"]},
+    {"id": "rapidez", "titulo": "Rapidez", "descripcion": "Hace comprobaciones rápidas.", "icono": "bolt",
+      "selecciones": {"calidad.nivel": "normal", "calidad.pruebas": ["unitarias"]},
+      "herramientas": ["codex"]}
+  ],
+  "plantillas": [
+    {"id": "equipo", "titulo": "Trabajo en equipo", "descripcion": "Prepara la delegación al ayudante.",
+      "destinoPrincipal": "codex", "objetivos": ["precision"],
+      "selecciones": {"equipo.apoyo": true},
+      "herramientas": [{"id": "codex", "instalar": false, "modo": "solo_lectura"}],
+      "delegacion": [{"situacion": "Revisión", "quien": "codex", "modelo": "breve", "razonamiento": "medio"}],
+      "reglasPropias": [{"id": "informe", "texto": "Se entrega un informe breve.", "seccion": "delegacion"}],
+      "prioridades": ["Se atiende el pedido de la persona."]}
+  ],
+  "herramientas": [
+    {
+      "id": "codex", "nombre": "Codex", "descripcion": "Ayudante de desarrollo.",
+      "proveedor": "OpenAI", "cuenta": "Cuenta de trabajo", "verificadoEl": "2026-11-26",
+      "modelos": [
+        {"id": "breve", "nombre": "Breve", "razonamientos": ["bajo", "medio"]},
+        {"id": "profundo", "nombre": "Profundo", "razonamientos": ["medio", "alto"]}
+      ],
+      "modeloFijo": "breve", "razonamientoFijo": "medio",
+      "instalacion": [
+        {"titulo": "Preparar el entorno", "comandos": ["echo Entorno"], "nota": "Se prepara el entorno."},
+        {"titulo": "Instalar en Linux", "comandos": ["echo Linux"], "sistema": "linux"},
+        {"titulo": "Instalar en macOS", "comandos": ["echo macOS"], "sistema": "macos"},
+        {"titulo": "Preparar el entorno", "comandos": ["Write-Output Windows"], "sistema": "windows"}
+      ],
+      "inicioSesion": [
+        {"titulo": "Abrir sesión", "comandos": ["echo Inicio"], "loHaceElUsuario": true, "nota": "Completar el inicio de sesión."}
+      ],
+      "comprobacion": [{"titulo": "Comprobar la versión", "comandos": ["echo Version"]}],
+      "comandos": [{"para": "Consultar la versión", "comando": "codex --version"}],
+      "limitaciones": ["Se evita delegar información sensible."],
+      "usosSugeridos": [{"caso": "Revisar", "modelo": "profundo", "razonamiento": "alto", "nota": "Cambios amplios"}],
+      "reglasDeUso": [{"texto": "Se comprueba que Codex esté disponible.", "seccion": "delegacion"}]
+    }
+  ],
+  "ias": [
+    {"id": "claude", "nombre": "Claude", "destino": "claude-code", "verificadoEl": "2026-11-26"}
+  ],
+  "destinos": [
+    {"id": "claude-code", "nombre": "Claude Code", "descripcion": "Skill.", "archivoReglas": ".claude/skills/{{nombre}}/SKILL.md"},
+    {"id": "codex", "nombre": "Codex", "descripcion": "Agentes.", "archivoReglas": "AGENTS.md"},
+    {"id": "gemini", "nombre": "Gemini", "descripcion": "Contexto.", "archivoReglas": "GEMINI.md"},
+    {"id": "cursor", "nombre": "Cursor", "descripcion": "Reglas.", "archivoReglas": ".cursor/rules/{{nombre}}.mdc"},
+    {"id": "copilot", "nombre": "Copilot", "descripcion": "Instrucciones.", "archivoReglas": ".github/copilot-instructions.md"},
+    {"id": "windsurf", "nombre": "Windsurf", "descripcion": "Reglas.", "archivoReglas": ".windsurf/rules/{{nombre}}.md"},
+    {"id": "chat-web", "nombre": "Chat web", "descripcion": "Texto compacto.", "archivoReglas": "instrucciones.txt", "limiteCaracteres": 370},
+    {"id": "generico", "nombre": "Genérico", "descripcion": "Prompt de sistema.", "archivoReglas": "prompt_de_sistema.md"}
+  ]
+}

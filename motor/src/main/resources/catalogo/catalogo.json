@@ -1,0 +1,3291 @@
+{
+  "formato": 1,
+  "verificadoEl": "2026-11-26",
+  "secciones": [
+    {
+      "id": "prioridades",
+      "titulo": "Qué manda ante un conflicto",
+      "orden": 10,
+      "intro": "Las reglas de trabajo se aplican dentro de las políticas del proveedor y de los permisos vigentes."
+    },
+    {
+      "id": "direccion",
+      "titulo": "Quién dirige",
+      "orden": 20
+    },
+    {
+      "id": "delegacion",
+      "titulo": "Delegación",
+      "orden": 30
+    },
+    {
+      "id": "herramientas",
+      "titulo": "Herramientas externas",
+      "orden": 40,
+      "intro": "Cada herramienta se usa dentro del alcance y del modo definidos para ella."
+    },
+    {
+      "id": "consumo",
+      "titulo": "Consumo y avisos",
+      "orden": 50
+    },
+    {
+      "id": "calidad",
+      "titulo": "Revisión y pruebas",
+      "orden": 60
+    },
+    {
+      "id": "comunicacion",
+      "titulo": "Comunicación",
+      "orden": 70
+    },
+    {
+      "id": "preguntas",
+      "titulo": "Preguntas y decisiones",
+      "orden": 80
+    },
+    {
+      "id": "git",
+      "titulo": "Git y versionado",
+      "orden": 90
+    },
+    {
+      "id": "datos",
+      "titulo": "Datos privados",
+      "orden": 100
+    },
+    {
+      "id": "delicado",
+      "titulo": "Lo delicado del proyecto",
+      "orden": 110
+    },
+    {
+      "id": "continuidad",
+      "titulo": "Continuidad",
+      "orden": 120
+    },
+    {
+      "id": "entregables",
+      "titulo": "Entregables",
+      "orden": 130
+    },
+    {
+      "id": "terceros",
+      "titulo": "Skills y plugins de terceros",
+      "orden": 140
+    },
+    {
+      "id": "propias",
+      "titulo": "Reglas propias",
+      "orden": 150
+    }
+  ],
+  "modulos": [
+    {
+      "id": "identidad",
+      "titulo": "Identidad",
+      "descripcion": "Define el alcance de la guía, el idioma de las respuestas y el objetivo que orienta las decisiones de trabajo.",
+      "icono": "badge",
+      "seccion": "prioridades",
+      "orden": 10,
+      "opciones": [
+        {
+          "id": "identidad.idioma_respuestas",
+          "titulo": "Idioma de las respuestas",
+          "ayuda": "Elige en qué idioma vas a recibir los avisos, las preguntas y la entrega.",
+          "tipo": "unica",
+          "porDefecto": "usuario",
+          "valores": [
+            {
+              "id": "espanol",
+              "titulo": "Español",
+              "ayuda": "Recibe las respuestas en español neutro.",
+              "reglas": [
+                {
+                  "texto": "Las respuestas al usuario se redactan en español neutro."
+                }
+              ]
+            },
+            {
+              "id": "ingles",
+              "titulo": "Inglés",
+              "ayuda": "Recibe las respuestas en inglés.",
+              "reglas": [
+                {
+                  "texto": "Las respuestas al usuario se redactan en inglés."
+                }
+              ]
+            },
+            {
+              "id": "usuario",
+              "titulo": "El del usuario",
+              "ayuda": "Recibe las respuestas en el idioma que uses para pedir la tarea.",
+              "reglas": [
+                {
+                  "texto": "Las respuestas al usuario se redactan en el idioma de su pedido más reciente."
+                }
+              ]
+            }
+          ],
+          "seccion": "comunicacion"
+        },
+        {
+          "id": "identidad.objetivo_principal",
+          "titulo": "Objetivo principal",
+          "ayuda": "Elige qué criterio quieres que pese más cuando haya varias formas de cumplir el encargo.",
+          "tipo": "unica",
+          "seccion": "direccion",
+          "porDefecto": "equilibrio",
+          "valores": [
+            {
+              "id": "ahorro",
+              "titulo": "Ahorro",
+              "ayuda": "Prioriza el menor consumo cuando el resultado sea equivalente.",
+              "reglas": [
+                {
+                  "texto": "El objetivo principal es reducir el consumo de tokens. Ante la duda entre dos métodos de calidad equivalente, se elige el que relea menos contexto o requiera menos turnos."
+                }
+              ]
+            },
+            {
+              "id": "precision",
+              "titulo": "Precisión",
+              "ayuda": "Da prioridad a la evidencia y a la comprobación adicional.",
+              "reglas": [
+                {
+                  "texto": "El objetivo principal es la precisión. Si la evidencia para decidir es insuficiente, se lee la fuente que determina el comportamiento o se agrega una comprobación antes de cerrar la tarea."
+                }
+              ]
+            },
+            {
+              "id": "velocidad",
+              "titulo": "Velocidad",
+              "ayuda": "Reduce el tiempo de espera cuando el trabajo se puede dividir.",
+              "reglas": [
+                {
+                  "texto": "El objetivo principal es acortar el tiempo de entrega. Ante la duda, se elige el camino verificable más corto y se solapan sólo los trabajos independientes que permita la política de delegación."
+                }
+              ]
+            },
+            {
+              "id": "equilibrio",
+              "titulo": "Equilibrio",
+              "ayuda": "Ajusta el esfuerzo al alcance y al riesgo de cada cambio.",
+              "reglas": [
+                {
+                  "texto": "El objetivo principal es equilibrar consumo y calidad. Ante la duda, se comienza con la comprobación del área tocada y se amplía si el cambio afecta a otros flujos."
+                }
+              ]
+            },
+            {
+              "id": "aprendizaje",
+              "titulo": "Aprendizaje",
+              "ayuda": "Recibe el motivo de las decisiones y una forma de comprobarlas.",
+              "reglas": [
+                {
+                  "texto": "El objetivo principal es explicar el trabajo para que pueda repetirse. Ante la duda sobre cuánto detalle dar, se explica la decisión concreta y cómo comprobar su resultado."
+                }
+              ],
+              "sugiere": [
+                "comunicacion.estilo=didactico"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "identidad.momento_de_uso",
+          "titulo": "Consultar la guía al iniciar",
+          "ayuda": "Haz que el agente consulte estas reglas antes de repartir un trabajo, pedir una segunda opinión o retomar una sesión.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Se consulta esta guía antes de repartir el trabajo, pedir una segunda opinión, preparar una herramienta externa o retomar una tarea interrumpida."
+            }
+          ],
+          "seccion": "direccion"
+        },
+        {
+          "id": "identidad.alcance",
+          "titulo": "Proyectos a los que se aplica",
+          "ayuda": "Indica los proyectos o repositorios para los que quieres usar esta forma de trabajo.",
+          "tipo": "texto",
+          "porDefecto": null,
+          "reglas": [
+            {
+              "texto": "Esta guía se aplica a los proyectos o repositorios incluidos en {{valor}}."
+            }
+          ],
+          "avanzada": true,
+          "ejemplo": "Portal de clientes y servicio de notificaciones",
+          "seccion": "direccion"
+        }
+      ]
+    },
+    {
+      "id": "prioridades",
+      "titulo": "Prioridades",
+      "descripcion": "Ordena las indicaciones de trabajo cuando más de una se aplica a la misma decisión.",
+      "icono": "low_priority",
+      "seccion": "prioridades",
+      "orden": 20,
+      "opciones": [
+        {
+          "id": "prioridades.orden",
+          "titulo": "Orden de las instrucciones",
+          "ayuda": "Elige cuándo debe prevalecer un pedido de la tarea, una regla de la guía o la tabla del equipo.",
+          "tipo": "unica",
+          "porDefecto": "usuario_guia_tabla",
+          "valores": [
+            {
+              "id": "usuario_guia_tabla",
+              "titulo": "Usuario, guía, tabla",
+              "ayuda": "Usa las indicaciones de la tarea y deja la tabla como criterio de reparto.",
+              "reglas": [
+                {
+                  "texto": "Ante un conflicto de trabajo, prevalece la indicación del usuario para la tarea. Después se aplica la regla de esta guía y por último la fila de la tabla de delegación."
+                }
+              ]
+            },
+            {
+              "id": "usuario_tabla_guia",
+              "titulo": "Usuario, tabla, guía",
+              "ayuda": "Da prioridad a las asignaciones concretas de la tabla cuando repartas trabajo.",
+              "reglas": [
+                {
+                  "texto": "Se aplica primero la indicación del usuario para la tarea. En una decisión de reparto, la fila aplicable de la tabla prevalece sobre el criterio general de delegación de esta guía."
+                }
+              ]
+            },
+            {
+              "id": "usuario_guia_tabla_explicita",
+              "titulo": "Usuario, guía, tabla por coincidencia exacta",
+              "ayuda": "Usa la tabla sólo cuando una fila describa el encargo concreto.",
+              "reglas": [
+                {
+                  "texto": "Primero se aplica la indicación del usuario para la tarea y después la regla de esta guía. Se recurre a la tabla de delegación únicamente cuando una fila describe el tipo de encargo."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "prioridades.convenciones_del_proyecto",
+          "titulo": "Convenciones del proyecto",
+          "ayuda": "Conserva las convenciones locales de código, versiones, commits y entregas.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Para el formato de commits, el versionado, las pruebas y la entrega se consultan las instrucciones del proyecto antes de aplicar un ejemplo de esta guía."
+            }
+          ],
+          "seccion": "git"
+        },
+        {
+          "id": "prioridades.conflicto_sin_resolver",
+          "titulo": "Instrucciones del mismo rango",
+          "ayuda": "Si dos instrucciones del mismo rango piden cambios incompatibles, recibe una pregunta con las consecuencias de cada uno.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Si dos indicaciones de igual prioridad obligan a cambios incompatibles, se citan ambas y se pide al usuario que elija antes de aplicar el cambio afectado."
+            }
+          ],
+          "avanzada": true
+        }
+      ]
+    },
+    {
+      "id": "direccion",
+      "titulo": "Quién dirige",
+      "descripcion": "Define quién toma las decisiones, quién ejecuta y cuándo se consulta un cambio de razonamiento.",
+      "icono": "account_tree",
+      "seccion": "direccion",
+      "orden": 30,
+      "opciones": [
+        {
+          "id": "direccion.quien_dirige",
+          "titulo": "Responsable del trabajo",
+          "ayuda": "Elige si el modelo de la sesión dirige, si un arquitecto encarga la ejecución o si trabajas con un solo agente.",
+          "tipo": "unica",
+          "porDefecto": "modelo_sesion",
+          "valores": [
+            {
+              "id": "modelo_sesion",
+              "titulo": "Modelo de la sesión",
+              "ayuda": "El modelo que ya está en la sesión conserva la dirección y verifica lo que se le entrega.",
+              "reglas": [
+                {
+                  "texto": "El modelo de la sesión dirige con el nivel elegido por el usuario. Decide el diseño, asigna los encargos permitidos y comprueba el resultado antes de entregarlo."
+                }
+              ]
+            },
+            {
+              "id": "arquitecto",
+              "titulo": "Arquitecto y ejecutor",
+              "ayuda": "Reserva el modelo de mayor costo para el diseño y las decisiones. Un segundo modelo ejecuta el encargo.",
+              "reglas": [
+                {
+                  "texto": "El modelo de mayor costo diseña, decide y prepara un encargo autosuficiente con el nivel de razonamiento del ejecutor delegado. El ejecutor edita el código, corre los comandos y verifica los cambios. El arquitecto resuelve las dudas críticas y aprueba el resultado antes de que el ejecutor cierre la tarea."
+                }
+              ],
+              "requiere": [
+                "delegacion.politica=siempre_que_se_pueda"
+              ],
+              "sugiere": [
+                "delegacion.encargo_cerrado",
+                "delegacion.concurrencia=uno_a_la_vez"
+              ]
+            },
+            {
+              "id": "sin_director",
+              "titulo": "Un solo agente",
+              "ayuda": "El agente de la sesión toma las decisiones, ejecuta el trabajo y lo comprueba.",
+              "reglas": [
+                {
+                  "texto": "Se planifica, ejecuta y verifica el trabajo en la sesión que recibió el pedido, sin un rol separado de dirección."
+                }
+              ],
+              "requiere": [
+                "delegacion.politica=nunca"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "direccion.no_sube_su_nivel",
+          "titulo": "Mantener el razonamiento de la sesión",
+          "ayuda": "Recibe un aviso si la tarea pide más razonamiento y conserva tú la decisión de cambiarlo.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "El modelo de la sesión mantiene el nivel de razonamiento fijado por el usuario. Si considera que la tarea pide más, indica qué parte lo justifica y deja el cambio en manos del usuario."
+            }
+          ]
+        },
+        {
+          "id": "direccion.leer_diffs",
+          "titulo": "Leer lo que escribió otro agente",
+          "ayuda": "Haz que quien dirige revise el diff completo y compruebe los cambios antes de dar el trabajo por terminado.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Quien dirige la ejecución lee el diff completo de cada cambio delegado y comprueba el resultado con las pruebas aplicables antes de integrarlo."
+            }
+          ],
+          "sugiere": [
+            "calidad.verificacion_proporcional"
+          ]
+        },
+        {
+          "id": "direccion.tras_dos_intentos",
+          "titulo": "Actuar tras dos verificaciones fallidas",
+          "ayuda": "Evita más reintentos del mismo encargo cuando ya falló dos veces.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Si el mismo encargo delegado falla dos verificaciones, el director toma esa parte. En modo arquitecto se rehace el diseño o se reformula el encargo para el ejecutor, manteniendo la separación entre ambos roles."
+            }
+          ],
+          "avanzada": true
+        }
+      ]
+    },
+    {
+      "id": "delegacion",
+      "titulo": "Equipo y delegación",
+      "descripcion": "Controla qué se reparte, cuántos agentes trabajan a la vez y qué evidencia devuelven.",
+      "icono": "groups",
+      "seccion": "delegacion",
+      "orden": 40,
+      "opciones": [
+        {
+          "id": "delegacion.politica",
+          "titulo": "Cuándo delegar",
+          "ayuda": "Ajusta cuánto trabajo pueden tomar otros agentes y herramientas del perfil.",
+          "tipo": "unica",
+          "porDefecto": "nunca",
+          "valores": [
+            {
+              "id": "siempre_que_se_pueda",
+              "titulo": "Siempre que se pueda",
+              "ayuda": "Reparte la lectura, la búsqueda o la edición mecánica cuando el encargo compense.",
+              "reglas": [
+                {
+                  "texto": "Antes de una lectura amplia se identifican las partes de búsqueda, lectura, verificación por lectura o edición mecánica que pueden delegarse. Se trabaja directamente si la tarea es corta, toca un solo archivo o cuesta menos que redactar el encargo."
+                }
+              ],
+              "sugiere": [
+                "delegacion.encargo_cerrado"
+              ]
+            },
+            {
+              "id": "solo_lo_grande",
+              "titulo": "Sólo lo grande",
+              "ayuda": "Delega las partes acotadas de una tarea que cruce archivos o módulos.",
+              "reglas": [
+                {
+                  "texto": "Se delegan partes con alcance propio cuando la tarea cruza módulos, abarca varios archivos o requiere varias tandas. Las tareas breves o más rápidas de ejecutar que de explicar se resuelven en la sesión."
+                }
+              ]
+            },
+            {
+              "id": "nunca",
+              "titulo": "Nunca",
+              "ayuda": "Resuelve la tarea en esta sesión, con sus herramientas directas de lectura, edición y prueba.",
+              "reglas": [
+                {
+                  "texto": "El agente de la sesión realiza todo el encargo sin asignar trabajo a subagentes ni a herramientas externas de IA."
+                }
+              ],
+              "excluye": [
+                "delegacion.encargo_cerrado",
+                "delegacion.verificador_no_arregla",
+                "delegacion.evidencia_archivo_linea",
+                "herramientas.codex_para_escribir",
+                "herramientas.gemini_para_lectura",
+                "herramienta:codex",
+                "herramienta:gemini"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "delegacion.concurrencia",
+          "titulo": "Trabajo simultáneo",
+          "ayuda": "Elige si quieres esperar cada informe o aprovechar trabajos que se puedan solapar.",
+          "tipo": "unica",
+          "porDefecto": null,
+          "valores": [
+            {
+              "id": "uno_a_la_vez",
+              "titulo": "Un agente a la vez",
+              "ayuda": "Espera el informe de un subagente antes de lanzar otro. Las herramientas externas con cupo propio pueden cubrir partes independientes.",
+              "reglas": [
+                {
+                  "texto": "Se lanza un solo subagente de la sesión a la vez y se espera su informe antes de lanzar otro. Las herramientas externas con cupo propio pueden avanzar en paralelo sobre encargos independientes y sin archivos de escritura compartidos."
+                }
+              ],
+              "sugiere": [
+                "delegacion.encargo_cerrado"
+              ]
+            },
+            {
+              "id": "paralelo_si_independiente",
+              "titulo": "Paralelo si es independiente",
+              "ayuda": "Lanza juntas las partes que no dependan entre sí y no editen los mismos archivos.",
+              "reglas": [
+                {
+                  "texto": "Se lanzan en paralelo los encargos con entradas y archivos de escritura independientes. Los encargos que dependen de otro resultado esperan a que ese resultado se compruebe."
+                }
+              ],
+              "sugiere": [
+                "herramientas.un_escritor_por_archivo"
+              ]
+            },
+            {
+              "id": "libre",
+              "titulo": "Concurrencia a criterio del director",
+              "ayuda": "Deja que quien dirige fije la cantidad de encargos simultáneos según los límites y las dependencias.",
+              "reglas": [
+                {
+                  "texto": "El director fija la cantidad de encargos simultáneos según los límites de la sesión. Se ordenan las dependencias antes de lanzar los encargos y se asigna un único escritor por archivo."
+                }
+              ],
+              "sugiere": [
+                "herramientas.un_escritor_por_archivo"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "delegacion.encargo_cerrado",
+          "titulo": "Encargo autosuficiente",
+          "ayuda": "Pide que cada agente reciba el alcance, las fuentes, la forma de comprobar y lo que debe devolver.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Cada encargo enumera los archivos que se pueden tocar, las lecturas previas, las restricciones del proyecto y las comprobaciones que se deben ejecutar. Se pide un informe breve apoyado en el código o en la salida de las pruebas, con los pasos pendientes si faltan recursos."
+            }
+          ]
+        },
+        {
+          "id": "delegacion.verificador_no_arregla",
+          "titulo": "El verificador sólo informa",
+          "ayuda": "Da al revisor un encargo de sólo lectura y deja las correcciones a otro agente o al director.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "El agente verificador trabaja en sólo lectura y entrega los hallazgos. Las correcciones confirmadas se asignan en otro encargo o se hacen en la sesión principal."
+            }
+          ],
+          "avanzada": true,
+          "porque": "Un agente que revisa, reescribe pruebas y corrige a la vez acumula el contexto de las tres tareas.",
+          "sugiere": [
+            "delegacion.evidencia_archivo_linea"
+          ]
+        },
+        {
+          "id": "delegacion.evidencia_archivo_linea",
+          "titulo": "Evidencia con archivo y línea",
+          "ayuda": "Pide referencias que permitan encontrar y comprobar cada hallazgo en el código.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Cada hallazgo sobre el repositorio incluye la referencia `archivo:línea` y la afirmación que esa línea respalda. El director abre las referencias que va a usar y comprueba que sostengan el informe."
+            }
+          ],
+          "avanzada": true,
+          "sugiere": [
+            "calidad.verificar_hallazgos"
+          ]
+        },
+        {
+          "id": "delegacion.esfuerzo_minimo",
+          "titulo": "Menor esfuerzo suficiente",
+          "ayuda": "Usa modelos y niveles más económicos mientras alcancen la misma calidad.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Para cada encargo se eligen el modelo y el nivel más bajos que puedan resolverlo con la calidad requerida. Si el informe es vago, incompleto o no se sostiene, se pasa al siguiente nivel útil o se comprueba en la sesión que dirige."
+            }
+          ]
+        },
+        {
+          "id": "delegacion.no_max",
+          "titulo": "Reservar max y niveles superiores",
+          "ayuda": "Deja los niveles más costosos para los casos en los que tú los pidas expresamente.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "En los encargos delegados se usan `max` y los niveles superiores sólo cuando el usuario los pide para esa tarea."
+            }
+          ],
+          "avanzada": true
+        },
+        {
+          "id": "delegacion.lo_que_no_se_delega",
+          "titulo": "Decisiones que conserva la dirección",
+          "ayuda": "Elige qué partes quieres dejar a cargo de quien dirige la tarea.",
+          "tipo": "multiple",
+          "porDefecto": [],
+          "valores": [
+            {
+              "id": "diseno",
+              "titulo": "Diseño",
+              "ayuda": "Deja el diseño al director antes de encargar la implementación.",
+              "reglas": [
+                {
+                  "texto": "El director define el diseño antes de asignar su implementación."
+                }
+              ]
+            },
+            {
+              "id": "delicado",
+              "titulo": "Lo delicado",
+              "ayuda": "Conserva el diseño y la verificación de tus áreas delicadas en la dirección.",
+              "reglas": [
+                {
+                  "texto": "El director diseña y verifica los cambios en las áreas delicadas. Toda segunda opinión conserva el carácter de consulta."
+                }
+              ],
+              "sugiere": [
+                "delicado.areas"
+              ]
+            },
+            {
+              "id": "decidir",
+              "titulo": "Decisiones",
+              "ayuda": "Deja al director la validación de los hallazgos y las decisiones que afecten al encargo.",
+              "reglas": [
+                {
+                  "texto": "El director confirma qué hallazgos se aceptan y decide cómo resolverlos dentro del encargo aprobado."
+                }
+              ]
+            },
+            {
+              "id": "leer_diffs",
+              "titulo": "Lectura de los diffs",
+              "ayuda": "Reserva la lectura del diff completo a quien dirige la ejecución.",
+              "reglas": [
+                {
+                  "texto": "Quien dirige la ejecución lee el diff completo de los cambios escritos por los ayudantes."
+                }
+              ]
+            },
+            {
+              "id": "commit",
+              "titulo": "Commit",
+              "ayuda": "Reserva el commit a quien responde por la ejecución.",
+              "reglas": [
+                {
+                  "texto": "Quien dirige la ejecución hace el commit cuando corresponde, una vez comprobados los cambios."
+                }
+              ]
+            },
+            {
+              "id": "entrega",
+              "titulo": "Entrega",
+              "ayuda": "Deja la entrega final a quien responde por la ejecución.",
+              "reglas": [
+                {
+                  "texto": "Quien dirige la ejecución presenta el resultado final al usuario tras revisar lo recibido de los ayudantes."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "herramientas",
+      "titulo": "Herramientas externas",
+      "descripcion": "Fija los usos de Codex y Antigravity y cómo se coordinan con la sesión principal.",
+      "icono": "extension",
+      "seccion": "herramientas",
+      "orden": 50,
+      "opciones": [
+        {
+          "id": "herramientas.codex_para_escribir",
+          "titulo": "Codex para código y documentación",
+          "ayuda": "Usa Codex como primera opción para escribir los encargos que tu política permita delegar.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Cuando la política permite delegar escritura, se ofrece primero a Codex el código o la documentación que tenga un alcance propio. Si hay una parte independiente, el director sigue con ella mientras espera el resultado."
+            }
+          ],
+          "requiere": [
+            "herramienta:codex"
+          ],
+          "sugiere": [
+            "delegacion.encargo_cerrado",
+            "consumo.aviso_herramienta_disponible"
+          ]
+        },
+        {
+          "id": "herramientas.gemini_para_lectura",
+          "titulo": "Gemini para consultas y propuestas visuales",
+          "ayuda": "Usa Antigravity para propuestas de interfaz, investigación con fuentes o localizar información en archivos.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Gemini recibe consultas en modo plan para proponer la presentación de una interfaz, investigar con fuentes o localizar información en los archivos permitidos. Quien dirige comprueba las referencias y aplica los cambios aceptados."
+            }
+          ],
+          "requiere": [
+            "herramienta:gemini"
+          ],
+          "sugiere": [
+            "consumo.aviso_herramienta_disponible"
+          ]
+        },
+        {
+          "id": "herramientas.un_escritor_por_archivo",
+          "titulo": "Un escritor por archivo",
+          "ayuda": "Evita que un agente y una herramienta se pisen al editar el mismo archivo.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Se asigna un único escritor por archivo en cada etapa. Antes de reasignarlo se espera a que el anterior termine su edición."
+            }
+          ],
+          "avanzada": true,
+          "porque": "Dos escritores simultáneos pueden perder o mezclar cambios incluso cuando sus encargos son distintos."
+        },
+        {
+          "id": "herramientas.preparar_dependencias",
+          "titulo": "Preparar dependencias antes de delegar",
+          "ayuda": "Prepara las librerías en la carpeta de trabajo si el ayudante no puede instalarlas.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de delegar a una herramienta sin acceso a red, el director prepara las dependencias autorizadas y especifica en el encargo cuáles se deben usar. Las comprobaciones que exijan servicios o sockets se ejecutan en el entorno autorizado que tenga acceso."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "consumo",
+      "titulo": "Consumo y avisos",
+      "descripcion": "Define cuándo se detiene el trabajo para consultar el costo, el contexto o la disponibilidad de una herramienta.",
+      "icono": "savings",
+      "seccion": "consumo",
+      "orden": 60,
+      "opciones": [
+        {
+          "id": "consumo.aviso_contexto_grande",
+          "titulo": "Aviso A · Contexto que se relee",
+          "ayuda": "Recibe una advertencia si el contexto pasa el umbral o si un modelo costoso va a dirigir la tarea.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes del primer encargo de un director de mayor costo, o si la sesión alcanza el umbral de contexto grande, se mide cuánto contexto se relee por turno y se indica su efecto en el consumo. Se ofrecen compactar, abrir una sesión desde un encargo breve, cambiar de director o seguir igual. Se espera la decisión del usuario."
+            }
+          ],
+          "requiere": [
+            "consumo.umbral_contexto"
+          ],
+          "porque": "Cada turno del director puede volver a leer tanto contexto que cueste más que el trabajo repartido."
+        },
+        {
+          "id": "consumo.aviso_sesion_parada",
+          "titulo": "Aviso B · Sesión reanudada",
+          "ayuda": "Decide cómo retomar si el contexto de una sesión parada debe escribirse de nuevo.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Al retomar tras un corte de uso o más de una hora sin turnos, si dirige un modelo de mayor costo o el contexto alcanza el umbral, se estima cuánto contexto se reescribirá y su efecto en el consumo. Se ofrecen compactar, abrir una sesión desde un encargo breve, cambiar de director o seguir igual, y se espera la decisión del usuario."
+            }
+          ],
+          "requiere": [
+            "consumo.umbral_contexto"
+          ],
+          "porque": "Al caducar la caché, el turno de reanudación puede volver a escribir el contexto acumulado."
+        },
+        {
+          "id": "consumo.aviso_herramienta_disponible",
+          "titulo": "Aviso C · Herramienta disponible",
+          "ayuda": "Pide una prueba real al inicio. Si falla, tú decides si recuperar la herramienta o continuar sin ella.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de iniciar el trabajo que prevé una herramienta externa, se prueba en sólo lectura con el modelo y nivel previstos. Si faltan instalación, sesión, cupo o modelo, se indica qué falló y se espera que el usuario elija entre recuperar el acceso o seguir sin la herramienta."
+            }
+          ],
+          "sugiere": [
+            "herramienta:codex"
+          ],
+          "porque": "Una herramienta puede declarar que está lista con un modelo que la cuenta ya no ofrece."
+        },
+        {
+          "id": "consumo.aviso_estimacion",
+          "titulo": "Aviso D · Estimación de consumo",
+          "ayuda": "Compara el costo aproximado de dos formas de dirigir una tarea grande antes de que empiece.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de una auditoría, un cambio que cruce módulos, varias tandas de agentes o una tarea dirigida por un modelo de mayor costo, se compara la dirección con ese modelo y sus ayudantes con la dirección en una sesión de menor costo. Se da un rango por alternativa en ventanas de uso si hay una referencia, se distingue el consumo del director y de los ayudantes, y se indica si el saldo actual es desconocido. Se ofrecen compactar, iniciar otra sesión o posponer, y se espera la decisión del usuario."
+            }
+          ],
+          "porque": "El costo de reescribir contexto y el cupo previo pueden cambiar cuánto trabajo cabe en una ventana."
+        },
+        {
+          "id": "consumo.umbral_contexto",
+          "titulo": "Umbral de contexto en miles de tokens",
+          "ayuda": "Indica a partir de cuántos miles de tokens por turno se considera grande el contexto.",
+          "tipo": "numero",
+          "porDefecto": 200,
+          "reglas": [
+            {
+              "texto": "Para los avisos de consumo habilitados, el contexto se considera grande a partir de {{valor}} mil tokens releídos por turno."
+            }
+          ],
+          "avanzada": true,
+          "minimo": 1
+        },
+        {
+          "id": "consumo.calidad_no_se_negocia",
+          "titulo": "Conservar la calidad al ahorrar",
+          "ayuda": "Mantén las comprobaciones previstas aunque uses modelos más económicos.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Se mantienen la revisión y las pruebas previstas aunque se delegue para ahorrar. Si un modelo más barato entrega evidencia insuficiente, se pasa al siguiente modelo útil o se comprueba en la sesión principal y en la entrega se indica lo que quedó sin verificar."
+            }
+          ]
+        },
+        {
+          "id": "consumo.razonamiento_preferido",
+          "titulo": "Razonamiento preferido",
+          "ayuda": "Fija un nivel de referencia para nuevos encargos y sesiones. El nivel de la sesión actual lo decides tú.",
+          "tipo": "unica",
+          "porDefecto": null,
+          "valores": [
+            {
+              "id": "low",
+              "titulo": "Bajo",
+              "ayuda": "Empieza en bajo para las búsquedas y las partes mecánicas.",
+              "reglas": [
+                {
+                  "texto": "Se propone razonamiento bajo para búsquedas y edición mecánica. Si el encargo requiere verificar decisiones acopladas, se eleva al nivel suficiente para ese encargo."
+                }
+              ]
+            },
+            {
+              "id": "medium",
+              "titulo": "Medio",
+              "ayuda": "Parte de medio en tareas corrientes y ajusta según el alcance.",
+              "reglas": [
+                {
+                  "texto": "Se propone razonamiento medio para un nuevo encargo sin nivel ya fijado. Se ajusta al alcance y al riesgo de la comprobación."
+                }
+              ]
+            },
+            {
+              "id": "high",
+              "titulo": "Alto",
+              "ayuda": "Parte de alto para los encargos que requieren decidir o revisar con cuidado.",
+              "reglas": [
+                {
+                  "texto": "Se propone razonamiento alto para encargos nuevos de diseño o revisión que carezcan de un nivel asignado. Se conserva el nivel específico de los encargos ya definidos."
+                }
+              ]
+            }
+          ],
+          "avanzada": true,
+          "obligacion": "preferentemente"
+        },
+        {
+          "id": "consumo.medir_despues",
+          "titulo": "Comparar la estimación con el uso",
+          "ayuda": "Pide una comparación al cerrar la tarea cuando quieras afinar futuros cálculos.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Cuando el usuario lo pide, se compara el rango estimado con el desglose de consumo de la tarea y se indica la parte que falta medir. Se consultan sólo los contadores de uso necesarios del registro."
+            }
+          ],
+          "avanzada": true,
+          "sugiere": [
+            "calidad.medir_lo_que_dice"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "calidad",
+      "titulo": "Calidad",
+      "descripcion": "Define qué se revisa, cómo se confirma un hallazgo y qué pruebas respaldan un resultado.",
+      "icono": "verified",
+      "seccion": "calidad",
+      "orden": 70,
+      "opciones": [
+        {
+          "id": "calidad.revision_adversarial",
+          "titulo": "Revisión adversarial del código",
+          "ayuda": "Pide que el agente responsable busque fallos en el diff entero antes de entregar un cambio de código.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Para cada cambio de código, quien dirige la ejecución lee el diff entero y busca fallos en los caminos de error, permisos y supuestos de las entradas. Si se pide una segunda opinión, la revisión de la sesión principal se mantiene."
+            }
+          ],
+          "sugiere": [
+            "calidad.verificar_hallazgos"
+          ]
+        },
+        {
+          "id": "calidad.verificar_hallazgos",
+          "titulo": "Confirmar hallazgos antes de corregir",
+          "ayuda": "Pide una reproducción o la referencia al código que confirme cada problema.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Cada hallazgo se confirma reproduciendo el comportamiento en un entorno autorizado o leyendo el código que lo determina antes de corregirlo. Se registra la evidencia con `archivo:línea` cuando corresponda y se indica si el hallazgo se corrigió, se descartó o quedó pendiente."
+            }
+          ],
+          "porque": "Un informe puede describir con seguridad un fallo que el código ya evita."
+        },
+        {
+          "id": "calidad.prueba_dos_direcciones",
+          "titulo": "Probar antes y después del arreglo",
+          "ayuda": "Comprueba que la misma prueba detecte el fallo anterior y pase con la corrección.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Cada corrección de código incluye una prueba que falla sin el arreglo y pasa con él. Para verificar el fallo se aparta sólo el arreglo en una copia o entorno aislado y se ejecuta la misma prueba."
+            }
+          ],
+          "porque": "Una prueba que siempre pasa no demuestra que la corrección resuelva el fallo."
+        },
+        {
+          "id": "calidad.verificacion_proporcional",
+          "titulo": "Pruebas según el alcance",
+          "ayuda": "Primero comprueba el área tocada y deja la batería completa para el cierre.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Se leen el diff y el código necesario para confirmar los hallazgos. Se ejecuta primero la batería del área tocada y, al cerrar, la batería completa del proyecto si el entorno permite ejecutarla."
+            }
+          ]
+        },
+        {
+          "id": "calidad.medir_lo_que_dice",
+          "titulo": "Validar lo que mide cada comprobación",
+          "ayuda": "Verifica que el indicador distinga el comportamiento o consumo que quieres comparar.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de citar una medida, se confirma que el contador o la prueba distingue la variable que se compara. Al comparar niveles de razonamiento, se consulta el desglose de tokens de razonamiento del registro si está disponible."
+            }
+          ],
+          "avanzada": true,
+          "porque": "Un total que incluye efectos de caché puede variar sin que cambie el razonamiento."
+        },
+        {
+          "id": "calidad.mostrar_resultado_pruebas",
+          "titulo": "Resultados de pruebas ejecutadas",
+          "ayuda": "Pide el comando y el resultado de las pruebas que se pudieron ejecutar.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se indica qué pruebas se ejecutaron y qué resultado dieron. Si el entorno impide ejecutar alguna, se identifica la prueba pendiente y el recurso que faltó."
+            }
+          ],
+          "sugiere": [
+            "calidad.verificacion_proporcional"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comunicacion",
+      "titulo": "Comunicación",
+      "descripcion": "Ajusta los avisos durante la tarea, el formato de los resultados y el contenido de la entrega.",
+      "icono": "forum",
+      "seccion": "comunicacion",
+      "orden": 80,
+      "opciones": [
+        {
+          "id": "comunicacion.estilo",
+          "titulo": "Comunicación durante el trabajo",
+          "ayuda": "Elige cuánto quieres saber mientras el agente trabaja.",
+          "tipo": "unica",
+          "porDefecto": "resumido",
+          "valores": [
+            {
+              "id": "silencioso",
+              "titulo": "Silencioso",
+              "ayuda": "Recibe un aviso de progreso sólo cuando el trabajo queda esperando a una herramienta.",
+              "reglas": [
+                {
+                  "texto": "Se trabaja sin narración de progreso. Sólo se envía un aviso de progreso cuando la tarea queda esperando a una herramienta. Las consultas que requieren una decisión se hacen cuando corresponden."
+                }
+              ]
+            },
+            {
+              "id": "resumido",
+              "titulo": "Resumido",
+              "ayuda": "Recibe mensajes breves al cerrar un hito o quedar bloqueado.",
+              "reglas": [
+                {
+                  "texto": "Se comunica en una frase el resultado de cada hito o el bloqueo que impide seguir."
+                }
+              ]
+            },
+            {
+              "id": "narrado",
+              "titulo": "Narrado",
+              "ayuda": "Sigue las etapas del trabajo y los cambios de plan.",
+              "reglas": [
+                {
+                  "texto": "Al iniciar cada etapa se indica el trabajo que se va a hacer. Si cambia el plan, se comunica qué cambió y cómo afecta a la tarea."
+                }
+              ]
+            },
+            {
+              "id": "didactico",
+              "titulo": "Didáctico",
+              "ayuda": "Entiende los motivos de las decisiones y cómo comprobarlas.",
+              "reglas": [
+                {
+                  "texto": "Se explica el motivo de cada decisión que cambia el resultado y se muestra una comprobación que el usuario pueda repetir."
+                }
+              ],
+              "sugiere": [
+                "comunicacion.que_decir_al_entregar=resumen"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "comunicacion.formato_resultados",
+          "titulo": "Formato de los resultados",
+          "ayuda": "Elige cómo prefieres recibir hallazgos y cambios comprobados.",
+          "tipo": "unica",
+          "porDefecto": "tabla_o_diff",
+          "valores": [
+            {
+              "id": "tabla_o_diff",
+              "titulo": "Tabla o diff",
+              "ayuda": "Compara hallazgos en una tabla y lee los cambios en un diff.",
+              "reglas": [
+                {
+                  "texto": "Los resultados de revisión se devuelven en una tabla breve con la evidencia y el estado de cada hallazgo. Los cambios puntuales se muestran en un diff cuando facilita comprobarlos."
+                }
+              ]
+            },
+            {
+              "id": "lista_breve",
+              "titulo": "Lista breve",
+              "ayuda": "Lee cada hallazgo con su evidencia y su estado en una línea.",
+              "reglas": [
+                {
+                  "texto": "Los resultados se devuelven en una lista breve, con una entrada por hallazgo o cambio y la evidencia necesaria para comprobarlo."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "comunicacion.que_decir_al_entregar",
+          "titulo": "Contenido de la entrega",
+          "ayuda": "Elige qué datos quieres ver cuando termine la tarea.",
+          "tipo": "multiple",
+          "porDefecto": [
+            "resumen"
+          ],
+          "valores": [
+            {
+              "id": "delegacion",
+              "titulo": "Qué se delegó",
+              "ayuda": "Ve quién tomó cada encargo y si faltó alguna herramienta prevista.",
+              "reglas": [
+                {
+                  "texto": "En la entrega se indica en una línea quién recibió cada encargo y para qué. Si no hubo delegación o una herramienta prevista quedó sin usar por falta de acceso, se deja constancia."
+                }
+              ]
+            },
+            {
+              "id": "hallazgos",
+              "titulo": "Hallazgos de la revisión",
+              "ayuda": "Ve cuántos hallazgos hubo y qué se hizo con cada uno.",
+              "reglas": [
+                {
+                  "texto": "En la entrega se enumera el total de hallazgos de revisión y si cada uno se corrigió, se descartó o quedó pendiente. Se identifica la segunda opinión cuando se usó."
+                }
+              ]
+            },
+            {
+              "id": "resumen",
+              "titulo": "Resumen corto",
+              "ayuda": "Ve qué se hizo y si hubo cambios de datos además del código.",
+              "reglas": [
+                {
+                  "texto": "Se resume qué cambió y si el alcance incluyó datos o configuración, además de los archivos de código."
+                }
+              ]
+            },
+            {
+              "id": "comandos",
+              "titulo": "Comandos que necesita el usuario",
+              "ayuda": "Recibe los comandos necesarios para aplicar o comprobar la entrega, agrupados cuando la consola lo permita.",
+              "reglas": [
+                {
+                  "texto": "Se incluyen los comandos de entrega cuando hay pasos manuales, cambios de datos o una actualización de consola necesaria. Si basta el mecanismo habitual del proyecto, se señala ese mecanismo. Se agrupan las operaciones en un bloque ejecutable, con el respaldo antes de actualizar si corresponde, y se separan sólo cuando la consola lo exige, indicando el motivo."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "comunicacion.citar_alcance_revisado",
+          "titulo": "Alcance de la revisión en la entrega",
+          "ayuda": "Ve qué partes fueron comprobadas y cuáles quedaron fuera.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "La entrega identifica el alcance que se llegó a revisar y cualquier archivo, flujo o comprobación prevista que haya quedado pendiente."
+            }
+          ],
+          "avanzada": true
+        }
+      ]
+    },
+    {
+      "id": "preguntas",
+      "titulo": "Preguntas y decisiones",
+      "descripcion": "Determina cuándo se pide una decisión y cómo se registran cambios que afectan funciones existentes.",
+      "icono": "help",
+      "seccion": "preguntas",
+      "orden": 90,
+      "opciones": [
+        {
+          "id": "preguntas.cuando",
+          "titulo": "Cuándo consultar",
+          "ayuda": "Elige cuánta autonomía tiene el agente para resolver las dudas de la tarea.",
+          "tipo": "unica",
+          "porDefecto": "solo_bloqueante",
+          "valores": [
+            {
+              "id": "ante_cualquier_duda",
+              "titulo": "Ante cualquier duda",
+              "ayuda": "Resuelve las dudas de alcance o de resultado antes de que se apliquen cambios.",
+              "reglas": [
+                {
+                  "texto": "Cuando haya una duda sobre el alcance o el resultado esperado, se exponen las opciones y se espera la respuesta antes de ejecutar el paso afectado."
+                }
+              ]
+            },
+            {
+              "id": "solo_bloqueante",
+              "titulo": "Sólo ante un bloqueo",
+              "ayuda": "Responde sólo cuando tu decisión sea necesaria para que el trabajo avance.",
+              "reglas": [
+                {
+                  "texto": "Se pregunta cuando la información disponible no permite avanzar en el paso afectado. Las demás partes que puedan ejecutarse de forma independiente continúan."
+                }
+              ]
+            },
+            {
+              "id": "decidir_y_avisar",
+              "titulo": "Decidir y avisar",
+              "ayuda": "Delega las decisiones reversibles y conoce el supuesto que se usó.",
+              "reglas": [
+                {
+                  "texto": "Si la decisión es reversible y está dentro del encargo, se elige con la evidencia disponible y se deja el supuesto en la entrega. Se consultan las decisiones que cambien una función existente o requieran permiso."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "preguntas.antes_de_apagar",
+          "titulo": "Consultar antes de desactivar una función",
+          "ayuda": "Conserva la decisión sobre si se apaga o limita algo que funciona.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Antes de desactivar o limitar una función que ya funciona, se pide una decisión al usuario. Se explica qué se gana, qué se pierde y qué alternativa conserva la función, si existe."
+            }
+          ],
+          "porque": "Una función desactivada en silencio puede seguir mostrándose como operativa."
+        },
+        {
+          "id": "preguntas.decisiones_no_se_reabren",
+          "titulo": "Mantener decisiones ya tomadas",
+          "ayuda": "Conserva las decisiones confirmadas cuando se retome la tarea.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Al retomar una tarea se respetan las decisiones confirmadas por el usuario. Si aparece evidencia que obliga a reconsiderar alguna, se presenta esa evidencia y se espera su decisión."
+            }
+          ]
+        },
+        {
+          "id": "preguntas.hacer_visible_desactivacion",
+          "titulo": "Mostrar una desactivación aprobada",
+          "ayuda": "Si autorizas apagar una función, haz que su nuevo estado aparezca donde se usa o se diagnostica.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Si el usuario aprueba una desactivación, se actualizan el mensaje mostrado donde se usa la función y el diagnóstico que la informa, en las superficies que existan."
+            }
+          ],
+          "sugiere": [
+            "preguntas.antes_de_apagar"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "git",
+      "titulo": "Git y versionado",
+      "descripcion": "Define la rama de trabajo, cómo se integran cambios concurrentes y quién cierra la versión.",
+      "icono": "commit",
+      "seccion": "git",
+      "orden": 100,
+      "opciones": [
+        {
+          "id": "git.rama",
+          "titulo": "Rama de trabajo",
+          "ayuda": "Elige si quieres trabajar en main, crear una rama por tarea o conservar la rama de la sesión.",
+          "tipo": "unica",
+          "porDefecto": null,
+          "valores": [
+            {
+              "id": "main_directo",
+              "titulo": "Directo en main",
+              "ayuda": "Trabaja sobre main y evita crear una rama por tarea.",
+              "reglas": [
+                {
+                  "texto": "Se trabaja directamente sobre `main`, sin abrir ramas por tarea. Si la sesión arranca en otra rama, se comprueba primero el estado del árbol de trabajo y se preservan los cambios existentes al pasar a `main`."
+                }
+              ],
+              "excluye": [
+                "git.pull_requests"
+              ]
+            },
+            {
+              "id": "rama_por_tarea",
+              "titulo": "Rama por tarea",
+              "ayuda": "Separa cada encargo en una rama basada en tu rama de integración.",
+              "reglas": [
+                {
+                  "texto": "Se abre una rama de trabajo por tarea desde la rama de integración `{{rama}}`. Se comprueba que los cambios ajenos a la tarea queden fuera de esa rama."
+                }
+              ]
+            },
+            {
+              "id": "la_de_la_sesion",
+              "titulo": "La de la sesión",
+              "ayuda": "Continúa sobre la rama que ya estás usando.",
+              "reglas": [
+                {
+                  "texto": "Se comprueba la rama activa al iniciar la tarea y se trabaja en esa rama durante toda la sesión."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "git.fetch_antes",
+          "titulo": "Consultar el remoto antes de empezar y confirmar",
+          "ayuda": "Detecta si otra sesión ya subió cambios antes de que empieces o hagas el commit.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de empezar y antes del commit se ejecuta `git fetch` contra el remoto de seguimiento configurado, si existe. Para `main` seguida en `origin`, se usa `git fetch origin main`."
+            }
+          ],
+          "porque": "Otra sesión puede haber publicado cambios entre el inicio del trabajo y el commit.",
+          "sugiere": [
+            "git.integrar_sin_reescribir"
+          ]
+        },
+        {
+          "id": "git.commit_al_terminar",
+          "titulo": "Commit al terminar",
+          "ayuda": "Pide un commit al finalizar el trabajo verificado, con sólo los cambios de esta tarea.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Al cerrar una tarea con cambios verificados se hace un commit con los archivos del encargo. Se conserva cualquier cambio ajeno presente en el árbol de trabajo o en el área de preparación."
+            }
+          ],
+          "sugiere": [
+            "git.fetch_antes",
+            "git.mensaje_desde_archivo"
+          ]
+        },
+        {
+          "id": "git.mensaje_desde_archivo",
+          "titulo": "Mensaje de commit desde un archivo",
+          "ayuda": "Conserva el mensaje completo cuando uses varias líneas o caracteres en español.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se escribe el mensaje de commit completo en un archivo temporal fuera del repositorio y se confirma con `git commit -F archivo`."
+            }
+          ],
+          "avanzada": true,
+          "porque": "Según la consola, un mensaje largo pasado como argumento puede quedar truncado."
+        },
+        {
+          "id": "git.quien_commitea",
+          "titulo": "Commit a cargo del director",
+          "ayuda": "Reserva el commit y cualquier push autorizado a quien dirige la ejecución.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Sólo quien dirige la ejecución hace el commit y los envíos autorizados. En modo arquitecto esa responsabilidad corresponde al ejecutor designado una vez aprobado el cambio."
+            }
+          ],
+          "excluye": [
+            "direccion.quien_dirige=sin_director"
+          ]
+        },
+        {
+          "id": "git.pull_requests",
+          "titulo": "Pull requests para integrar cambios",
+          "ayuda": "Pide una solicitud de cambios desde la rama de trabajo cuando hayas autorizado publicarla.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Para integrar un cambio mediante pull request se usa una rama de trabajo distinta de la rama base. Se incluye el alcance y el resultado de las pruebas, y se publica cuando el usuario lo haya autorizado."
+            }
+          ],
+          "sugiere": [
+            "git.rama=rama_por_tarea"
+          ]
+        },
+        {
+          "id": "git.integrar_sin_reescribir",
+          "titulo": "Integrar trabajo concurrente",
+          "ayuda": "Conserva el historial publicado y decide qué diseño queda si los cambios chocan.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Si la rama de integración avanzó, se preservan los cambios locales y se integra con un merge, sin forzar envíos ni reescribir trabajo publicado por otros. Si el cambio remoto choca con el diseño de la tarea, se consulta qué diseño debe quedar antes de unirlos."
+            }
+          ],
+          "avanzada": true
+        },
+        {
+          "id": "git.version_y_registro",
+          "titulo": "Actualizar versión e historial",
+          "ayuda": "Aplica las convenciones del proyecto para registrar una entrega que cambie su comportamiento.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "El director aplica la convención de versionado del proyecto y actualiza su historial si corresponde a la entrega. La entrada describe los cambios comprobados y se mantiene con el mismo conjunto de cambios."
+            }
+          ],
+          "avanzada": true,
+          "sugiere": [
+            "prioridades.convenciones_del_proyecto"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "datos",
+      "titulo": "Datos privados",
+      "descripcion": "Limita qué archivos se consultan, qué puede salir de la sesión y dónde quedan las credenciales.",
+      "icono": "lock",
+      "seccion": "datos",
+      "orden": 110,
+      "opciones": [
+        {
+          "id": "datos.nada_sensible_afuera",
+          "titulo": "No enviar datos sensibles",
+          "ayuda": "Mantén tus secretos y datos privados fuera de los encargos a subagentes y proveedores externos.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Se excluyen de los encargos, archivos adjuntos y salidas enviados a subagentes o a herramientas externas las claves, los volcados y los datos privados. Si hace falta un ejemplo, se usa un dato sintético o se ocultan los campos sensibles antes de compartirlo."
+            }
+          ]
+        },
+        {
+          "id": "datos.sin_credenciales_en_repo",
+          "titulo": "Credenciales fuera del repositorio",
+          "ayuda": "Deja el inicio de sesión en el almacenamiento local de cada herramienta y evita que sus credenciales se copien.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Las credenciales quedan en el almacenamiento local de la herramienta. Se evita copiarlas al repositorio, al archivo de continuación, a la memoria del agente, a una exportación o a la salida de un comando."
+            }
+          ]
+        },
+        {
+          "id": "datos.archivos_que_no_se_leen",
+          "titulo": "Archivos excluidos de la lectura",
+          "ayuda": "Enumera las rutas o patrones que quieres excluir también de búsquedas y encargos.",
+          "tipo": "texto",
+          "porDefecto": null,
+          "reglas": [
+            {
+              "texto": "Se excluyen de la lectura, las búsquedas y los encargos estas rutas o patrones: {{valor}}."
+            }
+          ],
+          "avanzada": true,
+          "ejemplo": ".env, secretos.env, volcados de la base"
+        },
+        {
+          "id": "datos.ocultar_valores_en_salidas",
+          "titulo": "Ocultar secretos en las salidas",
+          "ayuda": "Si un registro contiene un secreto, recibe la ruta o el nombre del campo sin exponer su valor.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Si un registro o archivo autorizado contiene un valor sensible, se cita la ruta, la línea o el nombre del campo. Se oculta el valor antes de mostrar una salida o guardar un informe."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delicado",
+      "titulo": "Lo delicado del proyecto",
+      "descripcion": "Identifica las áreas de mayor riesgo y qué comprobaciones se aplican a cada una.",
+      "icono": "warning",
+      "seccion": "delicado",
+      "orden": 120,
+      "opciones": [
+        {
+          "id": "delicado.areas",
+          "titulo": "Áreas delicadas",
+          "ayuda": "Enumera las áreas donde quieres exigir un tratamiento más cuidadoso.",
+          "tipo": "texto",
+          "porDefecto": null,
+          "reglas": [
+            {
+              "texto": "Se aplica el tratamiento de áreas delicadas a {{valor}}."
+            }
+          ],
+          "ejemplo": "dinero, claves, base de datos"
+        },
+        {
+          "id": "delicado.trato",
+          "titulo": "Tratamiento de las áreas delicadas",
+          "ayuda": "Elige quién comprueba lo delicado y qué evidencia quieres antes de cerrar el cambio.",
+          "tipo": "multiple",
+          "porDefecto": [],
+          "valores": [
+            {
+              "id": "sin_modelos_bajos",
+              "titulo": "Sin modelos de menor capacidad",
+              "ayuda": "Reserva el trabajo de las áreas delicadas para modelos capaces de evaluar su riesgo.",
+              "reglas": [
+                {
+                  "texto": "La implementación y la revisión en áreas delicadas quedan a cargo del director o de un modelo de capacidad equivalente para esa tarea. Se reservan los modelos de menor capacidad para encargos acotados fuera de esas áreas."
+                }
+              ]
+            },
+            {
+              "id": "segunda_opinion",
+              "titulo": "Segunda opinión",
+              "ayuda": "Pide una revisión independiente y confirma sus hallazgos antes de aplicarlos.",
+              "reglas": [
+                {
+                  "texto": "Antes de aprobar un cambio en un área delicada, se pide una segunda opinión en sólo lectura cuando la política y el acceso la permiten. El director valida cada hallazgo y deja constancia si la consulta no se pudo hacer."
+                }
+              ],
+              "sugiere": [
+                "herramienta:codex",
+                "calidad.verificar_hallazgos"
+              ]
+            },
+            {
+              "id": "verifica_director",
+              "titulo": "Verificación del director",
+              "ayuda": "Deja la comprobación del diff y de las pruebas al responsable del trabajo.",
+              "reglas": [
+                {
+                  "texto": "El director comprueba el diff de las áreas delicadas y sus pruebas en el entorno autorizado. Si hay un arquitecto, el ejecutor reúne la evidencia y el arquitecto resuelve y aprueba lo crítico."
+                }
+              ]
+            },
+            {
+              "id": "dos_direcciones",
+              "titulo": "Pruebas en las dos direcciones",
+              "ayuda": "Confirma que una prueba detecte el fallo y que pase con el arreglo.",
+              "reglas": [
+                {
+                  "texto": "Para una corrección en un área delicada, se ejecuta la misma prueba sin el arreglo y con él. Se conserva el resultado de ambas ejecuciones."
+                }
+              ],
+              "sugiere": [
+                "calidad.prueba_dos_direcciones"
+              ]
+            }
+          ],
+          "requiere": [
+            "delicado.areas"
+          ]
+        },
+        {
+          "id": "delicado.pruebas_con_recursos_locales",
+          "titulo": "Comprobar datos y servicios desde la sesión",
+          "ayuda": "Deja las comprobaciones contra datos o servicios de tu entorno en manos del responsable con acceso autorizado.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Las comprobaciones que requieren acceso a datos o servicios del proyecto quedan a cargo de quien dirige la ejecución. Se usan el entorno y las muestras de prueba autorizados."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "continuidad",
+      "titulo": "Continuidad",
+      "descripcion": "Mantiene un punto de partida escrito para reanudar encargos que duran más de una tanda.",
+      "icono": "history",
+      "seccion": "continuidad",
+      "orden": 130,
+      "opciones": [
+        {
+          "id": "continuidad.archivo_continuacion",
+          "titulo": "Archivo de continuación",
+          "ayuda": "Elige la ruta donde quieres que queden el avance, las decisiones y los pasos pendientes.",
+          "tipo": "texto",
+          "porDefecto": "CONTINUAR.md",
+          "reglas": [
+            {
+              "texto": "En trabajos de más de una tanda se actualiza `{{valor}}` después de cada hito. El archivo contiene el alcance, la rama o carpeta, las decisiones confirmadas, el estado y los criterios de cierre de cada tanda, los comandos para retomar y quién comprueba cada pendiente."
+            }
+          ],
+          "ejemplo": "docs/CONTINUAR.md"
+        },
+        {
+          "id": "continuidad.retomar",
+          "titulo": "Leer el estado antes de retomar",
+          "ayuda": "Haz que la nueva sesión compruebe dónde quedó el trabajo antes de repetir pasos.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Al retomar, se lee primero el archivo de continuación si existe. Se contrasta el último hito con el estado actual del proyecto y se sigue desde el primer paso pendiente comprobado."
+            }
+          ],
+          "sugiere": [
+            "continuidad.archivo_continuacion",
+            "preguntas.decisiones_no_se_reabren"
+          ]
+        },
+        {
+          "id": "continuidad.guardar_encargo_en_curso",
+          "titulo": "Guardar el encargo en curso",
+          "ayuda": "Deja disponible el alcance de un agente activo para que otra sesión pueda recuperarlo.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Si queda un encargo delegado en curso, se guarda junto al archivo de continuación su alcance, los archivos autorizados y cómo reconocer el resultado. Se omiten los secretos y datos privados."
+            }
+          ],
+          "avanzada": true,
+          "requiere": [
+            "continuidad.archivo_continuacion"
+          ],
+          "sugiere": [
+            "delegacion.encargo_cerrado"
+          ]
+        },
+        {
+          "id": "continuidad.registrar_restricciones",
+          "titulo": "Anotar límites y pasos pendientes",
+          "ayuda": "Deja por escrito las operaciones prohibidas y las pruebas que la próxima sesión debe completar.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "En el archivo de continuación se anotan las operaciones descartadas o restringidas y las verificaciones pendientes, con el criterio para darlas por terminadas."
+            }
+          ],
+          "requiere": [
+            "continuidad.archivo_continuacion"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "entregables",
+      "titulo": "Entregables",
+      "descripcion": "Comprueba los archivos finales, su aspecto visual y la fuente que permite regenerarlos.",
+      "icono": "inventory_2",
+      "seccion": "entregables",
+      "orden": 140,
+      "opciones": [
+        {
+          "id": "entregables.limpios",
+          "titulo": "Limpiar restos accidentales",
+          "ayuda": "Revisa metadatos y caracteres accidentales en PDF o Word antes de entregar.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Antes de entregar un PDF se revisan los campos Creator y Producer con `pdfinfo`, y en Word se revisa lastModifiedBy en `docProps/core.xml`. Se buscan también caracteres invisibles accidentales. Sólo se corrigen restos de generación confirmados y se preservan los ejemplos intencionales, la autoría y las declaraciones de uso exigidas."
+            }
+          ],
+          "sugiere": [
+            "entregables.fuente_no_copia"
+          ]
+        },
+        {
+          "id": "entregables.revision_visual",
+          "titulo": "Revisión visual del archivo final",
+          "ayuda": "Haz que se abra o renderice el documento para comprobar cortes, imágenes y maquetación.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Antes de entregar un documento maquetado, quien dirige lo abre o renderiza y comprueba que páginas, tablas e imágenes se vean completas. Tras corregir un problema visual se vuelve a renderizar la versión final."
+            }
+          ],
+          "porque": "Un documento puede generarse sin errores y aun así mostrar imágenes recortadas o texto fuera de página."
+        },
+        {
+          "id": "entregables.fuente_no_copia",
+          "titulo": "Corregir en la fuente",
+          "ayuda": "Conserva las correcciones en el archivo o generador que puedes volver a usar.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Se corrige el archivo fuente o su generador y se vuelve a producir el entregable. Se comprueba que la nueva copia refleje la corrección."
+            }
+          ]
+        },
+        {
+          "id": "entregables.editar_en_copia",
+          "titulo": "Editar una copia del original",
+          "ayuda": "Conserva tu documento original y compara su aspecto con el de la edición.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Para editar un documento existente, se conserva el original y se trabaja sobre una copia de su fuente. Se comparan el original renderizado y la versión final para comprobar que sólo queden los cambios previstos."
+            }
+          ],
+          "avanzada": true,
+          "sugiere": [
+            "entregables.revision_visual"
+          ]
+        },
+        {
+          "id": "entregables.afirmaciones_con_fuente",
+          "titulo": "Comprobar el contenido del documento",
+          "ayuda": "Vincula las afirmaciones del documento con el código, la pantalla o la fuente que las respalda.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se comprueba cada afirmación de funcionamiento con el código o la pantalla correspondientes y cada cifra o norma con la fuente que la respalda. Se indican las afirmaciones pendientes de comprobar antes de publicar."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "terceros",
+      "titulo": "Skills y plugins de terceros",
+      "descripcion": "Registra qué extensiones están autorizadas, cuándo se usan y qué se revisa antes de instalarlas.",
+      "icono": "widgets",
+      "seccion": "terceros",
+      "orden": 150,
+      "opciones": [
+        {
+          "id": "terceros.lista",
+          "titulo": "Skills y plugins autorizados",
+          "ayuda": "Indica las extensiones que quieres usar y en qué tarea aporta cada una.",
+          "tipo": "texto",
+          "porDefecto": null,
+          "reglas": [
+            {
+              "texto": "Se usa cada extensión sólo en las situaciones autorizadas en {{valor}}."
+            }
+          ],
+          "ejemplo": "agent-skills para cambios grandes; graphify para conexiones entre muchos archivos"
+        },
+        {
+          "id": "terceros.solo_cuando_suman",
+          "titulo": "Usar extensiones según la tarea",
+          "ayuda": "Evita cargar flujos largos para arreglos pequeños o índices completos para una búsqueda puntual.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Se reserva un flujo completo de terceros para cambios grandes o un pedido expreso del usuario. Los índices de archivos se consultan de forma puntual y se regeneran cuando dejan de representar el proyecto."
+            }
+          ]
+        },
+        {
+          "id": "terceros.revisar_antes_de_instalar",
+          "titulo": "Revisar scripts y hooks",
+          "ayuda": "Comprueba qué archivos modifica y qué conexiones abre cada extensión antes de instalarla o actualizarla.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Antes de instalar o actualizar una extensión autorizada, se leen sus scripts y hooks y se comprueba qué datos acceden, escriben o envían. Se pide al usuario que decida si aparece un acceso nuevo que no estaba autorizado."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "propias",
+      "titulo": "Reglas propias",
+      "descripcion": "Da a las indicaciones que agregues el mismo lugar que a las del catálogo.",
+      "icono": "edit_note",
+      "seccion": "propias",
+      "orden": 160,
+      "opciones": [
+        {
+          "id": "propias.nota",
+          "titulo": "Mismo rango para las reglas propias",
+          "ayuda": "Indica que las reglas que tú escribas tienen el mismo rango que el resto de la guía.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Las reglas propias del usuario tienen el mismo rango que las demás reglas de esta guía."
+            }
+          ]
+        },
+        {
+          "id": "propias.mantener_al_dia",
+          "titulo": "Actualizar las copias de las reglas",
+          "ayuda": "Si cambia tu forma de trabajo, conserva el mismo cambio en las copias que usa el equipo.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Cuando el usuario cambia una regla de trabajo reutilizable, se actualiza el archivo que la contiene y sus copias aplicables en la misma tanda. Las convenciones de un solo proyecto se actualizan en sus instrucciones locales."
+            }
+          ],
+          "avanzada": true
+        },
+        {
+          "id": "propias.registrar_decisiones",
+          "titulo": "Conservar reglas duraderas",
+          "ayuda": "Mantén como reglas permanentes sólo las decisiones que confirmes para tareas futuras.",
+          "tipo": "interruptor",
+          "porDefecto": false,
+          "reglas": [
+            {
+              "texto": "Se registra como regla propia una decisión de trabajo cuando el usuario confirma que se aplica a tareas futuras. Los pedidos limitados a un encargo quedan en el registro de ese encargo."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "objetivos": [
+    {
+      "id": "gastar_menos",
+      "titulo": "Gastar menos",
+      "descripcion": "Delega lectura y trabajo mecánico con el menor esfuerzo suficiente y consulta el consumo antes de los encargos grandes.",
+      "icono": "savings",
+      "selecciones": {
+        "identidad.objetivo_principal": "ahorro",
+        "delegacion.politica": "siempre_que_se_pueda",
+        "delegacion.concurrencia": "uno_a_la_vez",
+        "delegacion.encargo_cerrado": true,
+        "delegacion.esfuerzo_minimo": true,
+        "delegacion.no_max": true,
+        "consumo.aviso_contexto_grande": true,
+        "consumo.aviso_sesion_parada": true,
+        "consumo.aviso_estimacion": true,
+        "consumo.calidad_no_se_negocia": true,
+        "consumo.razonamiento_preferido": "low",
+        "comunicacion.estilo": "resumido",
+        "comunicacion.formato_resultados": "lista_breve"
+      }
+    },
+    {
+      "id": "precision",
+      "titulo": "Máxima precisión",
+      "descripcion": "Comprueba los hallazgos en el código, ejecuta la prueba antes y después del arreglo y consulta dudas de alcance.",
+      "icono": "verified",
+      "selecciones": {
+        "identidad.objetivo_principal": "precision",
+        "calidad.revision_adversarial": true,
+        "calidad.verificar_hallazgos": true,
+        "calidad.prueba_dos_direcciones": true,
+        "calidad.verificacion_proporcional": true,
+        "calidad.medir_lo_que_dice": true,
+        "calidad.mostrar_resultado_pruebas": true,
+        "consumo.razonamiento_preferido": "high",
+        "preguntas.cuando": "ante_cualquier_duda",
+        "comunicacion.que_decir_al_entregar": [
+          "hallazgos",
+          "resumen"
+        ],
+        "comunicacion.citar_alcance_revisado": true
+      }
+    },
+    {
+      "id": "rapidez",
+      "titulo": "Rapidez",
+      "descripcion": "Solapa encargos independientes, comprueba primero el área tocada y presenta resultados breves.",
+      "icono": "speed",
+      "selecciones": {
+        "identidad.objetivo_principal": "velocidad",
+        "delegacion.politica": "solo_lo_grande",
+        "delegacion.concurrencia": "paralelo_si_independiente",
+        "delegacion.encargo_cerrado": true,
+        "herramientas.un_escritor_por_archivo": true,
+        "calidad.verificacion_proporcional": true,
+        "comunicacion.estilo": "resumido",
+        "comunicacion.formato_resultados": "lista_breve",
+        "comunicacion.que_decir_al_entregar": [
+          "resumen"
+        ],
+        "preguntas.cuando": "solo_bloqueante"
+      }
+    },
+    {
+      "id": "equilibrado",
+      "titulo": "Equilibrado",
+      "descripcion": "Delega encargos grandes y acotados, sostiene las comprobaciones del área tocada y consulta al quedar bloqueado.",
+      "icono": "balance",
+      "selecciones": {
+        "identidad.objetivo_principal": "equilibrio",
+        "delegacion.politica": "solo_lo_grande",
+        "delegacion.concurrencia": "uno_a_la_vez",
+        "delegacion.encargo_cerrado": true,
+        "delegacion.esfuerzo_minimo": true,
+        "consumo.calidad_no_se_negocia": true,
+        "calidad.verificar_hallazgos": true,
+        "calidad.verificacion_proporcional": true,
+        "comunicacion.estilo": "resumido",
+        "preguntas.cuando": "solo_bloqueante"
+      }
+    },
+    {
+      "id": "aprender",
+      "titulo": "Aprender",
+      "descripcion": "Explica las decisiones, la evidencia que las respalda y cómo repetir las comprobaciones.",
+      "icono": "school",
+      "selecciones": {
+        "identidad.objetivo_principal": "aprendizaje",
+        "comunicacion.estilo": "didactico",
+        "comunicacion.que_decir_al_entregar": [
+          "resumen",
+          "comandos"
+        ],
+        "calidad.mostrar_resultado_pruebas": true,
+        "preguntas.cuando": "decidir_y_avisar"
+      }
+    },
+    {
+      "id": "director_ayudantes",
+      "titulo": "Director + ayudantes",
+      "descripcion": "El modelo de la sesión dirige y verifica. Codex escribe y los subagentes leen o hacen las partes mecánicas.",
+      "icono": "groups",
+      "selecciones": {
+        "identidad.objetivo_principal": "ahorro",
+        "direccion.quien_dirige": "modelo_sesion",
+        "direccion.no_sube_su_nivel": true,
+        "delegacion.politica": "siempre_que_se_pueda",
+        "delegacion.concurrencia": "uno_a_la_vez",
+        "delegacion.encargo_cerrado": true,
+        "delegacion.verificador_no_arregla": true,
+        "delegacion.evidencia_archivo_linea": true,
+        "delegacion.esfuerzo_minimo": true,
+        "delegacion.no_max": true,
+        "delegacion.lo_que_no_se_delega": [
+          "diseno",
+          "delicado",
+          "decidir",
+          "leer_diffs",
+          "commit",
+          "entrega"
+        ],
+        "herramientas.codex_para_escribir": true,
+        "herramientas.un_escritor_por_archivo": true,
+        "consumo.aviso_herramienta_disponible": true,
+        "consumo.calidad_no_se_negocia": true,
+        "calidad.revision_adversarial": true,
+        "calidad.verificar_hallazgos": true,
+        "calidad.prueba_dos_direcciones": true,
+        "comunicacion.que_decir_al_entregar": [
+          "delegacion",
+          "hallazgos",
+          "resumen",
+          "comandos"
+        ],
+        "git.quien_commitea": true
+      },
+      "herramientas": [
+        "codex"
+      ]
+    }
+  ],
+  "plantillas": [
+    {
+      "id": "director_codex_gemini",
+      "titulo": "Director + Codex + Gemini",
+      "descripcion": "El modelo de la sesión decide y verifica, Codex escribe, Gemini consulta fuentes o propone la interfaz visual y los subagentes hacen la primera lectura.",
+      "destinoPrincipal": "claude-code",
+      "objetivos": [
+        "director_ayudantes"
+      ],
+      "selecciones": {
+        "identidad.objetivo_principal": "ahorro",
+        "direccion.quien_dirige": "modelo_sesion",
+        "direccion.no_sube_su_nivel": true,
+        "delegacion.politica": "siempre_que_se_pueda",
+        "delegacion.concurrencia": "uno_a_la_vez",
+        "delegacion.encargo_cerrado": true,
+        "delegacion.verificador_no_arregla": true,
+        "delegacion.evidencia_archivo_linea": true,
+        "delegacion.esfuerzo_minimo": true,
+        "delegacion.no_max": true,
+        "delegacion.lo_que_no_se_delega": [
+          "diseno",
+          "delicado",
+          "decidir",
+          "leer_diffs",
+          "commit",
+          "entrega"
+        ],
+        "herramientas.codex_para_escribir": true,
+        "herramientas.un_escritor_por_archivo": true,
+        "consumo.aviso_herramienta_disponible": true,
+        "consumo.calidad_no_se_negocia": true,
+        "calidad.revision_adversarial": true,
+        "calidad.verificar_hallazgos": true,
+        "calidad.prueba_dos_direcciones": true,
+        "comunicacion.que_decir_al_entregar": [
+          "delegacion",
+          "hallazgos",
+          "resumen",
+          "comandos"
+        ],
+        "git.quien_commitea": true,
+        "identidad.idioma_respuestas": "espanol",
+        "prioridades.orden": "usuario_guia_tabla",
+        "direccion.tras_dos_intentos": true,
+        "herramientas.gemini_para_lectura": true,
+        "herramientas.preparar_dependencias": true,
+        "consumo.aviso_contexto_grande": true,
+        "consumo.aviso_sesion_parada": true,
+        "consumo.aviso_estimacion": true,
+        "consumo.umbral_contexto": 200,
+        "consumo.medir_despues": true,
+        "calidad.medir_lo_que_dice": true,
+        "calidad.mostrar_resultado_pruebas": true,
+        "comunicacion.estilo": "silencioso",
+        "comunicacion.citar_alcance_revisado": true,
+        "git.rama": "main_directo",
+        "git.fetch_antes": true,
+        "git.commit_al_terminar": true,
+        "git.mensaje_desde_archivo": true,
+        "git.integrar_sin_reescribir": true,
+        "git.version_y_registro": true,
+        "datos.archivos_que_no_se_leen": ".env, secretos.env, volcados de la base",
+        "delicado.areas": "credenciales, permisos, datos persistentes, operaciones de dinero y uso concurrente de recursos compartidos",
+        "delicado.trato": [
+          "sin_modelos_bajos",
+          "segunda_opinion",
+          "verifica_director",
+          "dos_direcciones"
+        ],
+        "delicado.pruebas_con_recursos_locales": true,
+        "continuidad.archivo_continuacion": "CONTINUAR.md",
+        "continuidad.guardar_encargo_en_curso": true,
+        "continuidad.registrar_restricciones": true,
+        "entregables.editar_en_copia": true,
+        "entregables.afirmaciones_con_fuente": true,
+        "propias.mantener_al_dia": true
+      },
+      "herramientas": [
+        {
+          "id": "codex",
+          "instalar": true,
+          "modo": "escribe",
+          "modeloFijo": "gpt-6.2-sol",
+          "razonamientoFijo": "high",
+          "usos": [
+            {
+              "caso": "Código chico o mediano con sus pruebas",
+              "modelo": "gpt-6.2-sol",
+              "razonamiento": "high",
+              "nota": "El director lee el diff y ejecuta las comprobaciones que requieran servicios locales."
+            },
+            {
+              "caso": "Cambio grande dirigido por la sesión principal",
+              "modelo": "gpt-6.2-sol",
+              "razonamiento": "xhigh",
+              "nota": "El director define el diseño y asigna los archivos antes de lanzar el cambio."
+            },
+            {
+              "caso": "Documentación acotada",
+              "modelo": "gpt-6-luna",
+              "razonamiento": "high",
+              "nota": "Se usa high para cubrir todas las reglas de la fuente. Se excluye medium para documentación."
+            },
+            {
+              "caso": "Documentación extensa por capítulos",
+              "modelo": "gpt-6.2-sol",
+              "razonamiento": "high",
+              "nota": "Cada encargo tiene sus fuentes y su archivo. Quien dirige ensambla el documento, elimina repeticiones y lo renderiza."
+            },
+            {
+              "caso": "Auditar prosa o documentación contra el código",
+              "modelo": "gpt-6.2-sol",
+              "razonamiento": "high",
+              "nota": "Sólo lectura. Cada discrepancia debe citar el texto y el código que determina el comportamiento."
+            },
+            {
+              "caso": "Segunda opinión sobre un cambio delicado",
+              "modelo": "gpt-6.2-sol",
+              "razonamiento": "xhigh",
+              "nota": "Sólo lectura con `task --effort xhigh`. El director verifica cada hallazgo."
+            }
+          ]
+        },
+        {
+          "id": "gemini",
+          "instalar": true,
+          "modo": "solo_lectura",
+          "modeloFijo": "gemini-4-hydrogen",
+          "razonamientoFijo": "xhigh",
+          "usos": [
+            {
+              "caso": "Presentación visual de una interfaz",
+              "modelo": "gemini-4-hydrogen",
+              "razonamiento": "xhigh",
+              "nota": "Se acota a la apariencia, el CSS o la animación. El director comprueba y aplica la propuesta."
+            },
+            {
+              "caso": "Investigación con fuentes",
+              "modelo": "gemini-4-hydrogen",
+              "razonamiento": "xhigh",
+              "nota": "Se pide la URL que sustenta cada dato. El director abre las fuentes concretas antes de aceptar cifras o normas."
+            },
+            {
+              "caso": "Memoria de archivos",
+              "modelo": "gemini-4-hydrogen",
+              "razonamiento": "xhigh",
+              "nota": "Se pide la ubicación con `ruta:línea` y el director la comprueba. Si ya se conoce el nombre, se busca primero en la sesión principal."
+            }
+          ]
+        }
+      ],
+      "delegacion": [
+        {
+          "situacion": "Buscar, mapear archivos, leer registros permitidos o listar usos",
+          "quien": "Agente de lectura",
+          "modelo": "claude-haiku-5-5",
+          "razonamiento": "low",
+          "nota": "Devuelve ubicaciones y evidencia sin editar archivos."
+        },
+        {
+          "situacion": "Hacer la primera lectura de hallazgos y resultados de pruebas",
+          "quien": "Agente de lectura",
+          "modelo": "claude-sonnet-5-5",
+          "razonamiento": "medium",
+          "nota": "Cita `archivo:línea` para cada hallazgo y devuelve sólo las pruebas que fallaron."
+        },
+        {
+          "situacion": "Edición mecánica acotada",
+          "quien": "Agente de apoyo",
+          "modelo": "claude-sonnet-5-5",
+          "razonamiento": "medium",
+          "nota": "Asume también la edición mecánica amplia si Codex se queda sin cupo y el director decide mantener la delegación."
+        },
+        {
+          "situacion": "Edición mecánica amplia, cambios repetitivos o varias pruebas similares",
+          "quien": "codex",
+          "modelo": "gpt-6.2-sol",
+          "razonamiento": "high",
+          "nota": "Se lanza en segundo plano con archivos separados. Sonnet en medium es la alternativa para lo mecánico."
+        },
+        {
+          "situacion": "Código chico o mediano con sus pruebas",
+          "quien": "codex",
+          "modelo": "gpt-6.2-sol",
+          "razonamiento": "high",
+          "nota": "Se entrega un encargo cerrado y el director lee el diff y comprueba el arreglo."
+        },
+        {
+          "situacion": "Cambio grande o importante con varios archivos acoplados",
+          "quien": "codex",
+          "modelo": "gpt-6.2-sol",
+          "razonamiento": "xhigh",
+          "nota": "El director decide el diseño y puede ejecutar la parte central por su cuenta. Cada escritor recibe archivos distintos."
+        },
+        {
+          "situacion": "Escribir documentación acotada",
+          "quien": "codex",
+          "modelo": "gpt-6-luna",
+          "razonamiento": "high",
+          "nota": "Se incluyen las fuentes y se usa high para comprobar que el texto cubra todas las reglas aplicables."
+        },
+        {
+          "situacion": "Escribir un documento largo por capítulos",
+          "quien": "codex",
+          "modelo": "gpt-6.2-sol",
+          "razonamiento": "high",
+          "nota": "Se asigna un archivo por capítulo con fuentes y criterios de aceptación. El director ensambla y renderiza el documento."
+        },
+        {
+          "situacion": "Auditar prosa o documentación contra el código",
+          "quien": "codex",
+          "modelo": "gpt-6.2-sol",
+          "razonamiento": "high",
+          "nota": "Sólo lectura. Se cita el texto y la ubicación que confirma o contradice cada afirmación."
+        },
+        {
+          "situacion": "Proponer la apariencia de una interfaz",
+          "quien": "gemini",
+          "modelo": "gemini-4-hydrogen",
+          "razonamiento": "xhigh",
+          "nota": "Modo plan. Se piden cambios visuales y el director los aplica después de revisar la respuesta."
+        },
+        {
+          "situacion": "Investigar para un documento",
+          "quien": "gemini",
+          "modelo": "gemini-4-hydrogen",
+          "razonamiento": "xhigh",
+          "nota": "Modo plan. Se devuelve la URL que respalda cada dato."
+        },
+        {
+          "situacion": "Memoria de archivos cuando se desconoce la ubicación",
+          "quien": "gemini",
+          "modelo": "gemini-4-hydrogen",
+          "razonamiento": "xhigh",
+          "nota": "Modo plan. Se devuelve `ruta:línea` para que el director la compruebe."
+        },
+        {
+          "situacion": "Segunda opinión en un área delicada o sobre el diseño",
+          "quien": "codex",
+          "modelo": "gpt-6.2-sol",
+          "razonamiento": "xhigh",
+          "nota": "Sólo lectura con `task --effort xhigh`. El director valida cada hallazgo antes de incorporarlo."
+        },
+        {
+          "situacion": "Diseño, decisiones y verificación de lo delicado",
+          "quien": "director",
+          "nota": "El modelo de la sesión conserva el diseño y comprueba los cambios con los recursos locales autorizados."
+        },
+        {
+          "situacion": "Implementación cuando el usuario elige el modo arquitecto",
+          "quien": "Agente ejecutor",
+          "modelo": "claude-opus-5-5",
+          "nota": "El arquitecto fija el nivel en un encargo autosuficiente, decide lo crítico y da el visto bueno."
+        },
+        {
+          "situacion": "Tarea corta o más rápida de hacer que de encargar",
+          "quien": "director"
+        },
+        {
+          "situacion": "Ejecutar la batería de pruebas o regenerar y renderizar un documento",
+          "quien": "director",
+          "nota": "Se ejecuta directamente en el entorno autorizado."
+        },
+        {
+          "situacion": "Leer diffs, confirmar hallazgos, versionar, hacer el commit y entregar",
+          "quien": "director",
+          "nota": "En modo arquitecto, el ejecutor cierra la tarea tras el visto bueno."
+        }
+      ]
+    },
+    {
+      "id": "ahorro_claude_code",
+      "titulo": "Ahorro de tokens con Claude Code",
+      "descripcion": "Un subagente por vez para búsquedas, primera lectura y trabajos mecánicos. La sesión conserva las decisiones y las comprobaciones.",
+      "destinoPrincipal": "claude-code",
+      "objetivos": [
+        "gastar_menos"
+      ],
+      "selecciones": {
+        "identidad.objetivo_principal": "ahorro",
+        "delegacion.politica": "siempre_que_se_pueda",
+        "delegacion.concurrencia": "uno_a_la_vez",
+        "delegacion.encargo_cerrado": true,
+        "delegacion.esfuerzo_minimo": true,
+        "delegacion.no_max": true,
+        "consumo.aviso_contexto_grande": true,
+        "consumo.aviso_sesion_parada": true,
+        "consumo.aviso_estimacion": true,
+        "consumo.calidad_no_se_negocia": true,
+        "consumo.razonamiento_preferido": "low",
+        "comunicacion.estilo": "silencioso",
+        "comunicacion.formato_resultados": "lista_breve",
+        "comunicacion.que_decir_al_entregar": [
+          "delegacion",
+          "resumen"
+        ],
+        "delegacion.evidencia_archivo_linea": true,
+        "delegacion.verificador_no_arregla": true,
+        "direccion.leer_diffs": true,
+        "direccion.tras_dos_intentos": true
+      },
+      "delegacion": [
+        {
+          "situacion": "Buscar, mapear archivos, leer registros permitidos o listar usos",
+          "quien": "Agente de lectura",
+          "modelo": "claude-haiku-5-5",
+          "razonamiento": "low",
+          "nota": "Devuelve ubicaciones y evidencia sin editar archivos."
+        },
+        {
+          "situacion": "Hacer la primera lectura de hallazgos y resultados de pruebas",
+          "quien": "Agente de lectura",
+          "modelo": "claude-sonnet-5-5",
+          "razonamiento": "medium",
+          "nota": "Cita `archivo:línea` para cada hallazgo y devuelve sólo las pruebas que fallaron."
+        },
+        {
+          "situacion": "Edición mecánica con alcance propio",
+          "quien": "Agente de apoyo",
+          "modelo": "claude-sonnet-5-5",
+          "razonamiento": "medium"
+        },
+        {
+          "situacion": "Diseño, revisión final y entrega",
+          "quien": "director"
+        }
+      ]
+    },
+    {
+      "id": "revisor_estricto",
+      "titulo": "Revisor estricto",
+      "descripcion": "Revisa el diff completo, confirma cada hallazgo y registra la evidencia antes de aceptar una corrección.",
+      "destinoPrincipal": "codex",
+      "objetivos": [
+        "precision"
+      ],
+      "selecciones": {
+        "identidad.objetivo_principal": "precision",
+        "calidad.revision_adversarial": true,
+        "calidad.verificar_hallazgos": true,
+        "calidad.prueba_dos_direcciones": true,
+        "calidad.verificacion_proporcional": true,
+        "calidad.medir_lo_que_dice": true,
+        "calidad.mostrar_resultado_pruebas": true,
+        "consumo.razonamiento_preferido": "high",
+        "preguntas.cuando": "ante_cualquier_duda",
+        "comunicacion.que_decir_al_entregar": [
+          "hallazgos",
+          "resumen"
+        ],
+        "comunicacion.citar_alcance_revisado": true,
+        "delegacion.politica": "nunca",
+        "comunicacion.formato_resultados": "tabla_o_diff"
+      }
+    },
+    {
+      "id": "solo_sin_agentes",
+      "titulo": "Solo, sin agentes",
+      "descripcion": "La misma sesión planifica, ejecuta, verifica y entrega el encargo.",
+      "destinoPrincipal": "generico",
+      "objetivos": [],
+      "selecciones": {
+        "identidad.objetivo_principal": "equilibrio",
+        "direccion.quien_dirige": "sin_director",
+        "delegacion.politica": "nunca",
+        "calidad.revision_adversarial": true,
+        "calidad.verificar_hallazgos": true,
+        "calidad.verificacion_proporcional": true,
+        "comunicacion.que_decir_al_entregar": [
+          "resumen",
+          "comandos"
+        ]
+      }
+    },
+    {
+      "id": "documentacion",
+      "titulo": "Documentación",
+      "descripcion": "Redacta con material de origen, contrasta las afirmaciones y revisa el documento renderizado antes de entregarlo.",
+      "destinoPrincipal": "claude-code",
+      "objetivos": [],
+      "selecciones": {
+        "identidad.objetivo_principal": "precision",
+        "delegacion.politica": "siempre_que_se_pueda",
+        "delegacion.concurrencia": "paralelo_si_independiente",
+        "delegacion.encargo_cerrado": true,
+        "herramientas.preparar_dependencias": true,
+        "consumo.aviso_herramienta_disponible": true,
+        "entregables.limpios": true,
+        "entregables.revision_visual": true,
+        "entregables.fuente_no_copia": true,
+        "entregables.editar_en_copia": true,
+        "entregables.afirmaciones_con_fuente": true,
+        "comunicacion.que_decir_al_entregar": [
+          "delegacion",
+          "resumen"
+        ]
+      },
+      "herramientas": [
+        {
+          "id": "codex",
+          "instalar": true,
+          "modo": "escribe",
+          "modeloFijo": "gpt-6.2-sol",
+          "razonamientoFijo": "high",
+          "usos": [
+            {
+              "caso": "Documentación acotada",
+              "modelo": "gpt-6-luna",
+              "razonamiento": "high",
+              "nota": "Se usa high para cubrir todas las reglas de la fuente. Se excluye medium para documentación."
+            },
+            {
+              "caso": "Documentación extensa por capítulos",
+              "modelo": "gpt-6.2-sol",
+              "razonamiento": "high",
+              "nota": "Cada encargo tiene sus fuentes y su archivo. Quien dirige ensambla el documento, elimina repeticiones y lo renderiza."
+            },
+            {
+              "caso": "Auditar prosa o documentación contra el código",
+              "modelo": "gpt-6.2-sol",
+              "razonamiento": "high",
+              "nota": "Sólo lectura. Cada discrepancia debe citar el texto y el código que determina el comportamiento."
+            }
+          ]
+        }
+      ],
+      "delegacion": [
+        {
+          "situacion": "Escribir documentación acotada",
+          "quien": "codex",
+          "modelo": "gpt-6-luna",
+          "razonamiento": "high",
+          "nota": "Se incluyen las fuentes y se usa high para comprobar que el texto cubra todas las reglas aplicables."
+        },
+        {
+          "situacion": "Escribir un documento largo por capítulos",
+          "quien": "codex",
+          "modelo": "gpt-6.2-sol",
+          "razonamiento": "high",
+          "nota": "Se asigna un archivo por capítulo con fuentes y criterios de aceptación. El director ensambla y renderiza el documento."
+        },
+        {
+          "situacion": "Auditar prosa o documentación contra el código",
+          "quien": "codex",
+          "modelo": "gpt-6.2-sol",
+          "razonamiento": "high",
+          "nota": "Sólo lectura. Se cita el texto y la ubicación que confirma o contradice cada afirmación."
+        },
+        {
+          "situacion": "Comprobar las fuentes, ensamblar y renderizar la entrega",
+          "quien": "director"
+        }
+      ]
+    }
+  ],
+  "herramientas": [
+    {
+      "id": "codex",
+      "nombre": "Codex",
+      "descripcion": "CLI de apoyo para escribir código o documentación y dar una segunda opinión en sólo lectura. En Claude Code también se integra mediante su plugin.",
+      "proveedor": "OpenAI",
+      "cuenta": "La suscripción de ChatGPT de la persona. El consumo se descuenta del cupo de esa suscripción.",
+      "verificadoEl": "2026-11-26",
+      "modelos": [
+        {
+          "id": "gpt-6.2-sol",
+          "nombre": "GPT 6.2 Sol",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 500000
+        },
+        {
+          "id": "gpt-6.1-sol",
+          "nombre": "GPT 6.1 Sol",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 500000
+        },
+        {
+          "id": "gpt-6.1-terra",
+          "nombre": "GPT 6.1 Terra",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 500000
+        },
+        {
+          "id": "gpt-6.2-astra",
+          "nombre": "GPT 6.2 Astra",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 272000
+        },
+        {
+          "id": "gpt-6-astra",
+          "nombre": "GPT 6 Astra",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 272000
+        },
+        {
+          "id": "gpt-6-sol",
+          "nombre": "GPT 6 Sol",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 272000
+        },
+        {
+          "id": "gpt-5.6-sol",
+          "nombre": "GPT 5.6 Sol",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 272000
+        },
+        {
+          "id": "gpt-5.6-terra",
+          "nombre": "GPT 5.6 Terra",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 272000
+        },
+        {
+          "id": "gpt-6-luna",
+          "nombre": "GPT 6 Luna",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "contexto": 272000
+        },
+        {
+          "id": "gpt-5.6-luna",
+          "nombre": "GPT 5.6 Luna",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "contexto": 272000
+        },
+        {
+          "id": "gpt-reserve",
+          "nombre": "GPT Reserve",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "contexto": 272000,
+          "nota": "Modelo oculto en la lista de la cuenta de referencia."
+        },
+        {
+          "id": "codex-auto-review",
+          "nombre": "Codex Auto Review",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "contexto": 272000,
+          "nota": "Modelo oculto en la lista de la cuenta de referencia."
+        }
+      ],
+      "modeloFijo": "gpt-6.2-sol",
+      "razonamientoFijo": "high",
+      "instalacion": [
+        {
+          "titulo": "Instalar Codex CLI",
+          "comandos": [
+            "npm install -g @openai/codex"
+          ],
+          "nota": "En un entorno efímero, comprueba la instalación y la sesión al iniciar un entorno nuevo."
+        },
+        {
+          "titulo": "Instalar el plugin si el agente principal es Claude Code",
+          "nota": "Si Claude Code es el agente principal, ejecuta `claude plugin marketplace add openai/codex-plugin-cc` y después `claude plugin install codex@openai-codex`. Recarga los plugins o abre una sesión nueva.",
+          "loHaceElUsuario": true
+        },
+        {
+          "titulo": "Fijar el modelo en ~/.codex/config.toml",
+          "comandos": [
+            "mkdir -p ~/.codex && if [ ! -e ~/.codex/config.toml ]; then printf 'model = \"gpt-6.2-sol\"\\nmodel_reasoning_effort = \"high\"\\n' > ~/.codex/config.toml; fi"
+          ],
+          "nota": "Fija `model = \"gpt-6.2-sol\"` y `model_reasoning_effort = \"high\"` antes de la primera sección TOML. Si el archivo ya existe, actualiza sólo esas dos claves y conserva el resto de la configuración.",
+          "sistema": "linux",
+          "loHaceElUsuario": true
+        },
+        {
+          "titulo": "Fijar el modelo en ~/.codex/config.toml",
+          "comandos": [
+            "mkdir -p ~/.codex && if [ ! -e ~/.codex/config.toml ]; then printf 'model = \"gpt-6.2-sol\"\\nmodel_reasoning_effort = \"high\"\\n' > ~/.codex/config.toml; fi"
+          ],
+          "nota": "Fija `model = \"gpt-6.2-sol\"` y `model_reasoning_effort = \"high\"` antes de la primera sección TOML. Si el archivo ya existe, actualiza sólo esas dos claves y conserva el resto de la configuración.",
+          "sistema": "macos",
+          "loHaceElUsuario": true
+        },
+        {
+          "titulo": "Fijar el modelo en PowerShell",
+          "comandos": [
+            "$rutaCodex = \"$env:USERPROFILE\\.codex\\config.toml\"",
+            "New-Item -ItemType Directory -Force -Path (Split-Path -Parent $rutaCodex) | Out-Null",
+            "if (-not (Test-Path -LiteralPath $rutaCodex)) { [System.IO.File]::WriteAllLines($rutaCodex, [string[]]@('model = \"gpt-6.2-sol\"', 'model_reasoning_effort = \"high\"')) }"
+          ],
+          "nota": "La ruta es `$env:USERPROFILE\\.codex\\config.toml`. Fija `model = \"gpt-6.2-sol\"` y `model_reasoning_effort = \"high\"` antes de la primera sección TOML. Si el archivo ya existe, actualiza sólo esas dos claves y conserva el resto de la configuración.",
+          "sistema": "windows",
+          "loHaceElUsuario": true
+        }
+      ],
+      "inicioSesion": [
+        {
+          "titulo": "Abrir el inicio de sesión por dispositivo",
+          "comandos": [
+            "codex login --device-auth"
+          ],
+          "nota": "Inicia este paso sólo cuando vayas a autenticarte, porque reemplaza la sesión anterior. Desde Bash sin terminal interactiva, deja la tarea en segundo plano en la herramienta que ejecuta Bash, con `< /dev/null`. Conserva viva la tarea mientras se introduce el código.",
+          "loHaceElUsuario": true
+        },
+        {
+          "titulo": "Introducir el código en el navegador",
+          "nota": "Abre el enlace oficial que imprime Codex e introduce el código antes de que venza a los 15 minutos. Espera el mensaje `Successfully logged in`. El código se usa sólo en la página de inicio de sesión y la credencial queda en el almacenamiento local de Codex.",
+          "loHaceElUsuario": true
+        }
+      ],
+      "comprobacion": [
+        {
+          "titulo": "Comprobar el plugin desde Bash si se usa Claude Code",
+          "nota": "Si usas el plugin desde Bash, ejecuta `node ~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs setup --json`. Comprueba que devuelva `ready: true` y realiza también la llamada de prueba desde Codex CLI.",
+          "loHaceElUsuario": true
+        },
+        {
+          "titulo": "Probar GPT 6.2 Sol en high",
+          "comandos": [
+            "codex exec --skip-git-repo-check --sandbox read-only \"Responde solo: ok\" < /dev/null"
+          ],
+          "nota": "Comprueba que el encabezado muestre `model: gpt-6.2-sol` y `reasoning effort: high` y que la respuesta sea «ok». Si la cuenta rechaza el modelo, consulta los modelos disponibles en `~/.codex/models_cache.json` y pregunta antes de sustituir el modelo fijo.",
+          "sistema": "linux"
+        },
+        {
+          "titulo": "Probar GPT 6.2 Sol en xhigh para cambios grandes",
+          "comandos": [
+            "codex exec -c 'model_reasoning_effort=\"xhigh\"' --skip-git-repo-check --sandbox read-only \"Responde solo: ok\" < /dev/null"
+          ],
+          "nota": "Verifica que el encabezado conserve `gpt-6.2-sol` y muestre `reasoning effort: xhigh`. La opción aplica sólo a esa llamada.",
+          "sistema": "linux"
+        },
+        {
+          "titulo": "Probar GPT 6.2 Sol en high",
+          "comandos": [
+            "codex exec --skip-git-repo-check --sandbox read-only \"Responde solo: ok\" < /dev/null"
+          ],
+          "nota": "Comprueba que el encabezado muestre `model: gpt-6.2-sol` y `reasoning effort: high` y que la respuesta sea «ok». Si la cuenta rechaza el modelo, consulta los modelos disponibles en `~/.codex/models_cache.json` y pregunta antes de sustituir el modelo fijo.",
+          "sistema": "macos"
+        },
+        {
+          "titulo": "Probar GPT 6.2 Sol en xhigh para cambios grandes",
+          "comandos": [
+            "codex exec -c 'model_reasoning_effort=\"xhigh\"' --skip-git-repo-check --sandbox read-only \"Responde solo: ok\" < /dev/null"
+          ],
+          "nota": "Verifica que el encabezado conserve `gpt-6.2-sol` y muestre `reasoning effort: xhigh`. La opción aplica sólo a esa llamada.",
+          "sistema": "macos"
+        },
+        {
+          "titulo": "Probar GPT 6.2 Sol en high",
+          "comandos": [
+            "codex exec --skip-git-repo-check --sandbox read-only \"Responde solo: ok\""
+          ],
+          "nota": "En PowerShell, comprueba que el encabezado muestre `model: gpt-6.2-sol` y `reasoning effort: high` y que la respuesta sea «ok». Si la cuenta rechaza el modelo, consulta los disponibles en `$env:USERPROFILE\\.codex\\models_cache.json` y pregunta antes de sustituir el modelo fijo.",
+          "sistema": "windows"
+        }
+      ],
+      "comandos": [
+        {
+          "para": "Probar el modelo fijo desde Bash con una llamada en sólo lectura",
+          "comando": "codex exec --skip-git-repo-check --sandbox read-only \"Responde solo: ok\" < /dev/null"
+        },
+        {
+          "para": "Probar el nivel de los cambios grandes en una llamada en sólo lectura",
+          "comando": "codex exec -c 'model_reasoning_effort=\"xhigh\"' --skip-git-repo-check --sandbox read-only \"Responde solo: ok\" < /dev/null"
+        },
+        {
+          "para": "Lanzar escritura en segundo plano con un encargo nuevo en el archivo F",
+          "comando": "node ~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs task --background --write --fresh --prompt-file F < /dev/null"
+        },
+        {
+          "para": "Lanzar un cambio grande en xhigh con un encargo nuevo en el archivo F",
+          "comando": "node ~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs task --background --write --fresh --effort xhigh --prompt-file F < /dev/null"
+        },
+        {
+          "para": "Lanzar documentación en high con el encargo en el archivo F",
+          "comando": "node ~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs task --background --write --fresh --model gpt-6-luna --effort high --prompt-file F < /dev/null"
+        },
+        {
+          "para": "Revisar el último commit en primer plano con el nivel fijo",
+          "comando": "node ~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs review --base HEAD~1 --wait < /dev/null"
+        },
+        {
+          "para": "Hacer una revisión adversarial de cambios sin confirmar con el foco indicado y el nivel fijo",
+          "comando": "node ~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs adversarial-review \"foco\" < /dev/null"
+        },
+        {
+          "para": "Pedir una segunda opinión en xhigh en sólo lectura con el encargo en el archivo F",
+          "comando": "node ~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs task --background --fresh --effort xhigh --prompt-file F < /dev/null"
+        },
+        {
+          "para": "Consultar el estado de un encargo con el id que devolvió task",
+          "comando": "node ~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs status \"$id\" < /dev/null"
+        },
+        {
+          "para": "Recuperar el resultado de un encargo con el mismo id",
+          "comando": "node ~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs result \"$id\" < /dev/null"
+        }
+      ],
+      "limitaciones": [
+        "En este flujo el sandbox se usa sin red. Se preparan antes las librerías y se dejan para la sesión principal las comprobaciones que requieren red, sockets o servicios del proyecto.",
+        "El commit, el push y el versionado quedan a cargo de quien dirige la ejecución.",
+        "El renderizado y la revisión visual de los documentos se hacen fuera del sandbox, en el entorno autorizado que tenga las herramientas.",
+        "Se excluyen de los encargos las credenciales, los volcados y los datos privados.",
+        "`review` y `adversarial-review` usan el nivel del archivo de configuración. Para fijar `xhigh` en una segunda opinión, se usa `task --effort xhigh` en sólo lectura."
+      ],
+      "usosSugeridos": [
+        {
+          "caso": "Código chico o mediano con sus pruebas",
+          "modelo": "gpt-6.2-sol",
+          "razonamiento": "high",
+          "nota": "El director lee el diff y ejecuta las comprobaciones que requieran servicios locales."
+        },
+        {
+          "caso": "Cambio grande dirigido por la sesión principal",
+          "modelo": "gpt-6.2-sol",
+          "razonamiento": "xhigh",
+          "nota": "El director define el diseño y asigna los archivos antes de lanzar el cambio."
+        },
+        {
+          "caso": "Documentación acotada",
+          "modelo": "gpt-6-luna",
+          "razonamiento": "high",
+          "nota": "Se usa high para cubrir todas las reglas de la fuente. Se excluye medium para documentación."
+        },
+        {
+          "caso": "Documentación extensa por capítulos",
+          "modelo": "gpt-6.2-sol",
+          "razonamiento": "high",
+          "nota": "Cada encargo tiene sus fuentes y su archivo. Quien dirige ensambla el documento, elimina repeticiones y lo renderiza."
+        },
+        {
+          "caso": "Auditar prosa o documentación contra el código",
+          "modelo": "gpt-6.2-sol",
+          "razonamiento": "high",
+          "nota": "Sólo lectura. Cada discrepancia debe citar el texto y el código que determina el comportamiento."
+        },
+        {
+          "caso": "Segunda opinión sobre un cambio delicado",
+          "modelo": "gpt-6.2-sol",
+          "razonamiento": "xhigh",
+          "nota": "Sólo lectura con `task --effort xhigh`. El director verifica cada hallazgo."
+        }
+      ],
+      "reglasDeUso": [
+        {
+          "texto": "Antes de iniciar un encargo para Codex se comprueba que responda con el modelo y el nivel previstos. Si falla la comprobación, se indica la causa y se espera que el usuario decida si recuperar el acceso o seguir sin la herramienta."
+        },
+        {
+          "texto": "Se entrega un encargo cerrado con archivos permitidos, lecturas previas, condiciones de aceptación y comprobaciones. Si el encargo incluye pruebas, se pide el resultado de las que se pudieron ejecutar."
+        },
+        {
+          "texto": "Se asigna un solo escritor por archivo mientras Codex trabaja. El director lee cada diff completo y ejecuta las pruebas aplicables antes de integrar."
+        },
+        {
+          "texto": "Si el cupo se agota después del inicio, se continúa sin Codex cuando el encargo lo permite y se declara en la entrega."
+        },
+        {
+          "texto": "Para ejecutar los comandos del plugin se sustituye F por la ruta del archivo del encargo y se usa en status y result el id devuelto por task. Las revisiones del plugin se ejecutan en primer plano o desde una tarea de Bash en segundo plano."
+        }
+      ]
+    },
+    {
+      "id": "gemini",
+      "nombre": "Gemini (Antigravity CLI)",
+      "descripcion": "Asistente de Google mediante Antigravity CLI (`agy`) para proponer cambios visuales, investigar con fuentes y localizar información en archivos.",
+      "proveedor": "Google",
+      "cuenta": "La suscripción Google AI Pro de la persona mediante Google OAuth. Se excluye el uso de claves de API.",
+      "verificadoEl": "2026-11-26",
+      "modelos": [
+        {
+          "id": "gemini-4-hydrogen",
+          "nombre": "Gemini 4 Hydrogen",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "nota": "En el comando el nivel se añade al id, como en `gemini-4-hydrogen-xhigh`."
+        },
+        {
+          "id": "gemini-3.8-flash",
+          "nombre": "Gemini 3.8 Flash",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "nota": "En el comando el nivel se añade al id, como en `gemini-3.8-flash-high`."
+        },
+        {
+          "id": "claude-sonnet-4-6",
+          "nombre": "Claude Sonnet 4.6",
+          "razonamientos": [
+            "thinking"
+          ],
+          "nota": "Thinking es el único nivel. Se usa el id tal como figura en la lista."
+        },
+        {
+          "id": "claude-opus-4-6-thinking",
+          "nombre": "Claude Opus 4.6 Thinking",
+          "razonamientos": [
+            "thinking"
+          ],
+          "nota": "Thinking es el único nivel. El id ya incluye el sufijo."
+        },
+        {
+          "id": "gpt-oss-120b",
+          "nombre": "GPT-OSS 120B",
+          "razonamientos": [
+            "medium"
+          ],
+          "nota": "Medium es el único nivel indicado en la guía."
+        }
+      ],
+      "modeloFijo": "gemini-4-hydrogen",
+      "razonamientoFijo": "xhigh",
+      "instalacion": [
+        {
+          "titulo": "Descargar el instalador oficial de Antigravity",
+          "comandos": [
+            "configia_instalador_agy=$(mktemp -d)",
+            "(cd -- \"$configia_instalador_agy\" && curl -fsSL -o install.sh https://antigravity.google/cli/install.sh)",
+            "printf \"%s\\n\" \"$configia_instalador_agy/install.sh\""
+          ],
+          "nota": "Conserva esta terminal para ejecutar el instalador después de revisar el archivo.",
+          "sistema": "linux"
+        },
+        {
+          "titulo": "Leer el instalador completo antes de ejecutarlo",
+          "nota": "Lee entero el archivo de la ruta que acaba de mostrarse, incluida la parte que puede tocar el perfil de la terminal. Continúa sólo si los cambios que hace están autorizados.",
+          "sistema": "linux",
+          "loHaceElUsuario": true
+        },
+        {
+          "titulo": "Ejecutar el instalador de Antigravity que se revisó",
+          "comandos": [
+            "(cd -- \"$configia_instalador_agy\" && bash install.sh)"
+          ],
+          "nota": "Comprueba que `agy` esté en la ruta de ejecutables antes de continuar.",
+          "sistema": "linux"
+        },
+        {
+          "titulo": "Descargar el instalador oficial de Antigravity",
+          "comandos": [
+            "configia_instalador_agy=$(mktemp -d)",
+            "(cd -- \"$configia_instalador_agy\" && curl -fsSL -o install.sh https://antigravity.google/cli/install.sh)",
+            "printf \"%s\\n\" \"$configia_instalador_agy/install.sh\""
+          ],
+          "nota": "Conserva esta terminal para ejecutar el instalador después de revisar el archivo.",
+          "sistema": "macos"
+        },
+        {
+          "titulo": "Leer el instalador completo antes de ejecutarlo",
+          "nota": "Lee entero el archivo de la ruta que acaba de mostrarse, incluida la parte que puede tocar el perfil de la terminal. Continúa sólo si los cambios que hace están autorizados.",
+          "sistema": "macos",
+          "loHaceElUsuario": true
+        },
+        {
+          "titulo": "Ejecutar el instalador de Antigravity que se revisó",
+          "comandos": [
+            "(cd -- \"$configia_instalador_agy\" && bash install.sh)"
+          ],
+          "nota": "Comprueba que `agy` esté en la ruta de ejecutables antes de continuar.",
+          "sistema": "macos"
+        },
+        {
+          "titulo": "Instalar Antigravity en Windows",
+          "nota": "Usa el instalador oficial para Windows publicado en `antigravity.google` y revisa sus instrucciones antes de ejecutarlo.",
+          "sistema": "windows",
+          "loHaceElUsuario": true
+        }
+      ],
+      "inicioSesion": [
+        {
+          "titulo": "Abrir la sesión interactiva en la carpeta del proyecto",
+          "nota": "En una terminal interactiva, ejecuta `agy` desde la carpeta exacta del proyecto que se va a habilitar. Mantén esa terminal abierta para completar los pasos siguientes.",
+          "loHaceElUsuario": true
+        },
+        {
+          "titulo": "Iniciar sesión con Google OAuth",
+          "nota": "Selecciona «Google OAuth», abre el enlace completo y revisa los permisos con la cuenta de Google AI Pro. Pega el código en `agy` en menos de 3 minutos.",
+          "loHaceElUsuario": true
+        },
+        {
+          "titulo": "Revisar las opciones de privacidad y la carpeta de confianza",
+          "nota": "La casilla de compartir datos de interacción viene marcada. Desmárcala si no quieres compartirlos y comprueba su estado antes de confirmar. Confía únicamente en la carpeta del proyecto que muestra la pantalla.",
+          "loHaceElUsuario": true
+        },
+        {
+          "titulo": "Salir del modo interactivo",
+          "nota": "La sesión interactiva arranca en modo «Auto». Escribe `/exit` en `agy` al terminar la configuración y usa `--mode plan` para los encargos.",
+          "loHaceElUsuario": true
+        }
+      ],
+      "comprobacion": [
+        {
+          "titulo": "Probar Gemini 4 Hydrogen en modo plan desde la carpeta habilitada",
+          "comandos": [
+            "agy -p \"Responde solo con la palabra: ok. No ejecutes comandos de terminal.\" --mode plan --model gemini-4-hydrogen-xhigh --output-format json"
+          ],
+          "nota": "Ejecuta la prueba desde la carpeta del proyecto ya habilitada. Verifica que el JSON devuelva «ok» y que el encargo termine sin ejecutar comandos."
+        }
+      ],
+      "comandos": [
+        {
+          "para": "Enviar una consulta en modo plan desde la carpeta habilitada",
+          "comando": "agy -p \"Encargo. No ejecutes comandos de terminal.\" --mode plan --model gemini-4-hydrogen-xhigh --output-format json < /dev/null"
+        },
+        {
+          "para": "Listar los modelos disponibles para la sesión",
+          "comando": "agy models"
+        },
+        {
+          "para": "Consultar las ventanas de uso en modo plan",
+          "comando": "agy -p \"/usage\" --mode plan --output-format json"
+        }
+      ],
+      "limitaciones": [
+        "Se usa para presentación visual, investigación con fuentes y búsqueda de archivos. La programación de lógica, la revisión de código y el análisis de planes o hallazgos quedan en la sesión principal o en Codex cuando corresponda.",
+        "Tras el inicio de sesión, los encargos se ejecutan siempre con `--mode plan`. El director decide qué respuesta guardar o aplicar.",
+        "El encargo pide que no se ejecuten comandos de terminal y limita el trabajo a las herramientas de lectura y búsqueda.",
+        "Se excluyen los archivos y datos sensibles porque el contenido leído se transmite a Google.",
+        "Se ejecuta sólo en las carpetas habilitadas en `trustedWorkspaces`. Habilitar otra carpeta requiere una decisión del usuario."
+      ],
+      "usosSugeridos": [
+        {
+          "caso": "Presentación visual de una interfaz",
+          "modelo": "gemini-4-hydrogen",
+          "razonamiento": "xhigh",
+          "nota": "Se acota a la apariencia, el CSS o la animación. El director comprueba y aplica la propuesta."
+        },
+        {
+          "caso": "Investigación con fuentes",
+          "modelo": "gemini-4-hydrogen",
+          "razonamiento": "xhigh",
+          "nota": "Se pide la URL que sustenta cada dato. El director abre las fuentes concretas antes de aceptar cifras o normas."
+        },
+        {
+          "caso": "Memoria de archivos",
+          "modelo": "gemini-4-hydrogen",
+          "razonamiento": "xhigh",
+          "nota": "Se pide la ubicación con `ruta:línea` y el director la comprueba. Si ya se conoce el nombre, se busca primero en la sesión principal."
+        }
+      ],
+      "reglasDeUso": [
+        {
+          "texto": "Se comprueba la respuesta con el modelo previsto desde la carpeta habilitada antes de asignar el encargo. Si falla la comprobación, se indica la causa y se espera la decisión del usuario."
+        },
+        {
+          "texto": "El encargo en modo plan excluye datos privados y pide usar sólo lectura y búsqueda. El director valida las fuentes o las líneas citadas antes de incorporar lo devuelto."
+        },
+        {
+          "texto": "Si el cupo se agota durante la tarea, se continúa sin Gemini cuando sea posible y se deja constancia en la entrega."
+        }
+      ]
+    }
+  ],
+  "ias": [
+    {
+      "id": "claude-code",
+      "nombre": "Claude Code",
+      "destino": "claude-code",
+      "verificadoEl": "2026-11-26",
+      "modelos": [
+        {
+          "id": "claude-fable-5-2",
+          "nombre": "Fable 5.2",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "id": "claude-opus-5-5",
+          "nombre": "Opus 5.5",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "id": "claude-sonnet-5-5",
+          "nombre": "Sonnet 5.5",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        },
+        {
+          "id": "claude-haiku-5-5",
+          "nombre": "Haiku 5.5",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "codex",
+      "nombre": "Codex CLI",
+      "destino": "codex",
+      "verificadoEl": "2026-11-26",
+      "modelos": [
+        {
+          "id": "gpt-6.2-sol",
+          "nombre": "GPT 6.2 Sol",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 500000
+        },
+        {
+          "id": "gpt-6.1-sol",
+          "nombre": "GPT 6.1 Sol",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 500000
+        },
+        {
+          "id": "gpt-6.1-terra",
+          "nombre": "GPT 6.1 Terra",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 500000
+        },
+        {
+          "id": "gpt-6.2-astra",
+          "nombre": "GPT 6.2 Astra",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 272000
+        },
+        {
+          "id": "gpt-6-astra",
+          "nombre": "GPT 6 Astra",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 272000
+        },
+        {
+          "id": "gpt-6-sol",
+          "nombre": "GPT 6 Sol",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 272000
+        },
+        {
+          "id": "gpt-5.6-sol",
+          "nombre": "GPT 5.6 Sol",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 272000
+        },
+        {
+          "id": "gpt-5.6-terra",
+          "nombre": "GPT 5.6 Terra",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max",
+            "ultra"
+          ],
+          "contexto": 272000
+        },
+        {
+          "id": "gpt-6-luna",
+          "nombre": "GPT 6 Luna",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "contexto": 272000
+        },
+        {
+          "id": "gpt-5.6-luna",
+          "nombre": "GPT 5.6 Luna",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "contexto": 272000
+        },
+        {
+          "id": "gpt-reserve",
+          "nombre": "GPT Reserve",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "contexto": 272000,
+          "nota": "Modelo oculto en la lista de la cuenta de referencia."
+        },
+        {
+          "id": "codex-auto-review",
+          "nombre": "Codex Auto Review",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+            "max"
+          ],
+          "contexto": 272000,
+          "nota": "Modelo oculto en la lista de la cuenta de referencia."
+        }
+      ]
+    },
+    {
+      "id": "gemini",
+      "nombre": "Gemini CLI / Antigravity",
+      "destino": "gemini",
+      "verificadoEl": "2026-11-26",
+      "modelos": [
+        {
+          "id": "gemini-4-hydrogen",
+          "nombre": "Gemini 4 Hydrogen",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high",
+            "xhigh"
+          ],
+          "nota": "En el comando el nivel se añade al id, como en `gemini-4-hydrogen-xhigh`."
+        },
+        {
+          "id": "gemini-3.8-flash",
+          "nombre": "Gemini 3.8 Flash",
+          "razonamientos": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "nota": "En el comando el nivel se añade al id, como en `gemini-3.8-flash-high`."
+        },
+        {
+          "id": "claude-sonnet-4-6",
+          "nombre": "Claude Sonnet 4.6",
+          "razonamientos": [
+            "thinking"
+          ],
+          "nota": "Thinking es el único nivel. Se usa el id tal como figura en la lista."
+        },
+        {
+          "id": "claude-opus-4-6-thinking",
+          "nombre": "Claude Opus 4.6 Thinking",
+          "razonamientos": [
+            "thinking"
+          ],
+          "nota": "Thinking es el único nivel. El id ya incluye el sufijo."
+        },
+        {
+          "id": "gpt-oss-120b",
+          "nombre": "GPT-OSS 120B",
+          "razonamientos": [
+            "medium"
+          ],
+          "nota": "Medium es el único nivel indicado en la guía."
+        }
+      ]
+    },
+    {
+      "id": "cursor",
+      "nombre": "Cursor",
+      "destino": "cursor",
+      "verificadoEl": "2026-11-26"
+    },
+    {
+      "id": "copilot",
+      "nombre": "GitHub Copilot",
+      "destino": "copilot",
+      "verificadoEl": "2026-11-26"
+    },
+    {
+      "id": "windsurf",
+      "nombre": "Windsurf",
+      "destino": "windsurf",
+      "verificadoEl": "2026-11-26"
+    },
+    {
+      "id": "chat-web",
+      "nombre": "ChatGPT, Claude.ai o Gemini en la web o la app",
+      "destino": "chat-web",
+      "verificadoEl": "2026-11-26"
+    },
+    {
+      "id": "generico",
+      "nombre": "Genérico",
+      "destino": "generico",
+      "verificadoEl": "2026-11-26"
+    }
+  ],
+  "destinos": [
+    {
+      "id": "claude-code",
+      "nombre": "Claude Code",
+      "descripcion": "Skill del proyecto con su encabezado de activación.",
+      "archivoReglas": ".claude/skills/{{nombre}}/SKILL.md"
+    },
+    {
+      "id": "codex",
+      "nombre": "Codex CLI",
+      "descripcion": "Archivo de instrucciones para la raíz del proyecto.",
+      "archivoReglas": "AGENTS.md"
+    },
+    {
+      "id": "gemini",
+      "nombre": "Gemini CLI / Antigravity",
+      "descripcion": "Archivo de instrucciones para la raíz del proyecto.",
+      "archivoReglas": "GEMINI.md"
+    },
+    {
+      "id": "cursor",
+      "nombre": "Cursor",
+      "descripcion": "Regla del proyecto en formato MDC.",
+      "archivoReglas": ".cursor/rules/{{nombre}}.mdc"
+    },
+    {
+      "id": "copilot",
+      "nombre": "GitHub Copilot",
+      "descripcion": "Instrucciones para el repositorio.",
+      "archivoReglas": ".github/copilot-instructions.md"
+    },
+    {
+      "id": "windsurf",
+      "nombre": "Windsurf",
+      "descripcion": "Regla de trabajo para el proyecto.",
+      "archivoReglas": ".windsurf/rules/{{nombre}}.md"
+    },
+    {
+      "id": "chat-web",
+      "nombre": "Chat web o app",
+      "descripcion": "Instrucciones compactas para pegar en el campo de personalización o en un proyecto del chat.",
+      "archivoReglas": "instrucciones.txt",
+      "limiteCaracteres": 1500
+    },
+    {
+      "id": "generico",
+      "nombre": "Genérico",
+      "descripcion": "Instrucciones para el lugar donde la IA lea sus reglas.",
+      "archivoReglas": "prompt_de_sistema.md"
+    }
+  ]
+}
