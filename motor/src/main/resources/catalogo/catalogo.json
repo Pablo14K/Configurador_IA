@@ -292,8 +292,7 @@
             {
               "texto": "Si dos indicaciones de igual prioridad obligan a cambios incompatibles, se citan ambas y se pide al usuario que elija antes de aplicar el cambio afectado."
             }
-          ],
-          "avanzada": true
+          ]
         }
       ]
     },
@@ -391,8 +390,7 @@
             {
               "texto": "Si el mismo encargo delegado falla dos verificaciones, el director toma esa parte. En modo arquitecto se rehace el diseño o se reformula el encargo para el ejecutor, manteniendo la separación entre ambos roles."
             }
-          ],
-          "avanzada": true
+          ]
         }
       ]
     },
@@ -526,7 +524,6 @@
               "texto": "El agente verificador trabaja en sólo lectura y entrega los hallazgos. Las correcciones confirmadas se asignan en otro encargo o se hacen en la sesión principal."
             }
           ],
-          "avanzada": true,
           "porque": "Un agente que revisa, reescribe pruebas y corrige a la vez acumula el contexto de las tres tareas.",
           "sugiere": [
             "delegacion.evidencia_archivo_linea"
@@ -703,7 +700,6 @@
               "texto": "Se asigna un único escritor por archivo en cada etapa. Antes de reasignarlo se espera a que el anterior termine su edición."
             }
           ],
-          "avanzada": true,
           "porque": "Dos escritores simultáneos pueden perder o mezclar cambios incluso cuando sus encargos son distintos."
         },
         {
@@ -716,7 +712,8 @@
             {
               "texto": "Antes de delegar a una herramienta sin acceso a red, el director prepara las dependencias autorizadas y especifica en el encargo cuáles se deben usar. Las comprobaciones que exijan servicios o sockets se ejecutan en el entorno autorizado que tenga acceso."
             }
-          ]
+          ],
+          "avanzada": true
         }
       ]
     },
@@ -1116,8 +1113,7 @@
             {
               "texto": "La entrega identifica el alcance que se llegó a revisar y cualquier archivo, flujo o comprobación prevista que haya quedado pendiente."
             }
-          ],
-          "avanzada": true
+          ]
         }
       ]
     },
@@ -1274,7 +1270,8 @@
           "porque": "Otra sesión puede haber publicado cambios entre el inicio del trabajo y el commit.",
           "sugiere": [
             "git.integrar_sin_reescribir"
-          ]
+          ],
+          "avanzada": true
         },
         {
           "id": "git.commit_al_terminar",
@@ -1517,7 +1514,8 @@
             {
               "texto": "Las comprobaciones que requieren acceso a datos o servicios del proyecto quedan a cargo de quien dirige la ejecución. Se usan el entorno y las muestras de prueba autorizados."
             }
-          ]
+          ],
+          "avanzada": true
         }
       ]
     },
@@ -1540,7 +1538,8 @@
               "texto": "En trabajos de más de una tanda se actualiza `{{valor}}` después de cada hito. El archivo contiene el alcance, la rama o carpeta, las decisiones confirmadas, el estado y los criterios de cierre de cada tanda, los comandos para retomar y quién comprueba cada pendiente."
             }
           ],
-          "ejemplo": "docs/CONTINUAR.md"
+          "ejemplo": "docs/CONTINUAR.md",
+          "avanzada": true
         },
         {
           "id": "continuidad.retomar",
@@ -1569,7 +1568,6 @@
               "texto": "Si queda un encargo delegado en curso, se guarda junto al archivo de continuación su alcance, los archivos autorizados y cómo reconocer el resultado. Se omiten los secretos y datos privados."
             }
           ],
-          "avanzada": true,
           "requiere": [
             "continuidad.archivo_continuacion"
           ],
@@ -1653,7 +1651,6 @@
               "texto": "Para editar un documento existente, se conserva el original y se trabaja sobre una copia de su fuente. Se comparan el original renderizado y la versión final para comprobar que sólo queden los cambios previstos."
             }
           ],
-          "avanzada": true,
           "sugiere": [
             "entregables.revision_visual"
           ]
@@ -1691,7 +1688,8 @@
               "texto": "Se usa cada extensión sólo en las situaciones autorizadas en {{valor}}."
             }
           ],
-          "ejemplo": "agent-skills para cambios grandes; graphify para conexiones entre muchos archivos"
+          "ejemplo": "agent-skills para cambios grandes; graphify para conexiones entre muchos archivos",
+          "avanzada": true
         },
         {
           "id": "terceros.solo_cuando_suman",
@@ -1715,7 +1713,8 @@
             {
               "texto": "Antes de instalar o actualizar una extensión autorizada, se leen sus scripts y hooks y se comprueba qué datos acceden, escriben o envían. Se pide al usuario que decida si aparece un acceso nuevo que no estaba autorizado."
             }
-          ]
+          ],
+          "avanzada": true
         }
       ]
     },
@@ -1749,8 +1748,7 @@
             {
               "texto": "Cuando el usuario cambia una regla de trabajo reutilizable, se actualiza el archivo que la contiene y sus copias aplicables en la misma tanda. Las convenciones de un solo proyecto se actualizan en sus instrucciones locales."
             }
-          ],
-          "avanzada": true
+          ]
         },
         {
           "id": "propias.registrar_decisiones",
