@@ -114,6 +114,11 @@ data class Opcion(
     val paso: Int? = null,
     /** Texto de ejemplo para el campo de texto. */
     val ejemplo: String? = null,
+    /**
+     * Para texto: valores frecuentes que la persona puede tocar para sumarlos sin escribir (pedido del usuario,
+     * 26/11/2026: «¿qué se supone que coloque ahí?»). Se agregan separados por coma.
+     */
+    val sugerencias: List<String> = emptyList(),
 )
 
 @Serializable

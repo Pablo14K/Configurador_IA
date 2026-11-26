@@ -253,7 +253,7 @@
         {
           "id": "identidad.alcance",
           "titulo": "Proyectos a los que se aplica",
-          "ayuda": "Indica los proyectos o repositorios para los que quieres usar esta forma de trabajo.",
+          "ayuda": "Separa con comas los nombres de tus proyectos o repositorios. El agente aplicará esta guía en los que incluyas.",
           "tipo": "texto",
           "porDefecto": null,
           "reglas": [
@@ -262,22 +262,36 @@
             }
           ],
           "avanzada": true,
-          "ejemplo": "Portal de clientes y servicio de notificaciones",
+          "ejemplo": "Portal de clientes, Servicio de notificaciones",
+          "sugerencias": [
+            "Portal de clientes",
+            "API de pagos",
+            "Aplicación móvil",
+            "Panel de administración",
+            "Servicio de notificaciones",
+            "Biblioteca compartida"
+          ],
           "seccion": "direccion"
         },
         {
           "id": "identidad.glosario_del_proyecto",
           "titulo": "Glosario del proyecto",
-          "ayuda": "Indica dónde puede encontrar el agente los nombres y significados que usa tu equipo.",
+          "ayuda": "Escribe las rutas de los glosarios de tu equipo. El agente consultará los archivos que existan, en el orden indicado, antes de introducir o cambiar un término del proyecto.",
           "tipo": "texto",
           "porDefecto": null,
           "reglas": [
             {
-              "texto": "Antes de introducir o cambiar un término del dominio, se consulta el glosario en `{{valor}}` si existe. Se usa el término que corresponda al significado documentado."
+              "texto": "Antes de introducir o cambiar un término del dominio, se consultan en orden los glosarios existentes de la lista «{{valor}}». Se usa el término que corresponda a la primera definición aplicable."
             }
           ],
           "avanzada": true,
           "ejemplo": "docs/glosario.md",
+          "sugerencias": [
+            "GLOSARIO.md",
+            "docs/glosario.md",
+            "GLOSSARY.md",
+            "docs/glossary.md"
+          ],
           "sugiere": [
             "codigo.convenciones_del_proyecto",
             "documentacion.idioma=proyecto"
@@ -1664,7 +1678,7 @@
         {
           "id": "datos.archivos_que_no_se_leen",
           "titulo": "Archivos excluidos de la lectura",
-          "ayuda": "Enumera las rutas o patrones que quieres excluir también de búsquedas y encargos.",
+          "ayuda": "Escribe las rutas o patrones de los archivos que quieres proteger. El agente los excluirá de la lectura, las búsquedas y los encargos.",
           "tipo": "texto",
           "porDefecto": null,
           "reglas": [
@@ -1673,7 +1687,17 @@
             }
           ],
           "avanzada": true,
-          "ejemplo": ".env, secretos.env, volcados de la base"
+          "ejemplo": ".env, *.pem, backups/**",
+          "sugerencias": [
+            ".env",
+            ".env.local",
+            "secretos.env",
+            "*.pem",
+            "*.key",
+            "credentials.json",
+            "backups/**",
+            "volcados/*.sql"
+          ]
         },
         {
           "id": "datos.ocultar_valores_en_salidas",
@@ -1730,7 +1754,7 @@
         {
           "id": "delicado.areas",
           "titulo": "Áreas delicadas",
-          "ayuda": "Enumera las áreas donde quieres exigir un tratamiento más cuidadoso.",
+          "ayuda": "Escribe las partes de tu proyecto donde un error cuesta caro. El agente aplicará allí las medidas de revisión y delegación que elijas en «Tratamiento de las áreas delicadas».",
           "tipo": "texto",
           "porDefecto": null,
           "reglas": [
@@ -1738,7 +1762,17 @@
               "texto": "Se aplica el tratamiento de áreas delicadas a {{valor}}."
             }
           ],
-          "ejemplo": "dinero, claves, base de datos"
+          "ejemplo": "Dinero y pagos, Base de datos, Datos personales",
+          "sugerencias": [
+            "Dinero y pagos",
+            "Contraseñas y claves",
+            "Base de datos",
+            "Datos personales",
+            "Producción",
+            "Permisos y accesos",
+            "Facturación",
+            "Migraciones"
+          ]
         },
         {
           "id": "delicado.trato",
@@ -1859,7 +1893,7 @@
         {
           "id": "continuidad.archivo_continuacion",
           "titulo": "Archivo de continuación",
-          "ayuda": "Elige la ruta donde quieres que queden el avance, las decisiones y los pasos pendientes.",
+          "ayuda": "Elige una sola ruta para guardar el avance, las decisiones y lo pendiente. El agente actualizará ese archivo después de cada hito si el trabajo dura más de una tanda.",
           "tipo": "texto",
           "porDefecto": "CONTINUAR.md",
           "reglas": [
@@ -1868,6 +1902,12 @@
             }
           ],
           "ejemplo": "docs/CONTINUAR.md",
+          "sugerencias": [
+            "CONTINUAR.md",
+            "docs/CONTINUAR.md",
+            "NOTAS.md",
+            "docs/AVANCE.md"
+          ],
           "avanzada": true
         },
         {
@@ -2077,7 +2117,7 @@
         {
           "id": "terceros.lista",
           "titulo": "Skills y plugins autorizados",
-          "ayuda": "Indica las extensiones que quieres usar y en qué tarea aporta cada una.",
+          "ayuda": "Escribe el nombre de cada extensión y la tarea para la que la autorizas. El agente solo podrá usarla en las situaciones que indiques.",
           "tipo": "texto",
           "porDefecto": null,
           "reglas": [
@@ -2085,7 +2125,13 @@
               "texto": "Se usa cada extensión sólo en las situaciones autorizadas en {{valor}}."
             }
           ],
-          "ejemplo": "agent-skills para cambios grandes; graphify para conexiones entre muchos archivos",
+          "ejemplo": "agent-skills para cambios grandes, graphify para mapear módulos",
+          "sugerencias": [
+            "agent-skills para cambios grandes",
+            "graphify para mapear módulos",
+            "Playwright para pruebas web",
+            "Figma para consultar diseños"
+          ],
           "avanzada": true
         },
         {
@@ -2247,7 +2293,7 @@
         {
           "id": "contexto.archivos_clave",
           "titulo": "Archivos que se leen primero",
-          "ayuda": "Indica las rutas de las guías o referencias que quieres que se consulten al comenzar.",
+          "ayuda": "Escribe las rutas en el orden de lectura que prefieras. Al empezar cada tarea, el agente consultará primero los archivos de tu lista que correspondan.",
           "tipo": "texto",
           "porDefecto": null,
           "reglas": [
@@ -2256,7 +2302,15 @@
             }
           ],
           "avanzada": true,
-          "ejemplo": "README.md, docs/arquitectura.md",
+          "ejemplo": "README.md, AGENTS.md, docs/ARQUITECTURA.md",
+          "sugerencias": [
+            "README.md",
+            "CLAUDE.md",
+            "AGENTS.md",
+            "docs/ARQUITECTURA.md",
+            "CONTRIBUTING.md",
+            "docs/DESARROLLO.md"
+          ],
           "sugiere": [
             "codigo.convenciones_del_proyecto"
           ]
@@ -2307,16 +2361,22 @@
         {
           "id": "contexto.archivo_memoria",
           "titulo": "Archivo de memoria del proyecto",
-          "ayuda": "Indica dónde quieres conservar las decisiones y referencias reutilizables entre tareas.",
+          "ayuda": "Escribe las rutas donde quieres conservar decisiones y referencias entre tareas. El agente leerá el primer archivo que exista al empezar y lo actualizará al cerrar, o creará el de la primera ruta si todavía no existe ninguno.",
           "tipo": "texto",
           "porDefecto": null,
           "reglas": [
             {
-              "texto": "Al iniciar se consulta el archivo de memoria `{{valor}}` si existe. Al cerrar se registran allí las decisiones estables y las referencias comprobadas que puedan servir en otras tareas."
+              "texto": "Al iniciar se consulta el primer archivo de memoria que exista de la lista «{{valor}}». Al cerrar se registran las decisiones estables y las referencias comprobadas en ese archivo o, si no existe ninguno, en la primera ruta de la lista."
             }
           ],
           "avanzada": true,
           "ejemplo": "docs/MEMORIA.md",
+          "sugerencias": [
+            "MEMORIA.md",
+            "docs/MEMORIA.md",
+            "docs/DECISIONES.md",
+            "docs/CONOCIMIENTO.md"
+          ],
           "sugiere": [
             "datos.sin_credenciales_en_repo",
             "propias.registrar_decisiones"
