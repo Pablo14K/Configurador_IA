@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- rieles -->
+    <path android:fillColor="#B3FFFFFF" android:pathData="M34,41h40a2,2 0,0 1,0 4h-40a2,2 0,0 1,0 -4z" />
+    <path android:fillColor="#B3FFFFFF" android:pathData="M34,52h40a2,2 0,0 1,0 4h-40a2,2 0,0 1,0 -4z" />
+    <path android:fillColor="#B3FFFFFF" android:pathData="M34,63h40a2,2 0,0 1,0 4h-40a2,2 0,0 1,0 -4z" />
+    <!-- perillas -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M48,43m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M64,54m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M42,65m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+    <!-- chispa -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M73,27l1.8,4.9l4.9,1.8l-4.9,1.8l-1.8,4.9l-1.8,-4.9l-4.9,-1.8l4.9,-1.8z" />
+</vector>

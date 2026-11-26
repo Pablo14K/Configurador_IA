@@ -1,0 +1,71 @@
+# Compila, prueba y deja el APK descargable en cada push a main (y a mano desde la pestaña Actions).
+# Si existen los secretos de firma (FIRMA_ALMACEN_BASE64, FIRMA_CLAVE_ALMACEN, FIRMA_ALIAS, FIRMA_CLAVE),
+# además sale el APK de publicación firmado; si no, sólo el de depuración.
+name: APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TIENE_FIRMA: ${{ secrets.FIRMA_ALMACEN_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: SDK de Android (plataforma 37.2)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
+
+      - name: Pruebas del motor
+        run: ./gradlew --console=plain :motor:test
+
+      - name: APK de depuración
+        run: ./gradlew --console=plain :app:assembleDebug
+
+      - name: APK de publicación firmado
+        if: env.TIENE_FIRMA == 'true'
+        env:
+          FIRMA_ALMACEN_BASE64: ${{ secrets.FIRMA_ALMACEN_BASE64 }}
+          FIRMA_CLAVE_ALMACEN: ${{ secrets.FIRMA_CLAVE_ALMACEN }}
+          FIRMA_ALIAS: ${{ secrets.FIRMA_ALIAS }}
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+        run: |
+          echo "$FIRMA_ALMACEN_BASE64" | base64 -d > "$RUNNER_TEMP/firma.jks"
+          FIRMA_ALMACEN="$RUNNER_TEMP/firma.jks" ./gradlew --console=plain :app:assembleRelease
+          rm -f "$RUNNER_TEMP/firma.jks"
+
+      - name: Informe de pruebas
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: informe-pruebas
+          path: motor/build/reports/tests/
+          retention-days: 7
+
+      - name: Subir APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: configurador-ia-${{ github.run_number }}
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+          retention-days: 30

@@ -255,17 +255,13 @@ Para cada herramienta marcada (Codex de ejemplo):
 
 ## 13. Decisiones abiertas
 
-Resueltas el 26/11/2026:
+Todas resueltas el 26/11/2026:
 
 - Git: directo sobre `main`, sin ramas.
 - Tecnología: Kotlin + Jetpack Compose.
 - Se usa también Gemini (Antigravity) para la interfaz.
 - La guía vive adaptada (Astra → Sol) en `.claude/skills/Configuracion_IA/`.
-
-Abiertas (mientras tanto rige la propuesta):
-
-4. ¿V1 100 % sin Internet (propuesta) o con el modo «pulir con IA» desde el principio?
-5. Nombre de la app (de trabajo: «Configurador IA»).
-6. ¿Publicar en Google Play más adelante o sólo APK?
-7. ¿Se instalan también las skills de terceros de la guía (ponytail, agent-skills, graphify, watermarks-remover) en este
-   proyecto?
+- V1 sin Internet: el modo «pulir con IA» queda para más adelante.
+- Nombre: «Configurador IA».
+- Distribución: sólo APK, sin Google Play.
+- Sin las skills de terceros de la guía en este proyecto.

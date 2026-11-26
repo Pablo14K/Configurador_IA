@@ -1,6 +1,8 @@
 # Gradle y Android
 .gradle/
 .gradle-home/
+.kotlin/
+.android-user/
 build/
 local.properties
 .android-sdk/

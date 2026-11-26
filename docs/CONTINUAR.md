@@ -12,7 +12,23 @@ App de Android para armar guías de trabajo de agentes de IA (`docs/IDEA.md`). R
 1. Leer `CLAUDE.md` y `.claude/skills/Configuracion_IA/SKILL.md`.
 2. Codex y Gemini: `.claude/skills/Configuracion_IA/instalacion.md` (el inicio de sesión lo termina el usuario). Gemini se
    abre en `/home/user/Configurador_IA`.
-3. SDK de Android: pendiente de la fase 1 (se documenta acá cuando exista).
+3. SDK de Android (no está en el repositorio; unos 2 minutos):
+
+```bash
+export ANDROID_HOME=/root/android-sdk; mkdir -p $ANDROID_HOME/cmdline-tools && cd /tmp
+curl -fsSL -o ct.zip https://dl.google.com/android/repository/commandlinetools-linux-16111833_latest.zip
+unzip -q ct.zip && mv cmdline-tools $ANDROID_HOME/cmdline-tools/latest
+yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null
+$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-37.2" "build-tools;37.0.0"
+cd /home/user/Configurador_IA && printf 'sdk.dir=/root/android-sdk\n' > local.properties
+```
+
+4. Compilar y probar (las dependencias quedan en `.gradle-home/`, dentro del proyecto, para que Codex compile sin red):
+
+```bash
+export GRADLE_USER_HOME=$PWD/.gradle-home ANDROID_HOME=/root/android-sdk
+./gradlew :motor:test :app:assembleDebug        # APK en app/build/outputs/apk/debug/
+```
 
 ## Decisiones tomadas (no se reabren sin el usuario)
 
@@ -23,20 +39,21 @@ App de Android para armar guías de trabajo de agentes de IA (`docs/IDEA.md`). R
 | 26/11/2026 | Se usan Codex (GPT 6.2 Sol; lo que era Astra pasa a Sol con el mismo razonamiento), Gemini para la interfaz y agentes de Claude |
 | 26/11/2026 | Gemini con 4 Hydrogen en `xhigh` (`gemini-4-hydrogen-xhigh`) |
 | 26/11/2026 | La guía Configuracion_IA vive adaptada en `.claude/skills/Configuracion_IA/` |
+| 26/11/2026 | V1 sin Internet; nombre «Configurador IA»; sólo APK (sin Google Play); sin skills de terceros |
 
 ## Estado de las fases
 
 | Fase | Estado |
 |---|---|
-| 0. Idea | `docs/IDEA.md` escrito; esperando aprobación y las decisiones abiertas 4–7 |
-| 1. Base | Codex conectado y comprobado (Sol `high` y `xhigh`), Gemini conectado y comprobado (Hydrogen `xhigh`, carpeta habilitada); falta SDK, esqueleto, GitHub Actions |
+| 0. Idea | aprobada (26/11/2026) |
+| 1. Base | Codex y Gemini conectados y comprobados; SDK 37.2, esqueleto `:motor` + `:app` que compila (APK de depuración y de publicación sin firmar), GitHub Actions `.github/workflows/apk.yml`. Falta: decidir la firma del APK |
 | 2–6 | pendientes |
 
 ## Lo que falta, en orden
 
-1. El usuario aprueba `docs/IDEA.md` (o pide cambios).
-2. Fase 1: SDK de Android y dependencias de Gradle dentro del proyecto (para que Codex compile sin red), esqueleto
-   `:motor` + `:app`, GitHub Actions con el APK.
+1. Comprobar que Codex compila sin red dentro de su sandbox (`--offline`).
+2. Fase 2: el motor (catálogo, conflictos, generadores, zip), con Codex GPT 6.2 Sol `xhigh` dirigido por el director.
+3. Firma del APK: decisión del usuario pendiente.
 
 ## Qué no hacer
 
