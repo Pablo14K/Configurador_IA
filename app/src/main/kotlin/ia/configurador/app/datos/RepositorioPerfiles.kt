@@ -31,7 +31,9 @@ class RepositorioPerfiles(private val carpeta: File) {
         val orden = compareByDescending<Pair<Perfil, Long>> { it.first.modificadoEl }
             .thenByDescending { it.second }.thenBy { it.first.nombre }.thenBy { it.first.id }
         val danados = mutableListOf<String>()
-        val validos = carpeta.listFiles().orEmpty().mapNotNull { archivo ->
+        val archivos = carpeta.listFiles() ?: if (Files.notExists(carpeta.toPath())) emptyArray()
+        else throw IOException("No se pudo leer la carpeta de configuraciones.")
+        val validos = archivos.mapNotNull { archivo ->
             val id = archivo.name.takeIf { archivo.isFile && it.endsWith(EXTENSION) }
                 ?.removeSuffix(EXTENSION)?.takeIf(::idValido) ?: return@mapNotNull null
             try {

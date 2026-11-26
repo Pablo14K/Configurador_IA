@@ -51,7 +51,10 @@ export GRADLE_USER_HOME=$PWD/.gradle-home ANDROID_HOME=/root/android-sdk
 | 2. Motor | terminada (0.2.0): motor y catálogo de Codex revisados por el director; 25 pruebas; `MuestrasTest` deja un zip por plantilla en `motor/build/muestras/` |
 | 3. Modo guiado | terminada (0.3.0): app de Codex (`docs/encargos/fase3_app.md`) revisada con 33 pruebas y 13 capturas. Control de seguridad sobre todo texto del usuario (0.3.1, `docs/encargos/fase3_control_seguridad.md`) |
 | Pedidos del usuario 26/11 | 0.4.0: catálogo duplicado (`docs/encargos/fase3_catalogo_doble.md`) y avisos con qué/por qué/cómo (`docs/encargos/fase3_avisos.md`); 44 pruebas del motor y 39 de la app |
-| 4–6 | pendientes |
+| 4. Avanzado | terminada (0.5.0, `docs/encargos/fase4_avanzado.md`) |
+| 5. Importar y extras | terminada (0.5.0, `docs/encargos/fase5_importar_y_extras.md`) |
+| 6. Pulido | bienvenida (0.5.0). Pendiente: firma del APK (decisión del usuario), GitHub Actions (mensaje de error de la cuenta), diseño para tablet |
+| Pedidos sobre la 0.4.0 | 0.4.1 arreglo de ICU; 0.5.0 objetivos que se deshacen, «Detalles», un mensaje por vez (`docs/encargos/fase4b_objetivos_y_mensajes.md`) |
 
 ## Lo que falta, en orden
 

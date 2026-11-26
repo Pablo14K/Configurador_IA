@@ -38,7 +38,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarHost
@@ -90,8 +89,8 @@ fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val contexto = LocalContext.current
     val alcance = rememberCoroutineScope()
-    val mensajes = remember { SnackbarHostState() }
     var exportando by remember { mutableStateOf(false) }
+    var errorEscrituraZip by remember { mutableStateOf<String?>(null) }
     var eligiendoDestino by rememberSaveable { mutableStateOf(false) }
     var saliendo by remember { mutableStateOf(false) }
     var confirmarSalida by rememberSaveable { mutableStateOf(false) }
@@ -116,26 +115,28 @@ fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
     val crearDocumento = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         eligiendoDestino = false
         if (uri == null) {
-            alcance.launch { mensajes.showSnackbar("Cancelaste el guardado del ZIP. Pulsa «Guardar .zip» para intentarlo de nuevo.") }
             return@rememberLauncherForActivityResult
         }
         alcance.launch {
             exportando = true
-            val mensaje = try {
-                val archivos = viewModel.estado.first { !it.calculando }.exportacion?.archivos.orEmpty()
-                if (archivos.isEmpty()) "El ZIP quedó sin archivos. Incluye al menos uno en Exportar y vuelve a guardar."
-                else {
+            try {
+                val actual = viewModel.estado.first { !it.calculando }
+                val archivos = actual.exportacion?.archivos.orEmpty()
+                if (archivos.isNotEmpty()) {
                     guardarZip(contexto.contentResolver, uri, archivos)
-                    "ZIP guardado."
+                    viewModel.mostrarMensaje("ZIP guardado.")
+                } else if (actual.errorCalculo == null) {
+                    errorEscrituraZip = actual.exportacion?.avisos?.firstOrNull { it.gravedad == Gravedad.ERROR }?.let {
+                        "${it.mensaje} ${it.comoSeArregla}"
+                    } ?: "El ZIP quedó sin archivos. Incluye al menos uno en Exportar y vuelve a guardar."
                 }
             } catch (cancelacion: CancellationException) {
                 throw cancelacion
             } catch (error: Exception) {
-                motivoEscritura(error, compartiendo = false)
+                errorEscrituraZip = motivoEscritura(error, compartiendo = false)
             } finally {
                 exportando = false
             }
-            mensajes.showSnackbar(mensaje)
         }
     }
 
@@ -181,7 +182,7 @@ fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
                 } catch (_: Exception) {
                     "El portapapeles no aceptó el texto. Selecciónalo en la vista previa y usa «Copiar»."
                 }
-                alcance.launch { mensajes.showSnackbar(mensaje) }
+                viewModel.mostrarMensaje(mensaje)
             },
             guardarZip = {
                 val actual = viewModel.estado.value
@@ -189,14 +190,13 @@ fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
                 if (perfil != null && perfil.nombre.isNotBlank() && !actual.calculando &&
                     !actual.exportacion?.archivos.isNullOrEmpty() && !exportando && !eligiendoDestino
                 ) {
+                    errorEscrituraZip = null
                     try {
                         eligiendoDestino = true
                         crearDocumento.launch(perfil.nombreArchivoZip())
                     } catch (_: Exception) {
                         eligiendoDestino = false
-                        alcance.launch {
-                            mensajes.showSnackbar("Android no pudo abrir el selector de archivos. Puedes usar «Compartir» para enviar el ZIP.")
-                        }
+                        errorEscrituraZip = "Android no pudo abrir el selector de archivos. Puedes usar «Compartir» para enviar el ZIP."
                     }
                 }
             },
@@ -205,9 +205,10 @@ fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
                 val nombre = actual.perfil?.takeIf { it.nombre.isNotBlank() }?.nombreArchivoZip()
                 val archivos = actual.exportacion?.archivos.orEmpty()
                 if (nombre != null && archivos.isNotEmpty() && !actual.calculando && !exportando && !eligiendoDestino) {
+                    errorEscrituraZip = null
                     exportando = true
                     alcance.launch {
-                        val mensaje = try {
+                        try {
                             val zip = prepararZipCompartido(contexto.cacheDir, nombre, archivos)
                             val uri = FileProvider.getUriForFile(contexto, "${contexto.packageName}.archivos", zip)
                             val envio = Intent(Intent.ACTION_SEND).apply {
@@ -217,23 +218,22 @@ fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
                             contexto.startActivity(Intent.createChooser(envio, "Compartir configuración"))
-                            "ZIP listo para compartir."
+                            viewModel.mostrarMensaje("ZIP listo para compartir.")
                         } catch (cancelacion: CancellationException) {
                             throw cancelacion
                         } catch (_: ActivityNotFoundException) {
-                            "No hay una app disponible para recibir el ZIP. Puedes guardarlo desde Exportar."
+                            errorEscrituraZip = "No hay una app disponible para recibir el ZIP. Puedes guardarlo desde Exportar."
                         } catch (error: Exception) {
-                            motivoEscritura(error, compartiendo = true)
+                            errorEscrituraZip = motivoEscritura(error, compartiendo = true)
                         } finally {
                             exportando = false
                         }
-                        mensajes.showSnackbar(mensaje)
                     }
                 }
             },
             reintentarGuardado = { viewModel.guardarAhora() },
         ),
-        mensajes = mensajes, exportando = exportando || eligiendoDestino,
+        exportando = exportando || eligiendoDestino, errorEscrituraZip = errorEscrituraZip,
     )
     if (confirmarBorrado) {
         AlertDialog(
@@ -265,6 +265,7 @@ fun ContenidoEditor(
     acciones: AccionesEditor,
     mensajes: SnackbarHostState = remember { SnackbarHostState() },
     exportando: Boolean = false,
+    errorEscrituraZip: String? = null,
 ) {
     var hojaAvisos by rememberSaveable { mutableStateOf(false) }
     var listaSecciones by rememberSaveable { mutableStateOf(false) }
@@ -300,6 +301,17 @@ fun ContenidoEditor(
     var revisionAvanzado by rememberSaveable { mutableIntStateOf(0) }
     val pasos = rememberSaveableStateHolder()
     val perfil = estado.perfil
+    val aviso = estado.avisoAlMomento
+    LaunchedEffect(aviso?.id) {
+        if (aviso != null) {
+            val resultado = mensajes.showSnackbar(
+                aviso.texto,
+                actionLabel = if (aviso.puedeDeshacer) "Deshacer" else null,
+                duration = if (aviso.puedeDeshacer) SnackbarDuration.Long else SnackbarDuration.Short,
+            )
+            if (resultado == SnackbarResult.ActionPerformed) acciones.deshacerAviso(aviso.id)
+        }
+    }
     if (perfil != null) {
         if (jsonAbierto) {
             EditarJson(perfil, estado.avisosJson, acciones, mensajes) {
@@ -328,41 +340,9 @@ fun ContenidoEditor(
         else acciones.activarReferencia(referencia, null)
     }
 
-    val aviso = estado.avisoAlMomento
-    val mensajesAccion = remember { SnackbarHostState() }
-    LaunchedEffect(aviso?.id) {
-        if (aviso != null) {
-            val resultado = mensajesAccion.showSnackbar(
-                aviso.texto, actionLabel = "Deshacer", duration = SnackbarDuration.Long,
-            )
-            if (resultado == SnackbarResult.ActionPerformed) acciones.deshacerAviso(aviso.id)
-        }
-    }
-
     Scaffold(
         modifier = Modifier.fillMaxSize().imePadding(),
-        snackbarHost = {
-            Column {
-                SnackbarHost(mensajes)
-                SnackbarHost(mensajesAccion) { dato ->
-                    Snackbar(
-                        modifier = Modifier.padding(Espacio.sm),
-                        actionOnNewLine = true,
-                        action = {
-                            Row {
-                                if (aviso?.verCambios == true) TextButton(onClick = {
-                                    dato.dismiss()
-                                    abrirAvisos("")
-                                }) { Text("Ver", color = MaterialTheme.colorScheme.inversePrimary) }
-                                TextButton(onClick = dato::performAction) {
-                                    Text("Deshacer", color = MaterialTheme.colorScheme.inversePrimary)
-                                }
-                            }
-                        },
-                    ) { Text(dato.visuals.message) }
-                }
-            }
-        },
+        snackbarHost = { SnackbarHost(mensajes) },
         topBar = {
             Column {
                 TopAppBar(
@@ -453,7 +433,15 @@ fun ContenidoEditor(
                     estado.errorGuardado?.let {
                         BannerAviso(it, Modifier.padding(Espacio.sm), textoAccion = "Reintentar", onAccion = acciones.reintentarGuardado)
                     }
-                    estado.errorCalculo?.let { BannerAviso(it, Modifier.padding(Espacio.sm)) }
+                    if (estado.paso == 1) estado.errorObjetivo?.let {
+                        BannerAviso(it, Modifier.padding(Espacio.sm), titulo = "No se pudo aplicar el objetivo")
+                    }
+                    if (estado.paso >= 2) {
+                        val error = (if (estado.paso == 5) errorEscrituraZip else null) ?: estado.errorCalculo
+                        if (error != null) BannerAviso(
+                            error, Modifier.padding(Espacio.sm), titulo = "No se pudo exportar la configuración",
+                        )
+                    }
                     if (estado.calculando && estado.paso >= 4) LinearProgressIndicator(Modifier.fillMaxWidth())
                     pasos.SaveableStateProvider(estado.paso) {
                         if (estado.paso == 4) {

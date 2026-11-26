@@ -53,6 +53,7 @@ import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.editor.PantallaEditor
 import ia.configurador.app.ui.tema.TemaConfigurador
 import ia.configurador.motor.modelo.Catalogo
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.serialization.Serializable
 
 @Serializable data object Inicio
@@ -110,7 +111,7 @@ private fun Navegacion(
     val entrada by navegacion.currentBackStackEntryAsState()
     val destino = entrada?.destination
     val pantallaCompleta = destino?.hasRoute<Editor>() == true || destino?.hasRoute<ModelosPropios>() == true
-    val mensajes = remember { SnackbarHostState() }
+    val mensajes = remember(destino) { SnackbarHostState() }
 
     fun cambiarSeccion(seccion: SeccionPrincipal) {
         navegacion.navigate(seccion.ruta) {
@@ -138,8 +139,9 @@ private fun Navegacion(
     val accionesActuales by rememberUpdatedState(acciones)
     val avanzadoPorDefecto by rememberUpdatedState(valores.modoAvanzado)
 
-    LaunchedEffect(biblioteca) {
-        biblioteca.mensajes.collect { mensaje ->
+    LaunchedEffect(biblioteca, destino) {
+        biblioteca.mensajes.collectLatest { mensaje ->
+            if (destino?.hasRoute<Biblioteca>() != true && destino?.hasRoute<Inicio>() != true) return@collectLatest
             val borrado = mensaje.perfilBorrado
             val resultado = mensajes.showSnackbar(
                 mensaje.texto,
@@ -150,7 +152,11 @@ private fun Navegacion(
             if (resultado == SnackbarResult.ActionPerformed && borrado != null) biblioteca.deshacerBorrado(borrado)
         }
     }
-    LaunchedEffect(ajustes) { ajustes.mensajes.collect { mensajes.showSnackbar(it) } }
+    LaunchedEffect(ajustes, destino) {
+        ajustes.mensajes.collectLatest {
+            if (destino?.hasRoute<Ajustes>() == true) mensajes.showSnackbar(it)
+        }
+    }
 
     Scaffold(
         bottomBar = {
@@ -161,7 +167,7 @@ private fun Navegacion(
                 BarraPrincipal(elegida, ::cambiarSeccion)
             }
         },
-        snackbarHost = { SnackbarHost(mensajes) },
+        snackbarHost = { if (!pantallaCompleta) SnackbarHost(mensajes) },
     ) { relleno ->
         NavHost(
             navController = navegacion,

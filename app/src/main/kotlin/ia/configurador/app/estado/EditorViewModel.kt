@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import ia.configurador.app.datos.OrigenPlantillas
 import ia.configurador.app.datos.RepositorioPerfiles
 import ia.configurador.app.datos.PerfilDanado
-import ia.configurador.motor.reglas.ResultadoCombinacion
 import ia.configurador.motor.Motor
 import ia.configurador.motor.generadores.Exportacion
 import ia.configurador.motor.generadores.Slug
@@ -25,7 +24,6 @@ import ia.configurador.motor.reglas.Aviso
 import ia.configurador.motor.reglas.CategoriaAviso
 import ia.configurador.motor.reglas.Gravedad
 import ia.configurador.motor.reglas.LugarAviso
-import ia.configurador.motor.reglas.Choque
 import ia.configurador.motor.reglas.ConfiguracionResuelta
 import ia.configurador.motor.reglas.Conflicto
 import ia.configurador.motor.reglas.Sugerencia
@@ -59,8 +57,6 @@ data class EstadoEditor(
     val calculando: Boolean = true,
     val puedeDeshacer: Boolean = false,
     val puedeRehacer: Boolean = false,
-    val choques: List<Choque> = emptyList(),
-    val otrosCambios: List<Aviso> = emptyList(),
     val sugerenciasDescartadas: Set<Sugerencia> = emptySet(),
     val errorCarga: String? = null,
     val perfilDanado: Boolean = false,
@@ -68,6 +64,7 @@ data class EstadoEditor(
     val avisoReglaPropia: Aviso? = null,
     val errorGuardado: String? = null,
     val errorCalculo: String? = null,
+    val errorObjetivo: String? = null,
     val delegacionSugerida: List<FilaDelegacion> = emptyList(),
     val avisosJson: List<Aviso> = emptyList(),
 ) {
@@ -75,7 +72,7 @@ data class EstadoEditor(
         get() = resuelta?.sugerencias.orEmpty().filterNot { it in sugerenciasDescartadas }
 }
 
-data class AvisoAlMomento(val id: Long, val texto: String, val verCambios: Boolean = false)
+data class AvisoAlMomento(val id: Long, val texto: String, val puedeDeshacer: Boolean = true)
 
 class EditorViewModel(
     private val catalogo: Catalogo,
@@ -137,7 +134,6 @@ class EditorViewModel(
                     apilarAnterior(nuevo)
                     presentar(
                         resultado.perfil.copy(descripcion = plantilla.descripcion), guardar = true, inmediato = true,
-                        combinacion = resultado, aviso = avisoCombinacion(plantilla.titulo, resultado),
                     )
                 }
             } catch (_: PerfilDanado) {
@@ -323,19 +319,17 @@ class EditorViewModel(
     fun cambiarNotas(id: String, texto: String) = editarHerramienta(id) { it.copy(notas = texto) }
 
     fun alternarObjetivo(id: String) {
-        val actual = estado.value.perfil ?: return
-        if (id in actual.objetivos) {
-            editar { it.copy(objetivos = it.objetivos - id) }
-        } else {
-            val objetivo = catalogo.objetivos.firstOrNull { it.id == id } ?: return
-            try {
-                val resultado = Motor.aplicarObjetivo(catalogo, actual, id)
-                editar(resultado, avisoCombinacion(objetivo.titulo, resultado)) { resultado.perfil }
-            } catch (_: IllegalArgumentException) {
-                mutable.update { it.copy(
-                    errorCalculo = "El objetivo «${objetivo.titulo}» contiene ajustes que el catálogo no reconoce. Elige otro objetivo o ajusta los módulos manualmente.",
-                ) }
+        val objetivo = catalogo.objetivos.firstOrNull { it.id == id } ?: return
+        try {
+            editar { actual ->
+                if (id in actual.objetivos) Motor.quitarObjetivo(catalogo, actual, id).perfil
+                else Motor.aplicarObjetivo(catalogo, actual, id).perfil
             }
+        } catch (_: IllegalArgumentException) {
+            mutable.update { it.copy(
+                errorObjetivo = "El objetivo «${objetivo.titulo}» contiene ajustes que el catálogo no reconoce. Elige otro objetivo o ajusta los módulos manualmente.",
+                avisoAlMomento = null,
+            ) }
         }
     }
 
@@ -479,18 +473,12 @@ class EditorViewModel(
     }
 
     fun deshacerAviso(id: Long) {
-        if (estado.value.avisoAlMomento?.id == id) deshacer()
+        if (estado.value.avisoAlMomento?.let { it.id == id && it.puedeDeshacer } == true) deshacer()
     }
 
-    private fun avisoCombinacion(titulo: String, resultado: ResultadoCombinacion): AvisoAlMomento? {
-        if (resultado.cambios.isEmpty() && resultado.otrosCambios.isEmpty()) return null
-        val cantidad = resultado.cambios.size
-        val cambio = when (cantidad) {
-            0 -> "aplicó sus ajustes"
-            1 -> "cambió 1 opción"
-            else -> "cambió $cantidad opciones"
-        }
-        return AvisoAlMomento(++avisoId, "«$titulo» $cambio.", verCambios = true)
+    fun mostrarMensaje(texto: String) {
+        val aviso = AvisoAlMomento(++avisoId, texto, puedeDeshacer = false)
+        mutable.update { it.copy(avisoAlMomento = aviso) }
     }
 
     fun deshacer() {
@@ -535,7 +523,6 @@ class EditorViewModel(
     }
 
     private fun editar(
-        combinacion: ResultadoCombinacion? = null,
         aviso: AvisoAlMomento? = null,
         cambio: (Perfil) -> Perfil,
     ) {
@@ -544,7 +531,7 @@ class EditorViewModel(
         if (actual == siguiente) return
         apilarAnterior(actual)
         siguientes.clear()
-        presentar(siguiente.copy(modificadoEl = hoy()), guardar = true, combinacion = combinacion, aviso = aviso)
+        presentar(siguiente.copy(modificadoEl = hoy()), guardar = true, aviso = aviso)
     }
 
     private fun apilarAnterior(perfil: Perfil) {
@@ -556,14 +543,12 @@ class EditorViewModel(
         perfil: Perfil,
         guardar: Boolean,
         inmediato: Boolean = false,
-        combinacion: ResultadoCombinacion? = null,
         aviso: AvisoAlMomento? = null,
     ) {
         mutable.update {
             it.copy(
                 perfil = perfil, calculando = true, puedeDeshacer = anteriores.isNotEmpty(),
-                puedeRehacer = siguientes.isNotEmpty(), choques = combinacion?.cambios.orEmpty(),
-                otrosCambios = combinacion?.otrosCambios.orEmpty(), errorCalculo = null, avisoAlMomento = aviso,
+                puedeRehacer = siguientes.isNotEmpty(), errorCalculo = null, errorObjetivo = null, avisoAlMomento = aviso,
             )
         }
         tareaCalculo?.cancel()
@@ -587,11 +572,13 @@ class EditorViewModel(
                 }
             } catch (cancelacion: CancellationException) {
                 throw cancelacion
-            } catch (_: Exception) {
+            } catch (error: Exception) {
                 mutable.update {
                     it.copy(
                         resuelta = null, exportacion = null, rutasExportables = emptyList(),
-                        calculando = false, errorCalculo = "La app no pudo preparar los archivos con la configuración actual. Revisa los avisos o deshaz el último cambio y vuelve a Exportar.",
+                        calculando = false,
+                        errorCalculo = error.localizedMessage?.takeIf(String::isNotBlank)
+                            ?: "La app no pudo generar los archivos. Revisa los ajustes de la configuración y vuelve a intentarlo.",
                     )
                 }
             }

@@ -56,7 +56,7 @@ object Resolutor {
             "nombre" to Slug.de(p.nombre),
         )
         // Las llaves van escapadas: el motor de expresiones de Android (ICU) rechaza «}» suelto, aunque Java lo acepte.
-        val patronVariable = Regex("""\{\{([^{}]+)\}\}""")
+        val patronVariable = Regex("""\{\{([^\{\}]+)\}\}""")
 
         fun completar(texto: String, titulo: String, lugar: LugarAviso, valor: String? = null): String =
             patronVariable.replace(texto) { coincidencia ->

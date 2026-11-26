@@ -36,13 +36,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 internal val EstadoEditor.avisos: List<Aviso>
-    get() = (exportacion?.avisos ?: resuelta?.avisos.orEmpty()) + avisosCombinacion
-
-private val EstadoEditor.avisosCombinacion: List<Aviso>
-    get() = choques.map {
-        Aviso(Gravedad.INFORMACION, CategoriaAviso.COMBINACION, "Cambio de selección", it.mensaje,
-            it.porque, it.comoSeArregla, LugarAviso.Opcion(it.opcionId))
-    } + otrosCambios
+    get() = exportacion?.avisos ?: resuelta?.avisos.orEmpty()
 
 private fun lugarReferencia(referencia: String): LugarAviso =
     if (referencia.startsWith("herramienta:")) LugarAviso.Herramienta(referencia.substringAfter(':'))
@@ -59,22 +53,14 @@ internal fun HojaAvisos(
     onCerrar: () -> Unit,
     filtro: String? = null,
 ) {
-    val combinacion = estado.avisosCombinacion
-    val avisos = when (filtro) {
-        null -> estado.avisos
-        "" -> combinacion
-        else -> estado.exportacion?.avisosPorArchivo?.get(filtro).orEmpty().map { it.aviso }.distinct()
-    }
+    val avisos = if (filtro == null) estado.avisos
+    else estado.exportacion?.avisosPorArchivo?.get(filtro).orEmpty().map { it.aviso }.distinct()
     ModalBottomSheet(onDismissRequest = onCerrar) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(Espacio.md),
             verticalArrangement = Arrangement.spacedBy(Espacio.sm),
         ) {
-            Text(when (filtro) {
-                null -> "Avisos de la configuración"
-                "" -> "Cambios en la configuración"
-                else -> filtro
-            }, style = MaterialTheme.typography.titleLarge)
+            Text(filtro ?: "Avisos de la configuración", style = MaterialTheme.typography.titleLarge)
             val quedanEnlaces = filtro == null && (
                 !estado.resuelta?.conflictos.isNullOrEmpty() || !estado.resuelta?.faltantes.isNullOrEmpty() ||
                     estado.sugerencias.isNotEmpty()
@@ -93,11 +79,6 @@ internal fun HojaAvisos(
                 grupo.forEach { aviso ->
                     TarjetaAviso(aviso, buildList {
                         aviso.lugar?.let { lugar -> add("Ir" to { ir(lugar) }) }
-                        if (aviso in combinacion) {
-                            estado.avisoAlMomento?.let { pendiente ->
-                                add("Deshacer" to { acciones.deshacerAviso(pendiente.id); onCerrar() })
-                            }
-                        }
                     })
                 }
             }

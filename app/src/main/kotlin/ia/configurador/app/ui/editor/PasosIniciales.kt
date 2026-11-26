@@ -1,7 +1,11 @@
 package ia.configurador.app.ui.editor
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.automirrored.outlined.FormatAlignLeft
@@ -37,20 +41,32 @@ import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import ia.configurador.app.estado.EstadoEditor
 import ia.configurador.app.ui.Casilla
-import ia.configurador.app.ui.componentes.BannerAviso
+import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.componentes.ModoSeleccion
 import ia.configurador.app.ui.componentes.SeccionAvanzada
 import ia.configurador.app.ui.componentes.TarjetaSeleccionable
+import ia.configurador.motor.Motor
 import ia.configurador.motor.modelo.Perfil
+import ia.configurador.motor.reglas.DetalleObjetivo
 import ia.configurador.motor.reglas.LugarAviso
 
 @Composable
@@ -106,13 +122,56 @@ internal fun PasoIa(
 
 @Composable
 internal fun PasoObjetivo(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor) {
-    BannerAviso("Quitar un objetivo no deshace sus cambios. Para revertirlos, usa «Deshacer».")
-    estado.catalogo.objetivos.forEach {
+    var objetivoEnDetalle by rememberSaveable { mutableStateOf<String?>(null) }
+    estado.catalogo.objetivos.forEach { objetivo ->
+        val elegido = objetivo.id in perfil.objetivos
         TarjetaSeleccionable(
-            titulo = it.titulo, descripcion = it.descripcion, icono = iconoCatalogo(it.icono),
-            seleccionada = it.id in perfil.objetivos, modo = ModoSeleccion.MULTIPLE,
-            onClick = { acciones.alternarObjetivo(it.id) },
+            titulo = objetivo.titulo, descripcion = objetivo.descripcion, icono = iconoCatalogo(objetivo.icono),
+            seleccionada = elegido, modo = ModoSeleccion.MULTIPLE,
+            onClick = { acciones.alternarObjetivo(objetivo.id) },
+            accionSecundaria = if (elegido) "Detalles" to { objetivoEnDetalle = objetivo.id } else null,
         )
+    }
+    val objetivo = estado.catalogo.objetivos.find { it.id == objetivoEnDetalle && it.id in perfil.objetivos }
+    if (objetivo != null) {
+        val detalles = remember(estado.catalogo, objetivo.id) { Motor.detalleObjetivo(estado.catalogo, objetivo.id) }
+        HojaDetalleObjetivo(objetivo.titulo, detalles, onCerrar = { objetivoEnDetalle = null }, onIrAModulos = {
+            objetivoEnDetalle = null
+            acciones.irAlPaso(2)
+        })
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HojaDetalleObjetivo(
+    titulo: String, detalles: List<DetalleObjetivo>, onCerrar: () -> Unit, onIrAModulos: () -> Unit,
+) {
+    val hoja = rememberBottomSheetState(
+        initialValue = SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+    )
+    ModalBottomSheet(onDismissRequest = onCerrar, sheetState = hoja) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = Espacio.md)) {
+            Column(
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Espacio.sm),
+            ) {
+                Text("Qué prepara «$titulo»", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    "Deja listas estas opciones para los próximos pasos. Las vas a ver marcadas en Módulos y Herramientas, y ahí puedes cambiarlas.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                for ((modulo, opciones) in detalles.groupBy { it.moduloTitulo }) {
+                    Column(verticalArrangement = Arrangement.spacedBy(Espacio.xs)) {
+                        Text(modulo, style = MaterialTheme.typography.titleSmall)
+                        opciones.forEach {
+                            Text("${it.opcionTitulo}: ${it.valorLegible}", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+            TextButton(onClick = onIrAModulos, modifier = Modifier.align(Alignment.End)) { Text("Ver en Módulos") }
+        }
     }
 }
 

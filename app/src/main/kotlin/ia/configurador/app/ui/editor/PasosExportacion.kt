@@ -48,6 +48,7 @@ internal fun PasoVistaPrevia(
     LaunchedEffect(enfoque) {
         if (destino != null) rutaSeleccionada = destino.ruta
     }
+    if (estado.errorCalculo != null) return
     val exportacion = estado.exportacion
     val archivos = remember(exportacion) {
         exportacion?.archivos.orEmpty().map {
@@ -111,7 +112,9 @@ internal fun PasoExportar(
         modifier = Modifier.fillMaxWidth().enfocarAviso(enfoque, LugarAviso.Campo("nombreZip")),
     )
     if (!nombreValido) Text("Ponle un nombre a la configuración en el paso IA.", color = MaterialTheme.colorScheme.error)
-    if (!hayArchivos && !estado.calculando) Text("Incluye al menos un archivo en las opciones avanzadas para crear el ZIP.")
+    if (!hayArchivos && !estado.calculando && estado.errorCalculo == null) {
+        Text("Incluye al menos un archivo en las opciones avanzadas para crear el ZIP.")
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Espacio.sm)) {
         Button(onClick = acciones.guardarZip, enabled = habilitado) { Text("Guardar .zip") }
         OutlinedButton(onClick = acciones.compartirZip, enabled = habilitado) { Text("Compartir") }

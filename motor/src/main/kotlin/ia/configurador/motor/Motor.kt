@@ -36,6 +36,10 @@ object Motor {
 
     fun aplicarObjetivo(c: Catalogo, p: Perfil, objetivoId: String) = Combinador.aplicarObjetivo(c, p, objetivoId)
 
+    fun quitarObjetivo(c: Catalogo, p: Perfil, objetivoId: String) = Combinador.quitarObjetivo(c, p, objetivoId)
+
+    fun detalleObjetivo(c: Catalogo, objetivoId: String) = Combinador.detalleObjetivo(c, objetivoId)
+
     fun aplicarPlantilla(c: Catalogo, p: Perfil, plantillaId: String) = Combinador.aplicarPlantilla(c, p, plantillaId)
 
     fun cambiarReferencia(c: Catalogo, p: Perfil, referencia: String, activar: Boolean, texto: String? = null) =

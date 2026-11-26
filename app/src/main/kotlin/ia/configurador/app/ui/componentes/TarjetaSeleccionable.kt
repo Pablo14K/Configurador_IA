@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -32,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,6 +73,7 @@ fun TarjetaSeleccionable(
     modo: ModoSeleccion = ModoSeleccion.UNICA,
     etiqueta: String? = null,
     habilitada: Boolean = true,
+    accionSecundaria: Pair<String, () -> Unit>? = null,
 ) {
     val colorFondo by animateColorAsState(
         targetValue = when {
@@ -223,6 +226,13 @@ fun TarjetaSeleccionable(
                     style = MaterialTheme.typography.bodyMedium,
                     color = colorDescripcion,
                 )
+                if (accionSecundaria != null) {
+                    TextButton(
+                        onClick = accionSecundaria.second,
+                        enabled = habilitada,
+                        contentPadding = PaddingValues(horizontal = Espacio.xs),
+                    ) { Text(accionSecundaria.first) }
+                }
             }
 
             IndicadorSeleccion(

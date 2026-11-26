@@ -20,6 +20,7 @@ import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.reglas.Aviso
 import ia.configurador.motor.reglas.CategoriaAviso
 import ia.configurador.motor.reglas.Gravedad
+import java.io.IOException
 import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -28,6 +29,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -47,9 +49,11 @@ data class EstadoBiblioteca(
     val guiaPendiente: ResultadoImportacion? = null,
     val exportandoCopia: Boolean = false,
     val resultadoCopia: ResultadoCopia? = null,
+    val errorCarga: Aviso? = null,
+    val errorOperacion: Aviso? = null,
 )
 
-data class ResultadoCopia(val importadas: Int = 0, val omisiones: List<Aviso> = emptyList(), val error: Aviso? = null)
+data class ResultadoCopia(val importadas: Int, val omisiones: List<Aviso>)
 
 data class MensajeBiblioteca(val texto: String, val perfilBorrado: Perfil? = null)
 
@@ -61,19 +65,42 @@ class BibliotecaViewModel(
     val estado = mutable.asStateFlow()
     private val canal = Channel<MensajeBiblioteca>(Channel.UNLIMITED)
     val mensajes = canal.receiveAsFlow()
+    private val reintentos = MutableStateFlow(0)
     private var importacionPendiente: Perfil? = null
 
     init {
         viewModelScope.launch {
-            repositorio.cambios.collectLatest {
-                operar("No se pudieron leer las configuraciones guardadas. Vuelve a abrir la app o importa una copia desde Inicio.") {
+            repositorio.cambios.combine(reintentos) { revision, intento -> revision to intento }.collectLatest {
+                try {
                     val inventario = repositorio.inventario()
                     val resumenes = withContext(Dispatchers.Default) { inventario.perfiles.map { resumirPerfil(catalogo, it) } }
-                    mutable.update { it.copy(perfiles = resumenes, perfilesDanados = inventario.danados, cargando = false) }
+                    mutable.update { it.copy(
+                        perfiles = resumenes, perfilesDanados = inventario.danados, cargando = false, errorCarga = null,
+                    ) }
+                } catch (cancelacion: CancellationException) {
+                    throw cancelacion
+                } catch (error: Exception) {
+                    val motivo = when (error) {
+                        is IOException, is SecurityException -> "La app no pudo acceder a la carpeta de configuraciones."
+                        else -> "La app no pudo preparar la lista con los perfiles del dispositivo."
+                    }
+                    val aviso = avisoGuardadas(
+                        "No se pudieron leer las configuraciones guardadas", motivo,
+                        "Pulsa «Reintentar» o importa una copia desde Inicio.",
+                    )
+                    mutable.update { it.copy(errorCarga = aviso, cargando = false) }
                 }
-                mutable.update { it.copy(cargando = false) }
             }
         }
+    }
+
+    fun reintentarCarga() {
+        mutable.update { it.copy(cargando = true, errorCarga = null, errorOperacion = null) }
+        reintentos.update { it + 1 }
+    }
+
+    fun cerrarErrorOperacion() {
+        mutable.update { it.copy(errorOperacion = null) }
     }
 
     fun buscar(consulta: String) {
@@ -132,7 +159,7 @@ class BibliotecaViewModel(
 
     fun exportarCopia(resolver: ContentResolver, uri: Uri) {
         if (estado.value.exportandoCopia || estado.value.importando) return
-        mutable.update { it.copy(exportandoCopia = true) }
+        mutable.update { it.copy(exportandoCopia = true, errorOperacion = null) }
         viewModelScope.launch {
             try {
                 val inventario = repositorio.inventario()
@@ -144,9 +171,9 @@ class BibliotecaViewModel(
             } catch (cancelacion: CancellationException) {
                 throw cancelacion
             } catch (problema: ImportacionInvalida) {
-                canal.send(MensajeBiblioteca(problema.message.orEmpty()))
+                informarErrorOperacion("No se pudo guardar la copia", problema.message.orEmpty(), "Revisa la lista e intenta exportar de nuevo.")
             } catch (problema: Exception) {
-                canal.send(MensajeBiblioteca(motivoEscritura(problema, compartiendo = false)))
+                informarErrorOperacion("No se pudo guardar la copia", motivoEscritura(problema, compartiendo = false))
             } finally {
                 mutable.update { it.copy(exportandoCopia = false) }
             }
@@ -156,6 +183,7 @@ class BibliotecaViewModel(
     fun importarCopia(resolver: ContentResolver, uri: Uri) {
         if (estado.value.importando || estado.value.exportandoCopia) return
         cerrarResultadoCopia()
+        cerrarErrorOperacion()
         ejecutarImportacion(::informarErrorCopia) {
             val copia = leerCopia(resolver, uri)
             val fallidas = repositorio.importarCopia(copia.perfiles)
@@ -172,12 +200,7 @@ class BibliotecaViewModel(
     }
 
     private fun informarErrorCopia(mensaje: String) {
-        val aviso = Aviso(
-            Gravedad.ERROR, CategoriaAviso.ARCHIVO, "No se pudo importar la copia",
-            "La app no importó configuraciones del archivo.", mensaje,
-            "Elige un ZIP guardado con «Exportar todas».",
-        )
-        mutable.update { it.copy(resultadoCopia = ResultadoCopia(error = aviso)) }
+        informarErrorOperacion("No se pudo importar la copia", mensaje, "Elige un ZIP guardado con «Exportar todas».")
     }
 
     private fun ejecutarImportacion(informar: (String) -> Unit, operacion: suspend () -> Unit) {
@@ -230,7 +253,7 @@ class BibliotecaViewModel(
     }
 
     private fun ejecutar(error: String, operacion: suspend () -> Unit) {
-        viewModelScope.launch { operar(error, operacion) }
+        viewModelScope.launch { operar(error.trimEnd('.'), operacion) }
     }
 
     private suspend fun operar(error: String, operacion: suspend () -> Unit) {
@@ -238,10 +261,21 @@ class BibliotecaViewModel(
             operacion()
         } catch (cancelacion: CancellationException) {
             throw cancelacion
-        } catch (_: Exception) {
-            canal.send(MensajeBiblioteca(error))
+        } catch (problema: Exception) {
+            val motivo = when (problema) {
+                is IllegalStateException -> "La configuración ya no está disponible en el dispositivo."
+                else -> "El almacenamiento no pudo completar la operación."
+            }
+            informarErrorOperacion(error, motivo, "Vuelve a la lista y comprueba que la configuración esté disponible.")
         }
     }
+
+    private fun informarErrorOperacion(titulo: String, motivo: String, solucion: String = "") {
+        mutable.update { it.copy(errorOperacion = avisoGuardadas(titulo, motivo, solucion)) }
+    }
+
+    private fun avisoGuardadas(titulo: String, motivo: String, solucion: String) =
+        Aviso(Gravedad.ERROR, CategoriaAviso.ARCHIVO, titulo, "", motivo, solucion)
 }
 
 internal fun resumirPerfil(catalogo: Catalogo, perfil: Perfil): ResumenPerfil {

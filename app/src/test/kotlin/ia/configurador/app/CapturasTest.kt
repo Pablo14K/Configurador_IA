@@ -151,7 +151,20 @@ class CapturasTest {
     fun editorIa() = paso("editor_1_ia", 0)
 
     @Test
-    fun editorObjetivo() = paso("editor_2_objetivo", 1)
+    fun editorObjetivo() = paso("editor_2_objetivo", 1) {
+        compose.onNodeWithText("Detalles").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    @OptIn(ExperimentalRoborazziApi::class)
+    fun objetivoDetalles() {
+        val estado = EstadoEditor(catalogo, director, paso = 1, calculando = false)
+        compose.setContent { TemaConfigurador(colorDinamico = false) { ContenidoEditor(estado, AccionesEditor()) } }
+        compose.onNodeWithText("Detalles").performScrollTo().performClick()
+        compose.onNodeWithText("Qué prepara \"Director + ayudantes\"").assertIsDisplayed()
+        compose.onNodeWithText("Ver en Módulos").assertIsDisplayed()
+        captureScreenRoboImage("build/outputs/roborazzi/objetivo_detalles.png")
+    }
 
     @Test
     fun editorModulos() = paso("editor_3_modulos", 2) {

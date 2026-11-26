@@ -71,9 +71,6 @@ class EditorViewModelTest {
         val inicial = perfil()
         editor.alternarObjetivo("precision")
         val objetivo = perfil()
-        val aviso = checkNotNull(editor.estado.value.avisoAlMomento)
-        assertTrue(aviso.verCambios)
-        assertTrue(editor.estado.value.choques.isNotEmpty() || editor.estado.value.otrosCambios.isNotEmpty())
         assertTrue("precision" in objetivo.objetivos)
         assertTrue(objetivo.selecciones.isNotEmpty())
         editor.deshacer()
@@ -81,6 +78,27 @@ class EditorViewModelTest {
         assertEquals(inicial.objetivos, perfil().objetivos)
         editor.rehacer()
         assertEquals(objetivo, perfil())
+    }
+
+    @Test
+    fun elegirYQuitarUnObjetivoRecuperaElPerfilSinAvisoAlMomento() = runTest {
+        abrirEditor()
+        val inicial = perfil()
+        editor.alternarObjetivo("precision")
+        assertTrue("precision" in perfil().aportesObjetivos)
+        assertEquals(null, editor.estado.value.avisoAlMomento)
+
+        editor.alternarObjetivo("precision")
+        recalcular()
+        assertEquals(inicial, perfil())
+        assertEquals(null, editor.estado.value.avisoAlMomento)
+    }
+
+    @Test
+    fun empezarDesdeUnaPlantillaNoMuestraAvisoAlMomento() = runTest {
+        abrirEditor(plantillaId = "director_codex_gemini")
+        assertTrue(perfil().objetivos.isNotEmpty())
+        assertEquals(null, editor.estado.value.avisoAlMomento)
     }
 
     @Test

@@ -5,7 +5,9 @@ import ia.configurador.motor.modelo.HerramientaPerfil
 import ia.configurador.motor.modelo.ModoHerramienta
 import ia.configurador.motor.modelo.ReglaPropia
 import ia.configurador.motor.modelo.UsoModelo
+import ia.configurador.motor.reglas.DetalleObjetivo
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
@@ -43,6 +45,120 @@ class CombinadorTest {
         assertTrue("Normal" in choque.porque && "Estricto" in choque.porque)
         assertTrue("Deshacer" in choque.comoSeArregla)
         assertTrue("calidad.nivel" !in choque.porque)
+    }
+
+    @Test
+    fun `aplicar y quitar recupera el perfil, incluso después de guardarlo`() {
+        val c = catalogoPrueba()
+        val original = perfilPrueba(c).copy(selecciones = mapOf("calidad.nivel" to JsonPrimitive("normal")))
+        val aplicado = Motor.aplicarObjetivo(c, original, "precision").perfil
+        val aporte = aplicado.aportesObjetivos.getValue("precision")
+        assertEquals(mapOf("calidad.nivel" to JsonPrimitive("normal"), "calidad.pruebas" to JsonNull), aporte.anteriores)
+        assertEquals(listOf("codex"), aporte.herramientasAgregadas)
+
+        val guardado = Motor.perfilDesdeJson(Motor.perfilAJson(aplicado))
+        assertEquals(original, Motor.quitarObjetivo(c, guardado, "precision").perfil)
+    }
+
+    @Test
+    fun `quitar respeta la opción cambiada a mano y la herramienta modificada`() {
+        val c = catalogoPrueba()
+        val aplicado = Motor.aplicarObjetivo(c, perfilPrueba(c), "precision").perfil
+        val herramienta = aplicado.herramientas.single().copy(notas = "Revisar el informe")
+        val editado = aplicado.copy(
+            selecciones = aplicado.selecciones + ("calidad.nivel" to JsonPrimitive("normal")),
+            herramientas = listOf(herramienta),
+        )
+
+        assertEquals(editado, Motor.aplicarObjetivo(c, editado, "precision").perfil)
+        val quitado = Motor.quitarObjetivo(c, editado, "precision").perfil
+        assertEquals(mapOf("calidad.nivel" to JsonPrimitive("normal")), quitado.selecciones)
+        assertEquals(listOf(herramienta), quitado.herramientas)
+        assertTrue(quitado.aportesObjetivos.isEmpty())
+    }
+
+    @Test
+    fun `los objetivos superpuestos se pueden quitar en cualquier orden`() {
+        val base = catalogoPrueba()
+        val integracion = JsonArray(listOf(JsonPrimitive("integracion")))
+        val c = base.copy(objetivos = base.objetivos.map {
+            if (it.id == "rapidez") it.copy(selecciones = it.selecciones + ("calidad.pruebas" to integracion)) else it
+        })
+        val original = perfilPrueba(c)
+        val precision = Motor.aplicarObjetivo(c, original, "precision").perfil
+        val ambos = Motor.aplicarObjetivo(c, precision, "rapidez").perfil
+
+        assertEquals(precision, Motor.quitarObjetivo(c, ambos, "rapidez").perfil)
+        val rapidez = Motor.quitarObjetivo(c, ambos, "precision").perfil
+        assertEquals(Motor.aplicarObjetivo(c, original, "rapidez").perfil, rapidez)
+        assertEquals(original, Motor.quitarObjetivo(c, rapidez, "rapidez").perfil)
+    }
+
+    @Test
+    fun `quitar objetivos superpuestos recupera el valor que el primero dejó sin selección`() {
+        val base = catalogoPrueba()
+        val id = "calidad.nivel"
+        val c = base.copy(objetivos = base.objetivos.map {
+            if (it.id == "precision") it.copy(selecciones = it.selecciones + (id to JsonNull)) else it
+        })
+        val original = perfilPrueba(c).copy(selecciones = mapOf(id to JsonPrimitive("estricto")))
+        val precision = Motor.aplicarObjetivo(c, original, "precision").perfil
+        val ambos = Motor.aplicarObjetivo(c, precision, "rapidez").perfil
+
+        assertEquals(precision, Motor.quitarObjetivo(c, ambos, "rapidez").perfil)
+        val rapidez = Motor.quitarObjetivo(c, ambos, "precision").perfil
+        assertEquals(original, Motor.quitarObjetivo(c, rapidez, "rapidez").perfil)
+    }
+
+    @Test
+    fun `una múltiple conserva lo que ya estaba y respeta los cambios manuales por valor`() {
+        val c = catalogoPrueba()
+        val integracion = JsonArray(listOf(JsonPrimitive("integracion")))
+        val original = perfilPrueba(c)
+        val id = "calidad.pruebas"
+        val preseleccionado = original.copy(selecciones = mapOf(id to integracion))
+        val aplicado = Motor.aplicarObjetivo(c, preseleccionado, "precision").perfil
+        assertEquals(preseleccionado, Motor.quitarObjetivo(c, aplicado, "precision").perfil)
+
+        val conValorInicial = Motor.aplicarObjetivo(c, original, "precision").perfil
+        val editado = conValorInicial.copy(selecciones = conValorInicial.selecciones + (id to integracion))
+        assertEquals(mapOf(id to JsonArray(emptyList())), Motor.quitarObjetivo(c, editado, "precision").perfil.selecciones)
+    }
+
+    @Test
+    fun `quitar un objetivo de un perfil antiguo solo restablece coincidencias sin otro objetivo`() {
+        val c = catalogoPrueba()
+        val aplicado = Motor.aplicarObjetivo(c, perfilPrueba(c), "precision").perfil.copy(aportesObjetivos = emptyMap())
+        val quitado = Motor.quitarObjetivo(c, aplicado, "precision").perfil
+        assertEquals(aplicado.selecciones - "calidad.nivel", quitado.selecciones)
+        assertEquals(aplicado.herramientas, quitado.herramientas)
+        assertTrue(quitado.objetivos.isEmpty())
+
+        val conOtro = aplicado.copy(objetivos = aplicado.objetivos + "rapidez")
+        assertEquals(conOtro.selecciones, Motor.quitarObjetivo(c, conOtro, "precision").perfil.selecciones)
+    }
+
+    @Test
+    fun `los detalles muestran los valores legibles en el orden del catálogo`() {
+        val base = catalogoPrueba()
+        val objetivo = base.objetivos.first()
+        val c = base.copy(objetivos = listOf(objetivo.copy(selecciones = mapOf(
+            "calidad.nota" to JsonPrimitive("Criterio del equipo"),
+            "calidad.intentos" to JsonPrimitive(4),
+            "calidad.pruebas" to JsonArray(listOf(JsonPrimitive("unitarias"), JsonPrimitive("integracion"))),
+            "calidad.nivel" to JsonPrimitive("estricto"),
+            "calidad.revisar" to JsonPrimitive(false),
+            "equipo.apoyo" to JsonPrimitive(true),
+        ))))
+        assertEquals(listOf(
+            DetalleObjetivo("Equipo", "Apoyo externo", "Activada", 3),
+            DetalleObjetivo("Calidad", "Revisión final", "Desactivada", 3),
+            DetalleObjetivo("Calidad", "Nivel de revisión", "Estricto", 3),
+            DetalleObjetivo("Calidad", "Tipos de pruebas", "Unitarias, Integración", 3),
+            DetalleObjetivo("Calidad", "Intentos", "4", 3),
+            DetalleObjetivo("Calidad", "Nota de verificación", "Criterio del equipo", 3),
+            DetalleObjetivo("Herramientas", "Herramienta", "Codex", 4),
+        ), Motor.detalleObjetivo(c, objetivo.id))
     }
 
     @Test

@@ -2,10 +2,12 @@ package ia.configurador.motor.reglas
 
 import ia.configurador.motor.catalogo.acepta
 import ia.configurador.motor.catalogo.errorModelo
+import ia.configurador.motor.modelo.AporteObjetivo
 import ia.configurador.motor.modelo.Catalogo
 import ia.configurador.motor.modelo.HerramientaPerfil
-import ia.configurador.motor.modelo.Perfil
+import ia.configurador.motor.modelo.Objetivo
 import ia.configurador.motor.modelo.Opcion
+import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.TipoOpcion
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -29,6 +31,7 @@ data class Choque(
 )
 data class ProblemaPerfil(val ruta: String, val mensaje: String, val comoSeArregla: String)
 data class PerfilCompatible(val perfil: Perfil, val problemas: List<ProblemaPerfil>)
+data class DetalleObjetivo(val moduloTitulo: String, val opcionTitulo: String, val valorLegible: String, val paso: Int)
 
 object Combinador {
     fun nuevoPerfil(c: Catalogo, id: String, nombre: String, destinoPrincipal: String, fecha: String): Perfil {
@@ -37,10 +40,114 @@ object Combinador {
     }
 
     fun aplicarObjetivo(c: Catalogo, p: Perfil, objetivoId: String): ResultadoCombinacion {
-        val objetivo = requireNotNull(c.objetivos.find { it.id == objetivoId }) { "No existe el objetivo «$objetivoId»." }
-        return combinar(c, p, objetivo.selecciones, objetivo.herramientas.map { HerramientaPerfil(it) },
+        val objetivo = c.objetivo(objetivoId)
+        if (objetivoId in p.objetivos) return ResultadoCombinacion(p, emptyList())
+        val resultado = combinar(c, p, objetivo.selecciones, objetivo.herramientas.map { HerramientaPerfil(it) },
             listOf(objetivo.id), objetivo.titulo)
+        val aporte = AporteObjetivo(
+            anteriores = objetivo.selecciones.keys.associateWith { p.selecciones[it] ?: JsonNull },
+            herramientasAgregadas = (resultado.perfil.herramientas - p.herramientas.toSet()).map { it.id },
+        )
+        return resultado.copy(perfil = resultado.perfil.copy(
+            aportesObjetivos = p.aportesObjetivos + (objetivoId to aporte),
+        ))
     }
+
+    fun quitarObjetivo(c: Catalogo, p: Perfil, objetivoId: String): ResultadoCombinacion {
+        if (objetivoId !in p.objetivos) return ResultadoCombinacion(p, emptyList())
+        val objetivo = c.objetivo(objetivoId)
+        val elegidos = p.objetivos - objetivoId
+        val catalogoObjetivos = c.objetivos.associateBy { it.id }
+        val otros = elegidos.mapNotNull(catalogoObjetivos::get)
+        val posteriores = p.objetivos.drop(p.objetivos.indexOf(objetivoId) + 1).mapNotNull(catalogoObjetivos::get)
+        val aporte = p.aportesObjetivos[objetivoId]
+        val aportes = (p.aportesObjetivos - objetivoId).toMutableMap()
+        val selecciones = p.selecciones.toMutableMap()
+
+        for (opcion in c.modulos.flatMap { it.opciones }) {
+            val id = opcion.id
+            val fijado = objetivo.selecciones[id] ?: continue
+            val actual = p.selecciones[id]
+            val anterior = aporte?.anteriores?.get(id)
+            val otrosValores = otros.mapNotNull { it.selecciones[id] }
+            val valorAnterior = anterior?.takeIf { it != JsonNull && opcion.acepta(it) }
+            val nuevo = when {
+                anterior == null -> if (actual == fijado && otrosValores.isEmpty()) null else actual
+                opcion.tipo == TipoOpcion.MULTIPLE -> quitarValores(opcion, actual, valorAnterior, fijado, otrosValores)
+                actual == fijado -> otrosValores.lastOrNull() ?: valorAnterior
+                else -> actual
+            }
+            if (nuevo == null) selecciones.remove(id) else selecciones[id] = nuevo
+
+            if (anterior == null) continue
+            // Actualiza lo que encontrarán los objetivos posteriores cuando también se quiten.
+            val sucesores = posteriores.filter { id in it.selecciones }
+            for (sucesor in if (opcion.tipo == TipoOpcion.MULTIPLE) sucesores else sucesores.take(1)) {
+                val siguienteAporte = aportes[sucesor.id] ?: continue
+                val guardado = siguienteAporte.anteriores[id] ?: continue
+                val explicito = guardado.takeUnless { it == JsonNull }
+                val ajustado = if (opcion.tipo == TipoOpcion.MULTIPLE) {
+                    val previos = otros.takeWhile { it.id != sucesor.id }.mapNotNull { it.selecciones[id] }
+                    quitarValores(opcion, explicito, valorAnterior, fijado, previos)
+                } else if (guardado == fijado) valorAnterior else explicito
+                val ajustadoGuardado = ajustado ?: JsonNull
+                if (guardado != ajustadoGuardado) aportes[sucesor.id] = siguienteAporte.copy(
+                    anteriores = siguienteAporte.anteriores + (id to ajustadoGuardado),
+                )
+            }
+        }
+
+        val herramientas = p.herramientas.filter { herramienta ->
+            val id = herramienta.id
+            if (id !in aporte?.herramientasAgregadas.orEmpty() || herramienta != HerramientaPerfil(id)) {
+                true
+            } else {
+                val sucesor = otros.firstOrNull { id in it.herramientas }
+                if (sucesor != null) {
+                    val siguienteAporte = aportes[sucesor.id] ?: AporteObjetivo()
+                    aportes[sucesor.id] = siguienteAporte.copy(
+                        herramientasAgregadas = (siguienteAporte.herramientasAgregadas + id).distinct(),
+                    )
+                }
+                sucesor != null
+            }
+        }
+        return ResultadoCombinacion(p.copy(
+            objetivos = elegidos, selecciones = selecciones, herramientas = herramientas, aportesObjetivos = aportes,
+        ), emptyList())
+    }
+
+    private fun quitarValores(
+        opcion: Opcion, actual: JsonElement?, anterior: JsonElement?, fijado: JsonElement, otros: List<JsonElement>,
+    ): JsonElement? {
+        val base = anterior ?: opcion.porDefecto
+        val agregados = (fijado as? JsonArray).orEmpty().toSet() - (base as? JsonArray).orEmpty().toSet()
+        val compartidos = otros.flatMap { (it as? JsonArray).orEmpty() }.toSet()
+        if (actual == sumarValores(base, fijado) && agregados.none { it in compartidos }) return anterior
+        val restante = if (actual is JsonArray) JsonArray(actual - (agregados - compartidos)) else actual
+        val coincideConBase = restante == base || (base == JsonNull && (restante as? JsonArray)?.isEmpty() == true)
+        return if (restante != actual && coincideConBase) anterior else restante
+    }
+
+    fun detalleObjetivo(c: Catalogo, objetivoId: String): List<DetalleObjetivo> {
+        val objetivo = c.objetivo(objetivoId)
+        return buildList {
+            for (modulo in c.modulos) {
+                for (opcion in modulo.opciones) {
+                    val valor = objetivo.selecciones[opcion.id] ?: continue
+                    add(DetalleObjetivo(modulo.titulo, opcion.titulo, opcion.etiqueta(valor, completa = true), paso = 3))
+                }
+            }
+            for (herramienta in c.herramientas) {
+                if (herramienta.id in objetivo.herramientas) {
+                    add(DetalleObjetivo("Herramientas", "Herramienta", herramienta.nombre, paso = 4))
+                }
+            }
+        }
+    }
+
+    private fun Catalogo.objetivo(id: String): Objetivo =
+        requireNotNull(objetivos.find { it.id == id }) { "No existe el objetivo «$id»." }
 
     fun aplicarPlantilla(c: Catalogo, p: Perfil, plantillaId: String): ResultadoCombinacion {
         val plantilla = requireNotNull(c.plantillas.find { it.id == plantillaId }) { "No existe la plantilla «$plantillaId»." }
@@ -90,11 +197,7 @@ object Combinador {
             val opcion = requireNotNull(opciones[id]) { "Una opción de «$titulo» no está disponible." }
             require(opcion.acepta(nuevo)) { "Valor inválido para «${opcion.titulo}»." }
             val anterior = p.selecciones[id] ?: opcion.porDefecto
-            val efectivo = if (opcion.tipo == TipoOpcion.MULTIPLE) {
-                val actual = anterior as? JsonArray
-                if (nuevo == JsonNull && actual == null) JsonNull
-                else JsonArray((actual.orEmpty() + (nuevo as? JsonArray).orEmpty()).distinct())
-            } else nuevo
+            val efectivo = if (opcion.tipo == TipoOpcion.MULTIPLE) sumarValores(anterior, nuevo) else nuevo
             selecciones[id] = efectivo
             if (anterior != efectivo) {
                 val cambio = Choque(
@@ -118,6 +221,12 @@ object Combinador {
             herramientas = p.herramientas + agregadas,
             objetivos = (p.objetivos + objetivos).distinct(),
         ), choques, cambios, otrosCambios)
+    }
+
+    private fun sumarValores(anterior: JsonElement, nuevo: JsonElement): JsonElement {
+        val actuales = anterior as? JsonArray
+        return if (nuevo == JsonNull && actuales == null) JsonNull
+        else JsonArray((actuales.orEmpty() + (nuevo as? JsonArray).orEmpty()).distinct())
     }
 
     fun cambiarReferencia(c: Catalogo, perfil: Perfil, referencia: String, activar: Boolean, texto: String? = null): Perfil {
@@ -174,7 +283,7 @@ object Combinador {
         else -> opcion.valores.firstOrNull()?.let { JsonPrimitive(it.id) } ?: JsonNull
     }
 
-    private fun Opcion.etiqueta(valor: JsonElement): String {
+    private fun Opcion.etiqueta(valor: JsonElement, completa: Boolean = false): String {
         fun titulo(elemento: JsonElement): String =
             valores.find { it.id == (elemento as? JsonPrimitive)?.content }?.titulo ?: "Selección anterior"
         if (valor == JsonNull) return "Sin selección"
@@ -187,7 +296,9 @@ object Combinador {
             TipoOpcion.UNICA -> titulo(valor)
             TipoOpcion.MULTIPLE -> (valor as? JsonArray).orEmpty().joinToString(", ", transform = ::titulo)
                 .ifEmpty { "Sin selección" }
-            TipoOpcion.NUMERO, TipoOpcion.TEXTO -> (valor as? JsonPrimitive)?.content?.take(60) ?: "Valor anterior"
+            TipoOpcion.NUMERO, TipoOpcion.TEXTO -> (valor as? JsonPrimitive)?.content?.let {
+                if (completa) it else it.take(60)
+            } ?: "Valor anterior"
         }
     }
 

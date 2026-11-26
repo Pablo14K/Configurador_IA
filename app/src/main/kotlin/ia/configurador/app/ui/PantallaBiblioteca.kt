@@ -71,6 +71,8 @@ fun PantallaBiblioteca(viewModel: BibliotecaViewModel, acciones: AccionesBibliot
         onExportarCopia = { exportador.launch("configuraciones.zip") },
         onImportarCopia = { importador.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) },
         onCerrarCopia = viewModel::cerrarResultadoCopia,
+        onReintentarCarga = viewModel::reintentarCarga,
+        onCerrarError = viewModel::cerrarErrorOperacion,
     )
 }
 
@@ -91,6 +93,8 @@ fun ContenidoBiblioteca(
     onExportarCopia: () -> Unit = {},
     onImportarCopia: () -> Unit = {},
     onCerrarCopia: () -> Unit = {},
+    onReintentarCarga: () -> Unit = {},
+    onCerrarError: () -> Unit = {},
 ) {
     val consulta = estado.consulta.trim()
     val visibles = estado.perfiles.filter {
@@ -110,6 +114,19 @@ fun ContenidoBiblioteca(
         }
         if (estado.importando || estado.exportandoCopia) {
             item { Text(if (estado.exportandoCopia) "Guardando copia…" else "Importando copia…") }
+        }
+        val error = estado.errorOperacion ?: estado.errorCarga
+        if (error != null) {
+            val esCarga = estado.errorOperacion == null
+            item {
+                EstadoVacio(
+                    Icons.Outlined.FolderOpen, error.titulo,
+                    listOf(error.porque, error.comoSeArregla).filter(String::isNotBlank).joinToString(" "),
+                    textoAccion = if (esCarga) "Reintentar" else "Volver a la lista",
+                    onAccion = if (esCarga) onReintentarCarga else onCerrarError,
+                )
+            }
+            return@LazyColumn
         }
         if (estado.perfiles.isNotEmpty()) {
             item {
@@ -147,17 +164,13 @@ fun ContenidoBiblioteca(
     estado.resultadoCopia?.let { resultado ->
         AlertDialog(
             onDismissRequest = onCerrarCopia,
-            title = { Text(if (resultado.error == null) "Resultado de la importación" else "No se pudo importar la copia") },
+            title = { Text("Resultado de la importación") },
             text = {
-                if (resultado.error != null) {
-                    Text("${resultado.error.quePaso} ${resultado.error.porque} ${resultado.error.comoSeArregla}")
-                } else {
-                    LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
-                        item { Text("Configuraciones importadas · ${resultado.importadas}") }
-                        if (resultado.omisiones.isNotEmpty()) {
-                            item { Text("Configuraciones omitidas · ${resultado.omisiones.size}") }
-                            items(resultado.omisiones) { aviso -> Text("${aviso.mensaje} ${aviso.comoSeArregla}") }
-                        }
+                LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
+                    item { Text("Configuraciones importadas · ${resultado.importadas}") }
+                    if (resultado.omisiones.isNotEmpty()) {
+                        item { Text("Configuraciones omitidas · ${resultado.omisiones.size}") }
+                        items(resultado.omisiones) { aviso -> Text("${aviso.mensaje} ${aviso.comoSeArregla}") }
                     }
                 }
             },
