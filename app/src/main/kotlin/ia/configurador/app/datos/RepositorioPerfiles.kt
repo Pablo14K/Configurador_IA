@@ -85,10 +85,27 @@ class RepositorioPerfiles(private val carpeta: File) {
     }
 
     suspend fun importar(perfil: Perfil): Perfil = enDisco {
+        guardarConIdDisponible(perfil)
+    }
+
+    internal suspend fun importarCopia(perfiles: List<PerfilEnCopia>): List<PerfilEnCopia> = enDisco {
+        perfiles.filter { entrada ->
+            try {
+                guardarConIdDisponible(entrada.perfil)
+                false
+            } catch (_: IOException) {
+                true
+            } catch (_: SecurityException) {
+                true
+            }
+        }
+    }
+
+    private fun guardarConIdDisponible(perfil: Perfil): Perfil {
         // También se conserva un archivo ilegible si ocupa ese identificador.
         val id = perfil.id.takeIf { idValido(it) && !archivo(it).exists() }
-            ?: UUID.randomUUID().toString()
-        perfil.copy(id = id).also(::escribir)
+            ?: generateSequence { UUID.randomUUID().toString() }.first { !archivo(it).exists() }
+        return perfil.copy(id = id).also(::escribir)
     }
 
     private suspend fun <T> enDisco(operacion: () -> T): T = withContext(Dispatchers.IO) {

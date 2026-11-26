@@ -1,10 +1,12 @@
 package ia.configurador.motor.generadores
 
+import ia.configurador.motor.modelo.FilaDelegacion
 import ia.configurador.motor.modelo.Herramienta
 import ia.configurador.motor.modelo.HerramientaPerfil
 import ia.configurador.motor.modelo.ModoHerramienta
 import ia.configurador.motor.modelo.Obligacion
 import ia.configurador.motor.modelo.Perfil
+import ia.configurador.motor.modelo.UsoModelo
 import ia.configurador.motor.reglas.Aviso
 import ia.configurador.motor.reglas.CategoriaAviso
 import ia.configurador.motor.reglas.Gravedad
@@ -164,6 +166,23 @@ private fun escalarYaml(texto: String): String {
     ) linea else "'${linea.replace("'", "''")}'"
 }
 
+private fun compactarChat(texto: String): String = texto.replace(Regex("\\s+"), " ").trim()
+internal fun textoPlanoChat(texto: String): String = compactarChat(texto
+    .replace(Regex("""(?m)^\s*(?:#{1,6}|>|[-+*])\s+"""), "")
+    .replace(Regex("""\[([^\]]+)]\(([^)]+)\)"""), "$1 ($2)")
+    .replace(Regex("""(`+|\*\*|\*)([^\r\n]+?)\1"""), "$2"))
+
+internal fun delegacionChat(fila: FilaDelegacion): String {
+    val modelo = listOf(fila.modelo, fila.razonamiento).filter(String::isNotBlank).joinToString(" ")
+    val asignado = listOf(fila.quien, modelo).filter(String::isNotBlank).joinToString(", ")
+    return textoPlanoChat("- ${fila.situacion}: $asignado")
+}
+
+internal fun usoModeloChat(uso: UsoModelo): String {
+    val nota = uso.nota?.let { " ($it)" }.orEmpty()
+    return textoPlanoChat("- ${uso.caso}: ${uso.modelo} ${uso.razonamiento}$nota")
+}
+
 internal fun cuerpoChat(
     p: Perfil,
     resuelta: ConfiguracionResuelta,
@@ -172,43 +191,32 @@ internal fun cuerpoChat(
     ruta: String,
     avisos: MutableList<AvisoArchivo>,
 ): String {
-    fun compactar(texto: String): String = texto.replace(Regex("\\s+"), " ").trim()
-    fun plano(texto: String): String = compactar(texto
-        .replace(Regex("""(?m)^\s*(?:#{1,6}|>|[-+*])\s+"""), "")
-        .replace(Regex("""\[([^\]]+)]\(([^)]+)\)"""), "$1 ($2)")
-        .replace(Regex("""(`+|\*\*|\*)([^\r\n]+?)\1"""), "$2"))
-
     data class Linea(val texto: String, val obligacion: Obligacion? = null, val titulo: String? = null)
     data class Grupo(val titulo: String, val lineas: List<Linea>)
 
-    val cabecera = "${plano(p.nombre)}\n$LINEA_SEGURIDAD"
+    val cabecera = "${textoPlanoChat(p.nombre)}\n$LINEA_SEGURIDAD"
     val grupos = buildList {
         for ((seccion, reglas, editado) in resuelta.secciones) {
-            val lineas = if (editado == null) reglas.map { Linea("- ${plano(it.texto)}", it.obligacion, it.titulo) }
-            else listOf(Linea(plano(editado), Obligacion.SIEMPRE, seccion.titulo))
-            add(Grupo(plano(seccion.titulo).uppercase(), lineas))
+            val lineas = if (editado == null) reglas.map { Linea("- ${textoPlanoChat(it.texto)}", it.obligacion, it.titulo) }
+            else listOf(Linea(textoPlanoChat(editado), Obligacion.SIEMPRE, seccion.titulo))
+            add(Grupo(textoPlanoChat(seccion.titulo).uppercase(), lineas))
         }
         if (p.delegacion.isNotEmpty()) {
             add(Grupo("QUÉ SE DELEGA Y A QUIÉN", p.delegacion.map {
-                val modelo = listOf(it.modelo, it.razonamiento).filter(String::isNotBlank).joinToString(" ")
-                val asignado = listOf(it.quien, modelo).filter(String::isNotBlank).joinToString(", ")
-                Linea(plano("- ${it.situacion}: $asignado"))
+                Linea(delegacionChat(it))
             }))
         }
         for (h in herramientas) {
             add(Grupo("USO DE ${h.catalogo.nombre.uppercase()}", buildList {
-                add(Linea(plano("- ${h.catalogo.descripcion} Cuenta: ${h.catalogo.cuenta}. Modo: ${h.modo}.")))
-                h.modelo?.let { add(Linea("- Modelo fijo: ${plano(it)}.")) }
-                h.razonamiento?.let { add(Linea("- Razonamiento fijo: ${plano(it)}.")) }
-                for (uso in h.usos) {
-                    val nota = uso.nota?.let { " ($it)" }.orEmpty()
-                    add(Linea(plano("- ${uso.caso}: ${uso.modelo} ${uso.razonamiento}$nota")))
-                }
+                add(Linea(textoPlanoChat("- ${h.catalogo.descripcion} Cuenta: ${h.catalogo.cuenta}. Modo: ${h.modo}.")))
+                h.modelo?.let { add(Linea("- Modelo fijo: ${textoPlanoChat(it)}.")) }
+                h.razonamiento?.let { add(Linea("- Razonamiento fijo: ${textoPlanoChat(it)}.")) }
+                for (uso in h.usos) add(Linea(usoModeloChat(uso)))
                 for (comando in h.catalogo.comandos) {
-                    add(Linea("- ${plano(comando.para)}: ${compactar(comando.comando)}"))
+                    add(Linea("- ${textoPlanoChat(comando.para)}: ${compactarChat(comando.comando)}"))
                 }
-                for (limitacion in h.catalogo.limitaciones) add(Linea("- ${plano(limitacion)}"))
-                if (h.perfil.notas.isNotBlank()) add(Linea("- ${plano(h.perfil.notas)}"))
+                for (limitacion in h.catalogo.limitaciones) add(Linea("- ${textoPlanoChat(limitacion)}"))
+                if (h.perfil.notas.isNotBlank()) add(Linea("- ${textoPlanoChat(h.perfil.notas)}"))
                 add(Linea("- Cómo se le escribe el encargo. $ENCARGO_HERRAMIENTA"))
             }))
         }

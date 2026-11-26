@@ -79,6 +79,7 @@ object Exportador {
         }
 
         val destinos = c.destinos.associateBy { it.id }
+        var preguntasLeeme = emptyList<Comprobacion>()
         for (id in (listOf(perfil.destinoPrincipal) + perfil.destinosExtra).distinct()) {
             val destino = destinos[id]
             if (destino == null) {
@@ -111,6 +112,12 @@ object Exportador {
             } else cabecera(id, perfil, slug) + cuerpoMarkdown(perfil, resuelta, elegidas, archivosHerramienta, id)
             avisos.addAll(resuelta.avisos)
             if (agregar(ArchivoGenerado(ruta, contenido, TipoArchivo.REGLAS))) {
+                if (preguntasLeeme.isEmpty()) {
+                    val herramientasIncluidas = if (id == "claude-code") elegidas.filter { h ->
+                        archivosHerramienta.any { it.ruta.endsWith("/${h.catalogo.id}.md") }
+                    } else elegidas
+                    preguntasLeeme = comprobaciones(c, perfil, resuelta, herramientasIncluidas, contenido.takeIf { id == "chat-web" })
+                }
                 val avisosReglas = if (id == "chat-web") resuelta.avisos.filterNot {
                     it.lugar == LugarAviso.Campo("descripcion")
                 } else resuelta.avisos
@@ -133,6 +140,34 @@ object Exportador {
                 val omitidos = mutableListOf<AvisoArchivo>()
                 val contenido = guiaHerramienta(herramienta, omitidos)
                 if (agregar(ArchivoGenerado(ruta, contenido, TipoArchivo.INSTALADOR))) asociar(ruta, omitidos)
+            }
+        }
+        plantillaContinuacion(c, perfil)?.let { archivo ->
+            val reservadas = buildList {
+                add("LEEME.md")
+                add("INSTALAR.md")
+                if (perfil.exportacion.incluirPerfil) add("perfil.configia.json")
+                if ("CLAUDE.md.fragmento" in archivos) add("CLAUDE.md")
+                if (perfil.exportacion.instalador != FormatoInstalador.GUIA) {
+                    add("instaladores/instalar.sh")
+                    add("instaladores/instalar.ps1")
+                }
+            }.filterNot { it in excluidos }
+            val ruta = archivo.ruta.lowercase()
+            if (archivo.ruta !in excluidos) {
+                val colision = (archivos.keys + reservadas).any {
+                    val existente = it.lowercase()
+                    ruta == existente || ruta.startsWith("$existente/") || existente.startsWith("$ruta/")
+                }
+                if (colision || !rutaRelativa(archivo.ruta)) {
+                    val lugar = LugarAviso.Opcion(OPCION_CONTINUACION)
+                    asociar(archivo.ruta, listOf(AvisoArchivo(Aviso(
+                        Gravedad.ADVERTENCIA, CategoriaAviso.ARCHIVO, "Se omitió la plantilla de continuación",
+                        "El ZIP quedó sin la plantilla de continuación.",
+                        "La ruta elegida debe ser relativa al proyecto y estar disponible dentro del ZIP.",
+                        "Elige otra ruta en la opción del archivo de continuación.", lugar,
+                    ), 1)))
+                } else agregar(archivo)
             }
         }
         if (perfil.exportacion.instalador != FormatoInstalador.GUIA) {
@@ -160,7 +195,7 @@ object Exportador {
             }
         }
         agregar(ArchivoGenerado("INSTALAR.md", guiaInstalar(archivos.values.toList()), TipoArchivo.GUIA))
-        agregar(ArchivoGenerado("LEEME.md", guiaLeeme(archivos.values.toList()), TipoArchivo.GUIA))
+        agregar(ArchivoGenerado("LEEME.md", guiaLeeme(archivos.values.toList(), preguntasLeeme), TipoArchivo.GUIA))
 
         val tokens = archivos.mapValues { (_, archivo) -> EstimadorTokens.estimar(archivo.contenido) }
         for (archivo in archivos.values) {

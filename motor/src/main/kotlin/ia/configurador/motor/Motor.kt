@@ -5,6 +5,8 @@ import ia.configurador.motor.catalogo.ValidadorCatalogo
 import ia.configurador.motor.empaquetado.Empaquetador
 import ia.configurador.motor.generadores.ArchivoGenerado
 import ia.configurador.motor.generadores.Exportador
+import ia.configurador.motor.importacion.ImportadorGuia
+import ia.configurador.motor.importacion.ResultadoImportacion
 import ia.configurador.motor.modelo.Catalogo
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.ReglaPropia
@@ -42,6 +44,9 @@ object Motor {
     fun validarPerfil(c: Catalogo, p: Perfil) = Combinador.validarPerfil(c, p)
 
     fun prepararImportacion(c: Catalogo, p: Perfil) = Combinador.prepararImportacion(c, p)
+
+    fun importarGuia(c: Catalogo, texto: String, nombreArchivo: String, id: String, fecha: String): ResultadoImportacion =
+        ImportadorGuia.importar(c, texto, nombreArchivo, id, fecha)
 
     fun resolver(c: Catalogo, p: Perfil, destinoId: String) = Resolutor.resolver(c, p, destinoId)
 

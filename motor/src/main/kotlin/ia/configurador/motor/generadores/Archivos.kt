@@ -11,7 +11,7 @@ data class ArchivoGenerado(
     val ejecutable: Boolean = false,
 )
 
-enum class TipoArchivo { REGLAS, HERRAMIENTA, INSTALADOR, GUIA, SCRIPT, FRAGMENTO, PERFIL }
+enum class TipoArchivo { REGLAS, HERRAMIENTA, INSTALADOR, GUIA, SCRIPT, FRAGMENTO, PERFIL, CONTINUACION }
 
 data class Exportacion(
     val archivos: List<ArchivoGenerado>,

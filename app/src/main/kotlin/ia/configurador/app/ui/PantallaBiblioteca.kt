@@ -1,17 +1,28 @@
 package ia.configurador.app.ui
 
+import android.content.Context
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,7 +31,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ia.configurador.app.estado.BibliotecaViewModel
 import ia.configurador.app.estado.EstadoBiblioteca
@@ -45,11 +59,39 @@ data class AccionesBiblioteca(
 @Composable
 fun PantallaBiblioteca(viewModel: BibliotecaViewModel, acciones: AccionesBiblioteca) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
-    ContenidoBiblioteca(estado, acciones)
+    val resolver = LocalContext.current.contentResolver
+    val exportador = rememberLauncherForActivityResult(CrearCopia) { uri ->
+        if (uri != null) viewModel.exportarCopia(resolver, uri)
+    }
+    val importador = rememberLauncherForActivityResult(AbrirCopia) { uri ->
+        if (uri != null) viewModel.importarCopia(resolver, uri)
+    }
+    ContenidoBiblioteca(
+        estado, acciones,
+        onExportarCopia = { exportador.launch("configuraciones.zip") },
+        onImportarCopia = { importador.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")) },
+        onCerrarCopia = viewModel::cerrarResultadoCopia,
+    )
+}
+
+private object CrearCopia : ActivityResultContracts.CreateDocument("application/zip") {
+    override fun createIntent(context: Context, input: String): Intent =
+        super.createIntent(context, input).putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+}
+
+private object AbrirCopia : ActivityResultContracts.OpenDocument() {
+    override fun createIntent(context: Context, input: Array<String>): Intent =
+        super.createIntent(context, input).putExtra(Intent.EXTRA_LOCAL_ONLY, true)
 }
 
 @Composable
-fun ContenidoBiblioteca(estado: EstadoBiblioteca, acciones: AccionesBiblioteca) {
+fun ContenidoBiblioteca(
+    estado: EstadoBiblioteca,
+    acciones: AccionesBiblioteca,
+    onExportarCopia: () -> Unit = {},
+    onImportarCopia: () -> Unit = {},
+    onCerrarCopia: () -> Unit = {},
+) {
     val consulta = estado.consulta.trim()
     val visibles = estado.perfiles.filter {
         it.perfil.nombre.contains(consulta, ignoreCase = true) ||
@@ -60,7 +102,15 @@ fun ContenidoBiblioteca(estado: EstadoBiblioteca, acciones: AccionesBiblioteca) 
         contentPadding = PaddingValues(Espacio.md),
         verticalArrangement = Arrangement.spacedBy(Espacio.md),
     ) {
-        item { TituloPantalla("Mis configuraciones") }
+        item {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { TituloPantalla("Mis configuraciones") }
+                MenuCopia(estado, onExportarCopia, onImportarCopia)
+            }
+        }
+        if (estado.importando || estado.exportandoCopia) {
+            item { Text(if (estado.exportandoCopia) "Guardando copia…" else "Importando copia…") }
+        }
         if (estado.perfiles.isNotEmpty()) {
             item {
                 OutlinedTextField(
@@ -92,6 +142,53 @@ fun ContenidoBiblioteca(estado: EstadoBiblioteca, acciones: AccionesBiblioteca) 
                 EstadoVacio(Icons.Outlined.Search, "Sin resultados", "Prueba con otro nombre o IA.")
             }
             else -> items(visibles, key = { it.perfil.id }) { TarjetaEnBiblioteca(it, acciones) }
+        }
+    }
+    estado.resultadoCopia?.let { resultado ->
+        AlertDialog(
+            onDismissRequest = onCerrarCopia,
+            title = { Text(if (resultado.error == null) "Resultado de la importación" else "No se pudo importar la copia") },
+            text = {
+                if (resultado.error != null) {
+                    Text("${resultado.error.quePaso} ${resultado.error.porque} ${resultado.error.comoSeArregla}")
+                } else {
+                    LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
+                        item { Text("Configuraciones importadas · ${resultado.importadas}") }
+                        if (resultado.omisiones.isNotEmpty()) {
+                            item { Text("Configuraciones omitidas · ${resultado.omisiones.size}") }
+                            items(resultado.omisiones) { aviso -> Text("${aviso.mensaje} ${aviso.comoSeArregla}") }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = onCerrarCopia) { Text("Cerrar") } },
+        )
+    }
+}
+
+@Composable
+private fun MenuCopia(estado: EstadoBiblioteca, onExportar: () -> Unit, onImportar: () -> Unit) {
+    var abierto by rememberSaveable { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { abierto = true }, enabled = !estado.importando && !estado.exportandoCopia) {
+            Icon(Icons.Outlined.MoreVert, contentDescription = "Copia de configuraciones")
+        }
+        DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
+            DropdownMenuItem(
+                text = { Text("Exportar todas") },
+                enabled = estado.perfiles.isNotEmpty(),
+                onClick = {
+                    abierto = false
+                    onExportar()
+                },
+            )
+            DropdownMenuItem(
+                text = { Text("Importar copia") },
+                onClick = {
+                    abierto = false
+                    onImportar()
+                },
+            )
         }
     }
 }

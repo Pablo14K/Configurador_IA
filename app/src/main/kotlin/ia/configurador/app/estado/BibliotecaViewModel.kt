@@ -4,13 +4,24 @@ import android.content.ContentResolver
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import ia.configurador.app.datos.ArchivoImportado
 import ia.configurador.app.datos.ImportacionInvalida
 import ia.configurador.app.datos.RepositorioPerfiles
-import ia.configurador.app.datos.leerPerfil
+import ia.configurador.app.datos.archivosCopia
+import ia.configurador.app.datos.avisoCopia
+import ia.configurador.app.datos.guardarZip
+import ia.configurador.app.datos.leerArchivo
+import ia.configurador.app.datos.leerCopia
+import ia.configurador.app.datos.motivoEscritura
 import ia.configurador.motor.Motor
+import ia.configurador.motor.importacion.ResultadoImportacion
 import ia.configurador.motor.modelo.Catalogo
 import ia.configurador.motor.modelo.Perfil
+import ia.configurador.motor.reglas.Aviso
+import ia.configurador.motor.reglas.CategoriaAviso
+import ia.configurador.motor.reglas.Gravedad
 import java.time.LocalDate
+import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -33,7 +44,12 @@ data class EstadoBiblioteca(
     val importado: String? = null,
     val puedeImportarCompatible: Boolean = false,
     val perfilesDanados: List<String> = emptyList(),
+    val guiaPendiente: ResultadoImportacion? = null,
+    val exportandoCopia: Boolean = false,
+    val resultadoCopia: ResultadoCopia? = null,
 )
+
+data class ResultadoCopia(val importadas: Int = 0, val omisiones: List<Aviso> = emptyList(), val error: Aviso? = null)
 
 data class MensajeBiblioteca(val texto: String, val perfilBorrado: Perfil? = null)
 
@@ -85,28 +101,96 @@ class BibliotecaViewModel(
     }
 
     fun importar(resolver: ContentResolver, uri: Uri) {
-        if (estado.value.importando) return
+        if (estado.value.importando || estado.value.exportandoCopia) return
         cerrarProblemasImportacion()
-        mutable.update { it.copy(importando = true) }
+        ejecutarImportacion(::informarProblemaImportacion) {
+            when (val archivo = leerArchivo(resolver, uri)) {
+                is ArchivoImportado.Guia -> {
+                    val guia = withContext(Dispatchers.Default) {
+                        Motor.importarGuia(catalogo, archivo.texto, archivo.nombreArchivo,
+                            UUID.randomUUID().toString(), LocalDate.now().toString())
+                    }
+                    mutable.update { it.copy(guiaPendiente = guia) }
+                }
+                is ArchivoImportado.Configuracion -> revisarPerfilImportado(archivo.perfil)
+            }
+        }
+    }
+
+    private suspend fun revisarPerfilImportado(perfil: Perfil) {
+        val revision = withContext(Dispatchers.Default) { Motor.prepararImportacion(catalogo, perfil) }
+        val problemas = buildList {
+            if (perfil.nombre.isBlank()) add("El perfil no trae nombre. Se guardará como «Configuración importada» y puedes renombrarlo.")
+            revision.problemas.forEach { add("${it.mensaje} ${it.comoSeArregla}") }
+        }
+        if (problemas.isEmpty()) guardarImportado(perfil)
+        else {
+            importacionPendiente = revision.perfil.copy(nombre = perfil.nombre.ifBlank { "Configuración importada" })
+            mutable.update { it.copy(problemasImportacion = problemas, puedeImportarCompatible = true) }
+        }
+    }
+
+    fun exportarCopia(resolver: ContentResolver, uri: Uri) {
+        if (estado.value.exportandoCopia || estado.value.importando) return
+        mutable.update { it.copy(exportandoCopia = true) }
         viewModelScope.launch {
             try {
-                val perfil = leerPerfil(resolver, uri)
-                val revision = withContext(Dispatchers.Default) { Motor.prepararImportacion(catalogo, perfil) }
-                val problemas = buildList {
-                    if (perfil.nombre.isBlank()) add("El perfil no trae nombre. Se guardará como «Configuración importada» y puedes renombrarlo.")
-                    revision.problemas.forEach { add("${it.mensaje} ${it.comoSeArregla}") }
-                }
-                if (problemas.isEmpty()) guardarImportado(perfil)
-                else {
-                    importacionPendiente = revision.perfil.copy(nombre = perfil.nombre.ifBlank { "Configuración importada" })
-                    mutable.update { it.copy(problemasImportacion = problemas, puedeImportarCompatible = true) }
-                }
+                val inventario = repositorio.inventario()
+                val archivos = withContext(Dispatchers.Default) { archivosCopia(inventario.perfiles) }
+                guardarZip(resolver, uri, archivos)
+                val mensaje = if (inventario.danados.isEmpty()) "Copia de configuraciones guardada."
+                else "Copia guardada. Quedaron fuera ${inventario.danados.size} archivos guardados que la app no pudo leer."
+                canal.send(MensajeBiblioteca(mensaje))
             } catch (cancelacion: CancellationException) {
                 throw cancelacion
             } catch (problema: ImportacionInvalida) {
-                informarProblemaImportacion(problema.message.orEmpty())
+                canal.send(MensajeBiblioteca(problema.message.orEmpty()))
+            } catch (problema: Exception) {
+                canal.send(MensajeBiblioteca(motivoEscritura(problema, compartiendo = false)))
+            } finally {
+                mutable.update { it.copy(exportandoCopia = false) }
+            }
+        }
+    }
+
+    fun importarCopia(resolver: ContentResolver, uri: Uri) {
+        if (estado.value.importando || estado.value.exportandoCopia) return
+        cerrarResultadoCopia()
+        ejecutarImportacion(::informarErrorCopia) {
+            val copia = leerCopia(resolver, uri)
+            val fallidas = repositorio.importarCopia(copia.perfiles)
+            val omisiones = copia.omisiones + fallidas.map {
+                avisoCopia(it.ruta, "El dispositivo no pudo guardar el perfil.", "Comprueba que tienes espacio y vuelve a importar ese perfil desde Inicio.")
+            }
+            val resultado = ResultadoCopia(copia.perfiles.size - fallidas.size, omisiones)
+            mutable.update { it.copy(resultadoCopia = resultado) }
+        }
+    }
+
+    fun cerrarResultadoCopia() {
+        mutable.update { it.copy(resultadoCopia = null) }
+    }
+
+    private fun informarErrorCopia(mensaje: String) {
+        val aviso = Aviso(
+            Gravedad.ERROR, CategoriaAviso.ARCHIVO, "No se pudo importar la copia",
+            "La app no importó configuraciones del archivo.", mensaje,
+            "Elige un ZIP guardado con «Exportar todas».",
+        )
+        mutable.update { it.copy(resultadoCopia = ResultadoCopia(error = aviso)) }
+    }
+
+    private fun ejecutarImportacion(informar: (String) -> Unit, operacion: suspend () -> Unit) {
+        mutable.update { it.copy(importando = true) }
+        viewModelScope.launch {
+            try {
+                operacion()
+            } catch (cancelacion: CancellationException) {
+                throw cancelacion
+            } catch (problema: ImportacionInvalida) {
+                informar(problema.message.orEmpty())
             } catch (_: Exception) {
-                informarProblemaImportacion("La app no pudo abrir el archivo seleccionado. Elige una copia que puedas leer en Archivos.")
+                informar("La app no pudo abrir el archivo seleccionado. Elige una copia que puedas leer en Archivos.")
             } finally {
                 mutable.update { it.copy(importando = false) }
             }
@@ -115,16 +199,9 @@ class BibliotecaViewModel(
 
     fun importarCompatible() {
         if (estado.value.importando) return
-        val perfil = importacionPendiente ?: return
+        val perfil = estado.value.guiaPendiente?.perfil ?: importacionPendiente ?: return
         cerrarProblemasImportacion()
-        mutable.update { it.copy(importando = true) }
-        viewModelScope.launch {
-            try {
-                guardarImportado(perfil)
-            } finally {
-                mutable.update { it.copy(importando = false) }
-            }
-        }
+        ejecutarImportacion(::informarProblemaImportacion) { guardarImportado(perfil) }
     }
 
     private suspend fun guardarImportado(perfil: Perfil) {
@@ -145,7 +222,7 @@ class BibliotecaViewModel(
 
     fun cerrarProblemasImportacion() {
         importacionPendiente = null
-        mutable.update { it.copy(problemasImportacion = emptyList(), puedeImportarCompatible = false) }
+        mutable.update { it.copy(problemasImportacion = emptyList(), puedeImportarCompatible = false, guiaPendiente = null) }
     }
 
     fun consumirImportado() {

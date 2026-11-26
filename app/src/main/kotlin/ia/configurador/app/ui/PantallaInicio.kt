@@ -23,10 +23,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ia.configurador.app.estado.BibliotecaViewModel
 import ia.configurador.app.estado.EstadoBiblioteca
 import ia.configurador.app.ui.componentes.Espacio
+import ia.configurador.motor.importacion.ResultadoImportacion
 
 @Composable
 fun PantallaInicio(viewModel: BibliotecaViewModel, acciones: AccionesBiblioteca, onPlantillas: () -> Unit) {
@@ -43,14 +45,10 @@ fun PantallaInicio(viewModel: BibliotecaViewModel, acciones: AccionesBiblioteca,
     }
     ContenidoInicio(
         estado, acciones, onPlantillas,
-        onImportar = {
-            selector.launch(arrayOf(
-                "application/json", "application/zip", "application/x-zip-compressed",
-                "application/octet-stream", "text/plain",
-            ))
-        },
+        onImportar = { selector.launch(arrayOf("*/*")) },
         onCerrarProblemas = viewModel::cerrarProblemasImportacion,
         onImportarCompatible = viewModel::importarCompatible,
+        titulosSeccion = viewModel.catalogo.secciones.associate { it.id to it.titulo },
     )
 }
 
@@ -62,6 +60,7 @@ fun ContenidoInicio(
     onImportar: () -> Unit,
     onCerrarProblemas: () -> Unit = {},
     onImportarCompatible: () -> Unit = {},
+    titulosSeccion: Map<String, String> = emptyMap(),
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -86,7 +85,7 @@ fun ContenidoInicio(
             }
         }
         item {
-            TextButton(onClick = onImportar, enabled = !estado.importando, modifier = Modifier.fillMaxWidth()) {
+            TextButton(onClick = onImportar, enabled = !estado.importando && !estado.exportandoCopia, modifier = Modifier.fillMaxWidth()) {
                 Text(if (estado.importando) "Importando…" else "Importar")
             }
         }
@@ -118,4 +117,50 @@ fun ContenidoInicio(
             },
         )
     }
+    estado.guiaPendiente?.let {
+        ResumenGuiaImportada(it, titulosSeccion, estado.importando, onCerrarProblemas, onImportarCompatible)
+    }
+}
+
+@Composable
+private fun ResumenGuiaImportada(
+    resultado: ResultadoImportacion,
+    titulos: Map<String, String>,
+    importando: Boolean,
+    onCancelar: () -> Unit,
+    onConfirmar: () -> Unit,
+) {
+    val resumen = resultado.resumen
+    AlertDialog(
+        onDismissRequest = onCancelar,
+        title = { Text("Revisa la guía importada") },
+        text = {
+            LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
+                item {
+                    Text(resultado.perfil.nombre, style = MaterialTheme.typography.titleSmall)
+                    Text("Reglas para guardar · ${resumen.reglasPorSeccion.values.sum()}")
+                }
+                items(resumen.reglasPorSeccion.entries.toList(), key = { it.key }) { (id, cantidad) ->
+                    Text("${titulos[id] ?: id} · $cantidad")
+                }
+                item {
+                    Text("Delegación · ${resumen.filasDelegacion} filas", style = MaterialTheme.typography.titleSmall)
+                }
+                items(resultado.perfil.delegacion) { fila ->
+                    Column {
+                        Text(fila.situacion, style = MaterialTheme.typography.titleSmall)
+                        val detalle = listOf(fila.quien, fila.modelo, fila.razonamiento).filter(String::isNotBlank)
+                        if (detalle.isNotEmpty()) Text(detalle.joinToString(" · "))
+                        if (fila.nota.isNotBlank()) Text(fila.nota)
+                    }
+                }
+                if (resumen.omisiones.isNotEmpty()) {
+                    item { Text("Qué quedó fuera", style = MaterialTheme.typography.titleSmall) }
+                    items(resumen.omisiones) { aviso -> Text("${aviso.mensaje} ${aviso.comoSeArregla}") }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onConfirmar, enabled = !importando) { Text("Guardar y abrir") } },
+        dismissButton = { TextButton(onClick = onCancelar) { Text("Cancelar") } },
+    )
 }

@@ -3781,6 +3781,69 @@
           "quien": "director"
         }
       ]
+    },
+    {
+      "id": "aprender_con_ia",
+      "titulo": "Aprender con IA",
+      "descripcion": "Entiende cada decisión, resuelve las dudas antes de avanzar y repite las comprobaciones con ejemplos.",
+      "destinoPrincipal": "generico",
+      "objetivos": [
+        "aprender"
+      ],
+      "selecciones": {
+        "identidad.objetivo_principal": "aprendizaje",
+        "comunicacion.estilo": "didactico",
+        "preguntas.cuando": "ante_cualquier_duda",
+        "preguntas.opciones_con_recomendacion": true,
+        "formato.largo": "detallado",
+        "formato.bloques_con_lenguaje": true,
+        "documentacion.ejemplos_de_uso": true,
+        "calidad.mostrar_resultado_pruebas": true
+      }
+    },
+    {
+      "id": "investigacion_con_fuentes",
+      "titulo": "Investigación con fuentes",
+      "descripcion": "Rastrea cada dato hasta una fuente oficial, registra la fecha de consulta y distingue los hechos de los supuestos. Puedes añadir Gemini para buscar fuentes.",
+      "destinoPrincipal": "generico",
+      "selecciones": {
+        "investigacion.citar_cada_dato": true,
+        "investigacion.preferir_oficial": true,
+        "investigacion.hechos_y_supuestos": true,
+        "investigacion.fecha_de_consulta": true
+      },
+      "reglasPropias": [
+        {
+          "id": "investigacion-gemini-opcional",
+          "seccion": "investigacion",
+          "obligacion": "si_conviene",
+          "texto": "Si Gemini está configurado, úsalo para localizar fuentes. Abre y verifica las páginas originales antes de citar sus datos."
+        }
+      ]
+    },
+    {
+      "id": "codigo_prolijo",
+      "titulo": "Código prolijo",
+      "descripcion": "Sigue el estilo del proyecto, investiga la causa de los errores y comprueba los cambios antes de entregar.",
+      "destinoPrincipal": "codex",
+      "selecciones": {
+        "codigo.convenciones_del_proyecto": true,
+        "codigo.cambio_minimo": true,
+        "codigo.formatear_y_lint": true,
+        "codigo.sin_codigo_muerto": true,
+        "errores.reproducir_antes": true,
+        "errores.leer_mensaje_completo": true,
+        "errores.buscar_causa_raiz": true,
+        "errores.no_silenciar_fallos": true,
+        "errores.prueba_que_reproduce": true,
+        "irreversibles.confirmar_borrado": true,
+        "irreversibles.simular_primero": true,
+        "irreversibles.sin_force_push": true,
+        "calidad.revision_adversarial": true,
+        "calidad.verificar_hallazgos": true,
+        "calidad.prueba_dos_direcciones": true,
+        "calidad.mostrar_resultado_pruebas": true
+      }
     }
   ],
   "herramientas": [

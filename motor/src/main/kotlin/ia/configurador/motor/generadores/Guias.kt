@@ -5,7 +5,7 @@ import ia.configurador.motor.modelo.Paso
 import ia.configurador.motor.modelo.Sistema
 
 internal val ArchivoGenerado.seCopia: Boolean
-    get() = tipo in setOf(TipoArchivo.REGLAS, TipoArchivo.HERRAMIENTA, TipoArchivo.FRAGMENTO)
+    get() = tipo in setOf(TipoArchivo.REGLAS, TipoArchivo.HERRAMIENTA, TipoArchivo.FRAGMENTO, TipoArchivo.CONTINUACION)
 
 internal data class FaseInstalacion(val titulo: String, val accion: String, val pasos: List<Paso>)
 
@@ -115,7 +115,7 @@ internal fun guiaInstalar(archivos: List<ArchivoGenerado>): String = buildString
     appendLine("No se guarda ninguna credencial en un archivo. Se consulta antes de cambiar la configuración global. Ante una duda, se pregunta.")
 }
 
-internal fun guiaLeeme(archivos: List<ArchivoGenerado>): String = buildString {
+internal fun guiaLeeme(archivos: List<ArchivoGenerado>, comprobaciones: List<Comprobacion>): String = buildString {
     appendLine("# Configurador IA")
     appendLine()
     appendLine("Este paquete contiene tus reglas de trabajo y las instrucciones para usarlas en tu proyecto.")
@@ -133,6 +133,7 @@ internal fun guiaLeeme(archivos: List<ArchivoGenerado>): String = buildString {
             TipoArchivo.SCRIPT -> if (archivo.ruta.endsWith(".ps1")) "Instalador para Windows (PowerShell)." else "Instalador para Linux y macOS (bash)."
             TipoArchivo.FRAGMENTO -> "Línea para incorporar a `CLAUDE.md`."
             TipoArchivo.PERFIL -> "Perfil editable para volver a abrir en Configurador IA."
+            TipoArchivo.CONTINUACION -> "Plantilla para dejar por escrito cómo retomar el trabajo."
         }
         appendLine("- `${archivo.ruta}` · $descripcion")
     }
@@ -150,6 +151,15 @@ internal fun guiaLeeme(archivos: List<ArchivoGenerado>): String = buildString {
         appendLine("2. Pídele a tu agente que cargue el archivo de reglas de tu destino.")
     }
     appendLine("3. Comprueba que tu IA tomó las reglas. Pregúntale «¿Qué reglas de trabajo tienes activas? Resúmelas en cinco puntos.»")
+    if (comprobaciones.isNotEmpty()) {
+        appendLine()
+        appendLine("## Preguntas para comprobar las reglas")
+        appendLine()
+        for ((pregunta, respuesta) in comprobaciones) {
+            appendLine("- **$pregunta**")
+            appendLine("  Respuesta esperada: $respuesta")
+        }
+    }
     if (archivos.any { it.tipo == TipoArchivo.REGLAS && it.ruta.endsWith(".txt") }) {
         appendLine()
         appendLine("Si usas un chat web, copia el texto de las reglas en el campo de instrucciones personalizadas o del proyecto.")
