@@ -3,7 +3,20 @@ package ia.configurador.app.ui.editor
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.automirrored.outlined.FormatAlignLeft
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.TravelExplore
+import androidx.compose.material.icons.outlined.Translate
+import androidx.compose.material.icons.outlined.Science
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Memory
+import androidx.compose.material.icons.outlined.DeleteForever
+import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.Build
+import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Accessibility
 import androidx.compose.material.icons.outlined.Balance
 import androidx.compose.material.icons.outlined.Commit
 import androidx.compose.material.icons.outlined.EditNote
@@ -93,8 +106,21 @@ internal fun PasoObjetivo(estado: EstadoEditor, perfil: Perfil, acciones: Accion
 }
 
 internal fun iconoCatalogo(icono: String): ImageVector = when (icono) {
+    "accessibility" -> Icons.Outlined.Accessibility
     "account_tree" -> Icons.Outlined.AccountTree
     "badge" -> Icons.Outlined.Badge
+    "bug_report" -> Icons.Outlined.BugReport
+    "build" -> Icons.Outlined.Build
+    "checklist" -> Icons.Outlined.Checklist
+    "code" -> Icons.Outlined.Code
+    "delete_forever" -> Icons.Outlined.DeleteForever
+    "format_align_left" -> Icons.AutoMirrored.Outlined.FormatAlignLeft
+    "memory" -> Icons.Outlined.Memory
+    "menu_book" -> Icons.AutoMirrored.Outlined.MenuBook
+    "schedule" -> Icons.Outlined.Schedule
+    "science" -> Icons.Outlined.Science
+    "translate" -> Icons.Outlined.Translate
+    "travel_explore" -> Icons.Outlined.TravelExplore
     "balance" -> Icons.Outlined.Balance
     "commit" -> Icons.Outlined.Commit
     "edit_note" -> Icons.Outlined.EditNote
