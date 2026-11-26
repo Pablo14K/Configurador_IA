@@ -259,7 +259,7 @@ fun ContenidoEditor(
     var menuEditor by remember { mutableStateOf(false) }
     var filtroAvisos by rememberSaveable { mutableStateOf<String?>(null) }
     var enfoque by remember { mutableStateOf<EnfoqueAviso?>(null) }
-    var numeroEnfoque by remember { mutableIntStateOf(0) }
+    var numeroEnfoque by rememberSaveable { mutableIntStateOf(0) }
     val avisos = estado.avisos
     val conflictos = estado.resuelta?.conflictos.orEmpty().size
     val faltantes = estado.resuelta?.faltantes.orEmpty().size

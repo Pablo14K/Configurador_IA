@@ -120,9 +120,59 @@
       "orden": 230
     },
     {
+      "id": "tipo_documento",
+      "titulo": "Tipo de documento",
+      "orden": 250
+    },
+    {
+      "id": "citas",
+      "titulo": "Citas y referencias",
+      "orden": 260
+    },
+    {
+      "id": "enfoque_investigacion",
+      "titulo": "Enfoque de la investigación",
+      "orden": 270
+    },
+    {
+      "id": "estructura_documento",
+      "titulo": "Estructura",
+      "orden": 280
+    },
+    {
+      "id": "tablas_figuras",
+      "titulo": "Tablas, figuras e imágenes",
+      "orden": 290
+    },
+    {
+      "id": "tests_examenes",
+      "titulo": "Tests y exámenes",
+      "orden": 300
+    },
+    {
+      "id": "redaccion_natural",
+      "titulo": "Redacción natural",
+      "orden": 310
+    },
+    {
+      "id": "integridad_academica",
+      "titulo": "Integridad académica",
+      "orden": 320
+    },
+    {
+      "id": "revision_texto",
+      "titulo": "Revisión del texto",
+      "orden": 330
+    },
+    {
+      "id": "formato_documento",
+      "titulo": "Formato del archivo",
+      "orden": 340
+    },
+    {
       "id": "propias",
       "titulo": "Reglas propias",
-      "orden": 240
+      "orden": 350
     }
   ],
   "modulos": [
@@ -297,7 +347,8 @@
             "documentacion.idioma=proyecto"
           ]
         }
-      ]
+      ],
+      "categoria": "general"
     },
     {
       "id": "prioridades",
@@ -386,7 +437,8 @@
             "propias.registrar_decisiones"
           ]
         }
-      ]
+      ],
+      "categoria": "general"
     },
     {
       "id": "direccion",
@@ -500,7 +552,8 @@
             "calidad.verificacion_proporcional"
           ]
         }
-      ]
+      ],
+      "categoria": "general"
     },
     {
       "id": "delegacion",
@@ -769,7 +822,8 @@
             "delegacion.encargo_cerrado"
           ]
         }
-      ]
+      ],
+      "categoria": "general"
     },
     {
       "id": "herramientas",
@@ -875,7 +929,8 @@
             "delegacion.verificador_no_arregla"
           ]
         }
-      ]
+      ],
+      "categoria": "general"
     },
     {
       "id": "consumo",
@@ -893,13 +948,13 @@
           "porDefecto": false,
           "reglas": [
             {
-              "texto": "Antes del primer encargo de un director de mayor costo, o si la sesión alcanza el umbral de contexto grande, se mide cuánto contexto se relee por turno y se indica su efecto en el consumo. Se ofrecen compactar, abrir una sesión desde un encargo breve, cambiar de director o seguir igual. Se espera la decisión del usuario."
+              "texto": "Antes del primer encargo de un director de mayor costo o al alcanzar el umbral, se mide el contexto releído por turno y su efecto en el consumo. Se ofrecen compactar, abrir otra sesión con un encargo breve, cambiar de director o seguir igual. Se espera la decisión del usuario."
             }
           ],
           "requiere": [
             "consumo.umbral_contexto"
           ],
-          "porque": "Cada turno del director puede volver a leer tanto contexto que cueste más que el trabajo repartido."
+          "porque": "Releer el contexto puede costar más que el trabajo delegado."
         },
         {
           "id": "consumo.aviso_sesion_parada",
@@ -909,13 +964,13 @@
           "porDefecto": false,
           "reglas": [
             {
-              "texto": "Al retomar tras un corte de uso o más de una hora sin turnos, si dirige un modelo de mayor costo o el contexto alcanza el umbral, se estima cuánto contexto se reescribirá y su efecto en el consumo. Se ofrecen compactar, abrir una sesión desde un encargo breve, cambiar de director o seguir igual, y se espera la decisión del usuario."
+              "texto": "Tras un corte de uso o más de una hora sin turnos, se estima el contexto reescrito y su costo si el director es caro o se alcanza el umbral. Se ofrecen compactar, abrir otra sesión con un encargo breve, cambiar de director o seguir igual. Se espera la decisión del usuario."
             }
           ],
           "requiere": [
             "consumo.umbral_contexto"
           ],
-          "porque": "Al caducar la caché, el turno de reanudación puede volver a escribir el contexto acumulado."
+          "porque": "Al caducar la caché se puede reescribir el contexto acumulado."
         },
         {
           "id": "consumo.aviso_herramienta_disponible",
@@ -925,13 +980,13 @@
           "porDefecto": false,
           "reglas": [
             {
-              "texto": "Antes de iniciar el trabajo que prevé una herramienta externa, se prueba en sólo lectura con el modelo y nivel previstos. Si faltan instalación, sesión, cupo o modelo, se indica qué falló y se espera que el usuario elija entre recuperar el acceso o seguir sin la herramienta."
+              "texto": "Antes de usar una herramienta externa se prueba en solo lectura con el modelo y nivel previstos. Si falla la instalación, sesión, cupo o modelo, se indica la causa y se espera que el usuario elija recuperar el acceso o seguir sin la herramienta."
             }
           ],
           "sugiere": [
             "herramienta:codex"
           ],
-          "porque": "Una herramienta puede declarar que está lista con un modelo que la cuenta ya no ofrece."
+          "porque": "Una herramienta puede responder aunque el modelo previsto ya no esté disponible."
         },
         {
           "id": "consumo.aviso_estimacion",
@@ -941,10 +996,10 @@
           "porDefecto": false,
           "reglas": [
             {
-              "texto": "Antes de una auditoría, un cambio que cruce módulos, varias tandas de agentes o una tarea dirigida por un modelo de mayor costo, se compara la dirección con ese modelo y sus ayudantes con la dirección en una sesión de menor costo. Se da un rango por alternativa en ventanas de uso si hay una referencia, se distingue el consumo del director y de los ayudantes, y se indica si el saldo actual es desconocido. Se ofrecen compactar, iniciar otra sesión o posponer, y se espera la decisión del usuario."
+              "texto": "Antes de una auditoría, un cambio entre módulos, varias tandas de agentes o una tarea con un director de mayor costo, se compara ese esquema con una sesión más económica. Se estiman rangos en ventanas de uso si hay referencia, se desglosa el consumo por rol y se indica si se desconoce el saldo. Se ofrecen compactar, abrir otra sesión o posponer y se espera la decisión del usuario."
             }
           ],
-          "porque": "El costo de reescribir contexto y el cupo previo pueden cambiar cuánto trabajo cabe en una ventana."
+          "porque": "Reescribir el contexto y el cupo ya usado reducen lo que cabe en una ventana."
         },
         {
           "id": "consumo.umbral_contexto",
@@ -970,7 +1025,7 @@
           "porDefecto": true,
           "reglas": [
             {
-              "texto": "Se mantienen la revisión y las pruebas previstas aunque se delegue para ahorrar. Si un modelo más barato entrega evidencia insuficiente, se pasa al siguiente modelo útil o se comprueba en la sesión principal y en la entrega se indica lo que quedó sin verificar."
+              "texto": "Se mantienen las revisiones y pruebas previstas al delegar para ahorrar. Si el modelo da evidencia insuficiente, se sube al siguiente modelo útil o se comprueba en la sesión principal. La entrega indica qué quedó sin verificar."
             }
           ]
         },
@@ -1047,7 +1102,8 @@
           "maximo": 20,
           "paso": 1
         }
-      ]
+      ],
+      "categoria": "general"
     },
     {
       "id": "calidad",
@@ -1170,7 +1226,8 @@
             "calidad.mostrar_resultado_pruebas"
           ]
         }
-      ]
+      ],
+      "categoria": "programacion"
     },
     {
       "id": "comunicacion",
@@ -1348,7 +1405,8 @@
             }
           ]
         }
-      ]
+      ],
+      "categoria": "general"
     },
     {
       "id": "preguntas",
@@ -1467,7 +1525,8 @@
             "preguntas.opciones_con_recomendacion"
           ]
         }
-      ]
+      ],
+      "categoria": "general"
     },
     {
       "id": "git",
@@ -1641,7 +1700,8 @@
             "codigo.sin_refactor_fuera_de_alcance"
           ]
         }
-      ]
+      ],
+      "categoria": "programacion"
     },
     {
       "id": "datos",
@@ -1741,7 +1801,8 @@
             "datos.ocultar_valores_en_salidas"
           ]
         }
-      ]
+      ],
+      "categoria": "general"
     },
     {
       "id": "delicado",
@@ -1880,7 +1941,8 @@
             "calidad.casos_limite"
           ]
         }
-      ]
+      ],
+      "categoria": "programacion"
     },
     {
       "id": "continuidad",
@@ -1997,7 +2059,8 @@
             "continuidad.retomar"
           ]
         }
-      ]
+      ],
+      "categoria": "general"
     },
     {
       "id": "entregables",
@@ -2104,7 +2167,8 @@
             "entregables.revision_visual"
           ]
         }
-      ]
+      ],
+      "categoria": "documentos"
     },
     {
       "id": "terceros",
@@ -2190,7 +2254,8 @@
             "terceros.fijar_revision"
           ]
         }
-      ]
+      ],
+      "categoria": "general"
     },
     {
       "id": "planificacion",
@@ -2280,7 +2345,8 @@
             }
           ]
         }
-      ]
+      ],
+      "categoria": "general"
     },
     {
       "id": "contexto",
@@ -2401,7 +2467,8 @@
             "contexto.evitar_relecturas"
           ]
         }
-      ]
+      ],
+      "categoria": "general"
     },
     {
       "id": "codigo",
@@ -2523,7 +2590,8 @@
             }
           ]
         }
-      ]
+      ],
+      "categoria": "programacion"
     },
     {
       "id": "dependencias",
@@ -2611,7 +2679,8 @@
             "dependencias.fijar_versiones"
           ]
         }
-      ]
+      ],
+      "categoria": "programacion"
     },
     {
       "id": "irreversibles",
@@ -2698,7 +2767,8 @@
           "avanzada": true,
           "porque": "La simulación permite detectar un destino inesperado antes de modificarlo."
         }
-      ]
+      ],
+      "categoria": "programacion"
     },
     {
       "id": "documentacion",
@@ -2807,7 +2877,8 @@
             }
           ]
         }
-      ]
+      ],
+      "categoria": "documentos"
     },
     {
       "id": "investigacion",
@@ -2890,7 +2961,8 @@
             "investigacion.citar_cada_dato"
           ]
         }
-      ]
+      ],
+      "categoria": "documentos"
     },
     {
       "id": "formato",
@@ -3009,7 +3081,8 @@
             "calidad.verificar_hallazgos"
           ]
         }
-      ]
+      ],
+      "categoria": "general"
     },
     {
       "id": "errores",
@@ -3108,6 +3181,1423 @@
             "calidad.prueba_dos_direcciones"
           ]
         }
+      ],
+      "categoria": "programacion"
+    },
+    {
+      "id": "tipo_documento",
+      "titulo": "Tipo de documento",
+      "descripcion": "Define qué clase de documento se prepara y qué debe cubrir.",
+      "icono": "description",
+      "seccion": "tipo_documento",
+      "orden": 250,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "tipo_documento.tipos",
+          "titulo": "Tipos de documento",
+          "ayuda": "Marca los tipos de documento que quieres preparar y aplica los requisitos de cada uno a la entrega correspondiente.",
+          "tipo": "multiple",
+          "valores": [
+            {
+              "id": "tesis",
+              "titulo": "Tesis",
+              "ayuda": "Prepara un trabajo con estructura completa y un diseño de investigación justificado.",
+              "reglas": [
+                {
+                  "texto": "La tesis se organiza con estructura completa, justifica el marco teórico y la metodología, y vincula cada conclusión con los objetivos y los resultados."
+                }
+              ]
+            },
+            {
+              "id": "tesina",
+              "titulo": "Tesina o trabajo final",
+              "ayuda": "Prepara un trabajo final centrado en una pregunta o un problema delimitado.",
+              "reglas": [
+                {
+                  "texto": "La tesina delimita una pregunta o un problema abordable, explica el procedimiento de trabajo y presenta un cierre respaldado por la evidencia reunida."
+                }
+              ]
+            },
+            {
+              "id": "articulo_cientifico",
+              "titulo": "Artículo científico",
+              "ayuda": "Adapta el manuscrito al tipo de artículo y a las indicaciones de la revista.",
+              "reglas": [
+                {
+                  "texto": "El manuscrito sigue las instrucciones de la revista cuando se conocen. Los artículos empíricos presentan introducción, métodos, resultados y discusión bajo los encabezados requeridos."
+                }
+              ]
+            },
+            {
+              "id": "informe_investigacion",
+              "titulo": "Informe de investigación",
+              "ayuda": "Documenta cómo investigaste, qué encontraste y qué dudas quedan.",
+              "reglas": [
+                {
+                  "texto": "El informe identifica la pregunta, el procedimiento, las fuentes o datos, los hallazgos y las limitaciones que afectan su interpretación."
+                }
+              ]
+            },
+            {
+              "id": "monografia",
+              "titulo": "Monografía",
+              "ayuda": "Desarrolla un tema delimitado con fuentes organizadas por eje.",
+              "reglas": [
+                {
+                  "texto": "La monografía delimita un tema, organiza las fuentes por ejes y cierra con una síntesis de los acuerdos y desacuerdos encontrados."
+                }
+              ]
+            },
+            {
+              "id": "ensayo",
+              "titulo": "Ensayo",
+              "ayuda": "Desarrolla una postura y respáldala con argumentos.",
+              "reglas": [
+                {
+                  "texto": "El ensayo enuncia una postura, desarrolla argumentos respaldados y aborda una objeción pertinente antes del cierre."
+                }
+              ]
+            },
+            {
+              "id": "anteproyecto",
+              "titulo": "Anteproyecto o propuesta",
+              "ayuda": "Describe qué quieres investigar y cómo planeas hacerlo.",
+              "reglas": [
+                {
+                  "texto": "La propuesta presenta el problema, los objetivos, el método previsto y el cronograma. Los resultados esperados se enuncian como previsiones."
+                }
+              ]
+            },
+            {
+              "id": "revision_bibliografica",
+              "titulo": "Revisión bibliográfica",
+              "ayuda": "Explica cómo seleccionaste las fuentes y sintetiza sus aportes.",
+              "reglas": [
+                {
+                  "texto": "La revisión indica las fuentes consultadas y los criterios de selección. La síntesis compara hallazgos e identifica vacíos de la bibliografía."
+                }
+              ]
+            },
+            {
+              "id": "informe_tecnico",
+              "titulo": "Informe técnico",
+              "ayuda": "Registra el procedimiento, los resultados y sus condiciones de validez.",
+              "reglas": [
+                {
+                  "texto": "El informe técnico describe el problema, el método y las condiciones de ejecución. Cada recomendación se vincula con un resultado o una restricción documentada."
+                }
+              ]
+            },
+            {
+              "id": "manual_guia",
+              "titulo": "Manual o guía",
+              "ayuda": "Prepara instrucciones con requisitos, pasos y resultados esperados.",
+              "reglas": [
+                {
+                  "texto": "El manual indica los requisitos previos y ordena los pasos por tarea. Después de cada procedimiento se indica cómo comprobar su resultado."
+                }
+              ]
+            },
+            {
+              "id": "test_examen",
+              "titulo": "Test o examen",
+              "ayuda": "Prepara una evaluación con consignas, puntajes y criterios de corrección.",
+              "reglas": [
+                {
+                  "texto": "La evaluación indica el tiempo, los materiales permitidos y el puntaje por consigna. La clave o pauta de corrección se entrega por separado."
+                }
+              ]
+            },
+            {
+              "id": "resumen_ejecutivo",
+              "titulo": "Resumen ejecutivo",
+              "ayuda": "Presenta los hallazgos y la decisión que necesitas comunicar.",
+              "reglas": [
+                {
+                  "texto": "El resumen ejecutivo identifica el asunto, destaca los hallazgos que afectan la decisión y cierra con la acción propuesta y sus condiciones."
+                }
+              ]
+            },
+            {
+              "id": "presentacion",
+              "titulo": "Presentación",
+              "ayuda": "Organiza tus ideas en diapositivas que se puedan leer al exponer.",
+              "reglas": [
+                {
+                  "texto": "Cada diapositiva desarrolla una idea central y cita los datos o imágenes de terceros. Las explicaciones extensas se trasladan a las notas de exposición."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tipo_documento.audiencia",
+          "titulo": "Audiencia",
+          "ayuda": "Ajusta el detalle y el vocabulario a las personas que leerán tu documento.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Antes de redactar se identifica el destinatario y su conocimiento del tema. Los términos que necesita para seguir el texto se definen al primer uso."
+            }
+          ]
+        },
+        {
+          "id": "tipo_documento.proposito_y_alcance",
+          "titulo": "Propósito y alcance",
+          "ayuda": "Delimita qué quieres lograr y qué asuntos cubre el documento.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Al inicio se declara el propósito del documento y se delimitan los temas, el período y el ámbito cuando correspondan."
+            }
+          ]
+        },
+        {
+          "id": "tipo_documento.requisitos_entrega",
+          "titulo": "Requisitos de la entrega",
+          "ayuda": "Comprueba que tu borrador cubra cada punto de la consigna.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Cada requisito de la consigna se contrasta con la sección o pieza que lo satisface. Los requisitos pendientes se identifican antes de la entrega."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "citas",
+      "titulo": "Citas y referencias",
+      "descripcion": "Elige un estilo de citación y comprueba que sus referencias se puedan localizar.",
+      "icono": "format_quote",
+      "seccion": "citas",
+      "orden": 260,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "citas.norma",
+          "titulo": "Norma de citación",
+          "ayuda": "Elige la norma que quieres aplicar a las citas y las referencias.",
+          "tipo": "unica",
+          "valores": [
+            {
+              "id": "apa",
+              "titulo": "APA",
+              "ayuda": "Usa citas de autor y fecha y una lista de referencias en estilo APA.",
+              "reglas": [
+                {
+                  "texto": "Las citas se presentan en el sistema autor-fecha y las referencias se preparan según el manual de la edición de APA elegida."
+                }
+              ]
+            },
+            {
+              "id": "mla",
+              "titulo": "MLA",
+              "ayuda": "Usa el estilo de MLA para las citas y la lista de obras citadas.",
+              "reglas": [
+                {
+                  "texto": "Las citas y la lista de obras citadas se elaboran según el manual de MLA de la edición elegida."
+                }
+              ]
+            },
+            {
+              "id": "chicago_autor_fecha",
+              "titulo": "Chicago autor-fecha",
+              "ayuda": "Vincula citas de autor y año con tu lista de referencias.",
+              "reglas": [
+                {
+                  "texto": "Se usa el sistema autor-fecha de Chicago y se comprueba la correspondencia de autor y año con la lista de referencias."
+                }
+              ]
+            },
+            {
+              "id": "chicago_notas",
+              "titulo": "Chicago notas",
+              "ayuda": "Usa notas numeradas y agrega bibliografía cuando corresponda.",
+              "reglas": [
+                {
+                  "texto": "Las citas se incorporan en notas numeradas al pie o al final y se añade la bibliografía cuando lo indica el manual de Chicago."
+                }
+              ]
+            },
+            {
+              "id": "ieee",
+              "titulo": "IEEE",
+              "ayuda": "Usa la guía de IEEE para dar formato a tus citas y referencias.",
+              "reglas": [
+                {
+                  "texto": "Las citas y la lista de referencias siguen la guía de IEEE seleccionada y las instrucciones de la publicación cuando corresponda."
+                }
+              ]
+            },
+            {
+              "id": "vancouver",
+              "titulo": "Vancouver",
+              "ayuda": "Adapta las citas y referencias a la guía Vancouver de tu publicación.",
+              "reglas": [
+                {
+                  "texto": "Las citas y referencias se presentan según la guía Vancouver indicada por la revista o la institución."
+                }
+              ]
+            },
+            {
+              "id": "harvard",
+              "titulo": "Harvard",
+              "ayuda": "Usa la variante Harvard que te pida tu institución o publicación.",
+              "reglas": [
+                {
+                  "texto": "Las citas y referencias siguen de forma uniforme la variante Harvard que prescribe la institución o la publicación.",
+                  "porque": "Las guías Harvard varían entre instituciones."
+                }
+              ]
+            },
+            {
+              "id": "iso_690",
+              "titulo": "ISO 690",
+              "ayuda": "Aplica la norma ISO 690 a las citas y referencias de tu documento.",
+              "reglas": [
+                {
+                  "texto": "Se aplica la edición elegida de ISO 690 con un sistema uniforme para las citas y las referencias."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "citas.edicion",
+          "titulo": "Edición de la norma",
+          "ayuda": "Elige qué edición usar cuando hayas seleccionado una norma.",
+          "tipo": "unica",
+          "valores": [
+            {
+              "id": "ultima",
+              "titulo": "La edición más reciente",
+              "ayuda": "Aplica la edición o guía vigente de la norma que elijas.",
+              "reglas": [
+                {
+                  "texto": "Según la norma elegida se aplica APA 7.ª (2019), MLA 9.ª (2021), Chicago 18.ª (2024) para ambos sistemas o ISO 690:2021. Para IEEE, Vancouver y Harvard se usa la guía vigente de la publicación o institución."
+                }
+              ]
+            },
+            {
+              "id": "anterior",
+              "titulo": "La edición anterior",
+              "ayuda": "Usa la edición inmediatamente anterior de la norma que elijas.",
+              "reglas": [
+                {
+                  "texto": "Se verifica cuál es la edición inmediatamente anterior a la vigente y se mantiene su formato en todo el documento. Si la guía carece de un historial de ediciones, se solicita la versión aplicable."
+                }
+              ],
+              "requiere": [
+                "citas.norma"
+              ]
+            },
+            {
+              "id": "especifica",
+              "titulo": "Una edición en particular",
+              "ayuda": "Aplica la edición que indiques en el campo de edición específica.",
+              "reglas": [
+                {
+                  "texto": "Las citas y referencias se revisan con el manual de la edición indicada."
+                }
+              ],
+              "requiere": [
+                "citas.norma",
+                "citas.edicion_especifica"
+              ]
+            }
+          ],
+          "porDefecto": "ultima"
+        },
+        {
+          "id": "citas.edicion_especifica",
+          "titulo": "Edición específica",
+          "ayuda": "Escribe el número de edición o el identificador exacto de la versión que te piden.",
+          "tipo": "texto",
+          "avanzada": true,
+          "ejemplo": "APA 6.ª edición",
+          "sugerencias": [
+            "APA 6.ª edición",
+            "MLA 8.ª edición (2016)",
+            "Chicago 17.ª edición (2017)",
+            "ISO 690:2010"
+          ],
+          "reglas": [
+            {
+              "texto": "Si se selecciona una edición en particular, se usa la versión indicada en «{{valor}}»."
+            }
+          ]
+        },
+        {
+          "id": "citas.correspondencia",
+          "titulo": "Correspondencia entre citas y referencias",
+          "ayuda": "Comprueba que puedas localizar cada cita en las referencias o en las notas.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Cada cita en el texto o en una nota se coteja con la referencia que le corresponde cuando la norma lo exige. Las entradas sin cita se mantienen solo si el manual admite bibliografía de consulta."
+            }
+          ]
+        },
+        {
+          "id": "citas.doi_o_enlace",
+          "titulo": "DOI o enlace",
+          "ayuda": "Incluye el DOI o un enlace comprobado cuando exista y la norma lo admita.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.sin_inventar_fuentes"
+          ],
+          "reglas": [
+            {
+              "texto": "Si existe un DOI o enlace, se comprueba que lleve a la fuente citada. El identificador se incluye en la referencia si la norma o la guía de la publicación lo admite."
+            }
+          ]
+        },
+        {
+          "id": "citas.orden_y_sangria",
+          "titulo": "Orden y sangría francesa",
+          "ayuda": "Da a tu lista de referencias el orden y la sangría que pide la norma.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "citas.norma"
+          ],
+          "reglas": [
+            {
+              "texto": "Se ordenan las referencias según el manual de la norma elegida y se aplica sangría francesa cuando ese manual la indique."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enfoque_investigacion",
+      "titulo": "Enfoque de la investigación",
+      "descripcion": "Define el diseño que orienta la pregunta, la recolección de evidencia y el análisis.",
+      "icono": "science",
+      "seccion": "enfoque_investigacion",
+      "orden": 270,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "enfoque_investigacion.enfoque",
+          "titulo": "Enfoque",
+          "ayuda": "Elige el diseño principal que quieres describir en tu investigación.",
+          "tipo": "unica",
+          "valores": [
+            {
+              "id": "cuantitativo",
+              "titulo": "Cuantitativo",
+              "ayuda": "Define qué vas a medir y cómo vas a analizar los datos.",
+              "reglas": [
+                {
+                  "texto": "Se especifican las variables medibles, los instrumentos, la muestra y el análisis estadístico previsto para responder la pregunta."
+                }
+              ]
+            },
+            {
+              "id": "cualitativo",
+              "titulo": "Cualitativo",
+              "ayuda": "Explica cómo vas a obtener e interpretar testimonios, observaciones o textos.",
+              "reglas": [
+                {
+                  "texto": "Se explican la selección de participantes o materiales, la recolección de evidencia y el procedimiento de codificación o interpretación."
+                }
+              ]
+            },
+            {
+              "id": "mixto",
+              "titulo": "Mixto",
+              "ayuda": "Combina evidencia cuantitativa y cualitativa y muestra cómo se integran.",
+              "reglas": [
+                {
+                  "texto": "Se describen los componentes cuantitativo y cualitativo, su secuencia y el punto del análisis en que se integran sus resultados."
+                }
+              ]
+            },
+            {
+              "id": "experimental",
+              "titulo": "Experimental",
+              "ayuda": "Describe la intervención y cómo vas a comparar sus efectos.",
+              "reglas": [
+                {
+                  "texto": "Se documentan la intervención, las condiciones de comparación, el método de asignación y las mediciones de resultado."
+                }
+              ]
+            },
+            {
+              "id": "cuasi_experimental",
+              "titulo": "Cuasi experimental",
+              "ayuda": "Explica cómo vas a comparar una intervención cuando no hay asignación aleatoria.",
+              "reglas": [
+                {
+                  "texto": "Se identifica la intervención y la estrategia de comparación sin asignación aleatoria. Se declaran las diferencias iniciales y las amenazas a la validez."
+                }
+              ]
+            },
+            {
+              "id": "estudio_de_caso",
+              "titulo": "Estudio de caso",
+              "ayuda": "Delimita el caso y reúne evidencia de varias fuentes cuando sea posible.",
+              "reglas": [
+                {
+                  "texto": "Se delimita el caso en su contexto y período. Las conclusiones se vinculan con la evidencia del caso y se precisan los límites de su aplicación a otros casos."
+                }
+              ]
+            },
+            {
+              "id": "revision_sistematica",
+              "titulo": "Revisión sistemática",
+              "ayuda": "Registra una búsqueda y una selección de estudios que se puedan comprobar.",
+              "reglas": [
+                {
+                  "texto": "Se registran bases consultadas, fechas, estrategias de búsqueda y criterios de elegibilidad. Se documentan la selección, la evaluación de los estudios y el método de síntesis."
+                }
+              ]
+            },
+            {
+              "id": "descriptivo",
+              "titulo": "Descriptivo",
+              "ayuda": "Describe qué observas en una población, un caso o un conjunto de materiales.",
+              "reglas": [
+                {
+                  "texto": "Se describen las características observadas en una población, un caso o un conjunto de materiales delimitado. Las conclusiones se restringen a lo que permiten las observaciones."
+                }
+              ]
+            },
+            {
+              "id": "exploratorio",
+              "titulo": "Exploratorio",
+              "ayuda": "Investiga un tema abierto y plantea preguntas para profundizar después.",
+              "reglas": [
+                {
+                  "texto": "Se explica qué aspecto está poco estudiado, cómo se recogió la evidencia inicial y qué preguntas o hipótesis surgen para trabajos posteriores."
+                }
+              ]
+            },
+            {
+              "id": "correlacional",
+              "titulo": "Correlacional",
+              "ayuda": "Examina cómo se relacionan variables medidas en el estudio.",
+              "reglas": [
+                {
+                  "texto": "Se informa la dirección, magnitud e incertidumbre de las asociaciones observadas. Cualquier afirmación causal exige evidencia adicional que la sustente."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "enfoque_investigacion.pregunta_e_hipotesis",
+          "titulo": "Pregunta e hipótesis explícitas",
+          "ayuda": "Formula la pregunta central y agrega hipótesis comprobables si tu diseño las usa.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se enuncia una pregunta de investigación delimitada. Cuando el diseño lo permite, se formulan hipótesis comprobables antes de analizar los resultados."
+            }
+          ]
+        },
+        {
+          "id": "enfoque_investigacion.variables_definidas",
+          "titulo": "Variables definidas",
+          "ayuda": "Indica qué significa cada variable y cómo la vas a observar o medir.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Para cada variable se indica la definición operativa, el instrumento y, cuando corresponda, la escala o unidad de medida."
+            }
+          ]
+        },
+        {
+          "id": "enfoque_investigacion.muestra_y_criterios",
+          "titulo": "Muestra y criterios",
+          "ayuda": "Explica qué personas, casos o materiales incluyes y por qué.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se identifica la población o el corpus y se documentan el tamaño, el método de selección y los criterios de inclusión y exclusión que correspondan."
+            }
+          ]
+        },
+        {
+          "id": "enfoque_investigacion.limitaciones",
+          "titulo": "Limitaciones declaradas",
+          "ayuda": "Indica qué debilidades del diseño afectan la lectura de tus resultados.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se identifican las limitaciones del diseño, la muestra o los datos y se explica qué interpretación queda restringida por cada una."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "estructura_documento",
+      "titulo": "Estructura",
+      "descripcion": "Elige las partes, la jerarquía de títulos y la extensión prevista.",
+      "icono": "format_list_numbered",
+      "seccion": "estructura_documento",
+      "orden": 280,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "estructura_documento.partes",
+          "titulo": "Partes del documento",
+          "ayuda": "Marca las partes que quieres incluir y define qué va en cada una.",
+          "tipo": "multiple",
+          "valores": [
+            {
+              "id": "portada",
+              "titulo": "Portada",
+              "ayuda": "Identifica el documento, su autoría y su institución cuando corresponda.",
+              "reglas": [
+                {
+                  "texto": "La portada identifica el título, la autoría, la fecha y los datos institucionales que pide la plantilla aplicable."
+                }
+              ]
+            },
+            {
+              "id": "resumen",
+              "titulo": "Resumen",
+              "ayuda": "Sintetiza el propósito, el método y los hallazgos en el idioma del documento.",
+              "reglas": [
+                {
+                  "texto": "El resumen reúne el propósito, el método y el resultado principal, o el estado del trabajo si todavía está en curso."
+                }
+              ]
+            },
+            {
+              "id": "abstract",
+              "titulo": "Abstract en inglés",
+              "ayuda": "Agrega una síntesis en inglés coherente con el texto principal.",
+              "reglas": [
+                {
+                  "texto": "El abstract se redacta en inglés y conserva el propósito, las cifras y el alcance del resumen cuando existe."
+                }
+              ]
+            },
+            {
+              "id": "palabras_clave",
+              "titulo": "Palabras clave",
+              "ayuda": "Agrega términos que ayuden a indexar tu documento.",
+              "reglas": [
+                {
+                  "texto": "Las palabras clave identifican el tema, el método o la población y siguen el límite establecido por la institución o la revista cuando exista."
+                }
+              ]
+            },
+            {
+              "id": "indice",
+              "titulo": "Índice",
+              "ayuda": "Genera un índice a partir de los títulos definitivos.",
+              "reglas": [
+                {
+                  "texto": "El índice se actualiza tras la edición y se comprueba que reproduzca los títulos, su jerarquía y la ubicación de cada sección."
+                }
+              ]
+            },
+            {
+              "id": "introduccion",
+              "titulo": "Introducción",
+              "ayuda": "Presenta el problema, su contexto y los objetivos.",
+              "reglas": [
+                {
+                  "texto": "La introducción delimita el problema, proporciona el contexto necesario y enuncia los objetivos que orientan el documento."
+                }
+              ]
+            },
+            {
+              "id": "marco_teorico",
+              "titulo": "Marco teórico",
+              "ayuda": "Define conceptos y relaciona antecedentes con tu pregunta.",
+              "reglas": [
+                {
+                  "texto": "El marco teórico define los conceptos centrales y vincula los antecedentes citados con la pregunta de investigación."
+                }
+              ]
+            },
+            {
+              "id": "metodologia",
+              "titulo": "Metodología",
+              "ayuda": "Registra los pasos y criterios con que obtuviste la evidencia.",
+              "reglas": [
+                {
+                  "texto": "La metodología documenta el diseño, las fuentes o materiales y el procedimiento de recolección y análisis con el detalle necesario para evaluarlos."
+                }
+              ]
+            },
+            {
+              "id": "resultados",
+              "titulo": "Resultados",
+              "ayuda": "Organiza los hallazgos conforme a tus preguntas u objetivos.",
+              "reglas": [
+                {
+                  "texto": "Los resultados se ordenan por pregunta u objetivo y se vinculan con las tablas, figuras o evidencias que los respaldan."
+                }
+              ]
+            },
+            {
+              "id": "discusion",
+              "titulo": "Discusión",
+              "ayuda": "Interpreta los hallazgos y contrástalos con los antecedentes pertinentes.",
+              "reglas": [
+                {
+                  "texto": "La discusión interpreta los resultados, los relaciona con antecedentes pertinentes y explica el alcance de las inferencias."
+                }
+              ]
+            },
+            {
+              "id": "conclusiones",
+              "titulo": "Conclusiones",
+              "ayuda": "Responde a los objetivos con lo que tu evidencia permite afirmar.",
+              "reglas": [
+                {
+                  "texto": "Cada conclusión responde a un objetivo o pregunta y se apoya en resultados presentados en el documento."
+                }
+              ]
+            },
+            {
+              "id": "recomendaciones",
+              "titulo": "Recomendaciones",
+              "ayuda": "Vincula las acciones propuestas con un hallazgo y sus condiciones.",
+              "reglas": [
+                {
+                  "texto": "Cada recomendación indica la acción propuesta, el hallazgo que la respalda y las condiciones para aplicarla."
+                }
+              ]
+            },
+            {
+              "id": "referencias",
+              "titulo": "Referencias",
+              "ayuda": "Reúne al final los datos necesarios para localizar las fuentes.",
+              "reglas": [
+                {
+                  "texto": "La sección de referencias reúne las fuentes citadas según la norma aplicable y facilita la localización de cada entrada."
+                }
+              ]
+            },
+            {
+              "id": "anexos",
+              "titulo": "Anexos",
+              "ayuda": "Incorpora materiales complementarios que puedas señalar desde el texto.",
+              "reglas": [
+                {
+                  "texto": "Cada anexo tiene un identificador y un título y se menciona desde el punto pertinente del cuerpo del documento."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "estructura_documento.orden_de_partes",
+          "titulo": "Orden de las partes",
+          "ayuda": "Organiza las secciones elegidas conforme a tu plantilla o a la secuencia del documento.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Las partes siguen el orden de la plantilla exigida. En ausencia de plantilla se ordenan de los elementos iniciales al cuerpo del trabajo y, por último, a las referencias y los anexos."
+            }
+          ]
+        },
+        {
+          "id": "estructura_documento.numerar_titulos",
+          "titulo": "Numeración de títulos",
+          "ayuda": "Numera títulos y subtítulos por nivel cuando el formato lo permita.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se numeran títulos y subtítulos por nivel con una secuencia constante cuando el formato lo permite. La numeración se coteja con el índice si se incluye."
+            }
+          ]
+        },
+        {
+          "id": "estructura_documento.extension_palabras",
+          "titulo": "Extensión objetivo en palabras",
+          "ayuda": "Indica cuántas palabras quieres que tenga el documento.",
+          "tipo": "numero",
+          "avanzada": true,
+          "minimo": 100,
+          "maximo": 200000,
+          "paso": 100,
+          "reglas": [
+            {
+              "texto": "Se apunta a una extensión de {{valor}} palabras. Se informa el recuento final con los criterios de la consigna o, si no se indican, con el recuento del cuerpo del texto."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tablas_figuras",
+      "titulo": "Tablas, figuras e imágenes",
+      "descripcion": "Fija criterios de presentación, accesibilidad y procedencia de los elementos visuales.",
+      "icono": "table_chart",
+      "seccion": "tablas_figuras",
+      "orden": 290,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "tablas_figuras.numero_y_titulo",
+          "titulo": "Número y título",
+          "ayuda": "Numera tus tablas y figuras y ponles un título según la norma.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Cada tabla y figura se numera en su secuencia, se menciona en el texto y lleva un título ubicado según la norma o la plantilla aplicable."
+            }
+          ]
+        },
+        {
+          "id": "tablas_figuras.fuente_debajo",
+          "titulo": "Fuente debajo del elemento",
+          "ayuda": "Indica de dónde proviene cada tabla o figura debajo del elemento.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Bajo cada tabla o figura se coloca la nota de procedencia en el formato aplicable. Se identifica la fuente de una reproducción o adaptación y se indica la procedencia de los datos de una elaboración propia."
+            }
+          ]
+        },
+        {
+          "id": "tablas_figuras.texto_alternativo",
+          "titulo": "Texto alternativo",
+          "ayuda": "Agrega una descripción equivalente a cada imagen.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Cada imagen lleva texto alternativo que comunica su contenido o función en contexto. Cuando el formato carece de un campo de accesibilidad, se adjunta una descripción equivalente."
+            }
+          ]
+        },
+        {
+          "id": "tablas_figuras.ejes_y_unidades",
+          "titulo": "Ejes y unidades",
+          "ayuda": "Etiqueta los ejes y las unidades de tus gráficos.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Cada eje de un gráfico se etiqueta con su variable y su unidad cuando corresponda. Las escalas y las series se identifican de forma legible."
+            }
+          ]
+        },
+        {
+          "id": "tablas_figuras.datos_verificables",
+          "titulo": "Datos verificables en tablas",
+          "ayuda": "Llena tus tablas con datos respaldados e identifica los valores faltantes.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.sin_inventar_fuentes",
+            "tablas_figuras.fuente_debajo"
+          ],
+          "reglas": [
+            {
+              "texto": "Cada dato de la tabla se coteja con una fuente o cálculo documentado. Los valores faltantes se marcan como no disponibles y se excluyen las cifras inventadas."
+            }
+          ]
+        },
+        {
+          "id": "tablas_figuras.licencia_imagenes",
+          "titulo": "Licencia o permiso de imágenes",
+          "ayuda": "Comprueba si puedes incluir las imágenes y qué atribución debes darles.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Antes de incorporar una imagen se comprueba que su licencia permita el uso previsto o que se cuente con el permiso correspondiente. Se registra la atribución exigida."
+            }
+          ]
+        },
+        {
+          "id": "tablas_figuras.ecuaciones_numeradas",
+          "titulo": "Ecuaciones numeradas",
+          "ayuda": "Identifica las ecuaciones para citarlas desde el texto.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Las ecuaciones presentadas en bloques se numeran según la norma o la plantilla. Se comprueba que cada remisión señale la ecuación correcta."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tests_examenes",
+      "titulo": "Tests y exámenes",
+      "descripcion": "Configura el tipo de preguntas y la forma de corregir una evaluación.",
+      "icono": "quiz",
+      "seccion": "tests_examenes",
+      "orden": 300,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "tests_examenes.tipos_pregunta",
+          "titulo": "Tipos de pregunta",
+          "ayuda": "Combina los formatos de pregunta que quieres usar.",
+          "tipo": "multiple",
+          "valores": [
+            {
+              "id": "opcion_multiple",
+              "titulo": "Opción múltiple",
+              "ayuda": "Ofrece alternativas y aclara cuántas respuestas se pueden elegir.",
+              "reglas": [
+                {
+                  "texto": "Cada pregunta de opción múltiple indica cuántas respuestas se pueden marcar. Los distractores son plausibles y se distinguen por el contenido evaluado."
+                }
+              ]
+            },
+            {
+              "id": "verdadero_falso",
+              "titulo": "Verdadero o falso",
+              "ayuda": "Evalúa una afirmación inequívoca en cada ítem.",
+              "reglas": [
+                {
+                  "texto": "Cada ítem de verdadero o falso contiene una sola afirmación comprobable y evita juntar proposiciones con respuestas distintas."
+                }
+              ]
+            },
+            {
+              "id": "respuesta_corta",
+              "titulo": "Respuesta corta",
+              "ayuda": "Pide una respuesta breve con una extensión o unidad definida.",
+              "reglas": [
+                {
+                  "texto": "Cada pregunta de respuesta corta especifica la forma de la respuesta esperada. La pauta registra las variantes equivalentes que se aceptan."
+                }
+              ]
+            },
+            {
+              "id": "desarrollo",
+              "titulo": "Desarrollo",
+              "ayuda": "Pide un razonamiento explicado y señala qué formato debe tener.",
+              "reglas": [
+                {
+                  "texto": "Cada pregunta de desarrollo define la tarea, la evidencia esperada y el alcance de la respuesta."
+                }
+              ]
+            },
+            {
+              "id": "relacionar",
+              "titulo": "Relacionar",
+              "ayuda": "Plantea asociaciones entre dos listas y explica cómo deben hacerse.",
+              "reglas": [
+                {
+                  "texto": "Las consignas de relación separan los elementos en dos listas e indican si las opciones pueden repetirse o quedar sin usar."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tests_examenes.dificultad",
+          "titulo": "Nivel de dificultad",
+          "ayuda": "Elige el tipo de esfuerzo que pedirán tus preguntas.",
+          "tipo": "unica",
+          "valores": [
+            {
+              "id": "basico",
+              "titulo": "Básico",
+              "ayuda": "Evalúa reconocimiento y comprensión de conceptos.",
+              "reglas": [
+                {
+                  "texto": "Las preguntas piden identificar, explicar o aplicar directamente conceptos ya practicados."
+                }
+              ]
+            },
+            {
+              "id": "intermedio",
+              "titulo": "Intermedio",
+              "ayuda": "Pide aplicar y relacionar conceptos en casos concretos.",
+              "reglas": [
+                {
+                  "texto": "Las preguntas plantean casos donde se aplican conceptos y se justifican relaciones o decisiones."
+                }
+              ]
+            },
+            {
+              "id": "avanzado",
+              "titulo": "Avanzado",
+              "ayuda": "Pide evaluar alternativas y justificar decisiones en casos nuevos.",
+              "reglas": [
+                {
+                  "texto": "Las preguntas exigen integrar conceptos, evaluar alternativas y justificar una decisión frente a un caso nuevo."
+                }
+              ]
+            },
+            {
+              "id": "gradual",
+              "titulo": "Gradual",
+              "ayuda": "Combina preguntas con dificultad creciente.",
+              "reglas": [
+                {
+                  "texto": "La evaluación empieza con preguntas de comprensión, continúa con aplicación guiada y cierra con problemas de integración y justificación."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tests_examenes.clave_explicada",
+          "titulo": "Clave de respuestas explicada",
+          "ayuda": "Prepara una clave aparte y explica por qué cada respuesta es válida.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se entrega una clave separada de las consignas. Por cada pregunta se indica la respuesta o solución esperada y el criterio que la justifica."
+            }
+          ]
+        },
+        {
+          "id": "tests_examenes.rubrica",
+          "titulo": "Rúbrica de corrección",
+          "ayuda": "Define cómo puntuar y cuándo dar crédito parcial.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "La rúbrica desglosa los criterios, los puntajes y las condiciones para otorgar crédito parcial. La suma de los puntajes coincide con el total anunciado."
+            }
+          ]
+        },
+        {
+          "id": "tests_examenes.cantidad_preguntas",
+          "titulo": "Cantidad de preguntas",
+          "ayuda": "Indica cuántas preguntas quieres incluir en total.",
+          "tipo": "numero",
+          "avanzada": true,
+          "minimo": 1,
+          "maximo": 200,
+          "paso": 1,
+          "reglas": [
+            {
+              "texto": "La evaluación contiene {{valor}} preguntas numeradas. Se comprueba que la clave cubra ese mismo conjunto cuando se solicite."
+            }
+          ]
+        },
+        {
+          "id": "tests_examenes.alinear_objetivos",
+          "titulo": "Objetivos de aprendizaje",
+          "ayuda": "Vincula cada pregunta con lo que quieres evaluar.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Cada pregunta se asigna a un objetivo de aprendizaje y al desempeño observable que exige. Antes de entregar, se comprueba la cobertura de los objetivos indicados."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "redaccion_natural",
+      "titulo": "Redacción natural",
+      "descripcion": "Edita el ritmo, el vocabulario y la voz para que el texto se lea con claridad.",
+      "icono": "draw",
+      "seccion": "redaccion_natural",
+      "orden": 310,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "redaccion_natural.ritmo_variado",
+          "titulo": "Ritmo y enumeraciones",
+          "ayuda": "Varía la longitud de tus oraciones y enumera solo los elementos que aportan.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se alternan oraciones breves y extensas según la idea que desarrollan. Las enumeraciones incluyen los elementos necesarios, con independencia de su número."
+            }
+          ]
+        },
+        {
+          "id": "redaccion_natural.ir_al_contenido",
+          "titulo": "Prosa directa",
+          "ayuda": "Empieza cada párrafo con información que le sirva a quien lee.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Los párrafos empiezan con la idea, el dato o la acción que desarrollan. Se eliminan los anuncios y fórmulas de relleno como «Es importante destacar»."
+            }
+          ]
+        },
+        {
+          "id": "redaccion_natural.enfasis_y_listas",
+          "titulo": "Énfasis y listas",
+          "ayuda": "Reserva las rayas, las negritas y las listas para cuando ayuden a leer.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Las rayas y las negritas se reservan para incisos y énfasis necesarios. Las ideas continuas se redactan en prosa y se omiten los encabezados en línea que repiten el contenido de una viñeta."
+            }
+          ]
+        },
+        {
+          "id": "redaccion_natural.tono_y_cierre",
+          "titulo": "Tono y cierre",
+          "ayuda": "Mantén un tono adecuado a tu audiencia y cierra con algo concreto.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "El texto mantiene un trato profesional y prescinde de elogios y fórmulas de cortesía ajenas al documento. El cierre recupera un resultado, un límite o una acción pertinente al propósito."
+            }
+          ]
+        },
+        {
+          "id": "redaccion_natural.atribuciones_concretas",
+          "titulo": "Atribuciones concretas",
+          "ayuda": "Identifica quién hizo la afirmación y dónde puedes verificarla.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.sin_inventar_fuentes"
+          ],
+          "reglas": [
+            {
+              "texto": "Las afirmaciones atribuidas identifican a la persona o entidad y el documento donde constan. Las atribuciones vagas se reformulan con una fuente comprobada o se retiran."
+            }
+          ]
+        },
+        {
+          "id": "redaccion_natural.vocabulario_preciso",
+          "titulo": "Vocabulario preciso",
+          "ayuda": "Usa palabras claras y conserva los términos técnicos que tu tema necesita.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se eligen verbos y sustantivos que nombren acciones y hechos concretos. Los calificativos se mantienen cuando describen un rasgo comprobable."
+            }
+          ]
+        },
+        {
+          "id": "redaccion_natural.muestra_de_voz",
+          "titulo": "Muestra de tu voz",
+          "ayuda": "Pega un fragmento propio para ajustar el registro, el ritmo y el vocabulario a tu forma de escribir.",
+          "tipo": "texto",
+          "avanzada": true,
+          "ejemplo": "El primer registro se hizo en mayo. En junio repetimos la medición con el mismo instrumento.",
+          "sugerencias": [
+            "El análisis tuvo dos etapas. Aquí se explica la primera.",
+            "La revisión empezó en mayo. Solo se usaron actas públicas."
+          ],
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "El registro, el ritmo y el vocabulario se ajustan a la muestra de escritura («{{valor}}»). Se mantienen el contenido, el sentido y las atribuciones del documento editado."
+            }
+          ]
+        },
+        {
+          "id": "redaccion_natural.pasada_final",
+          "titulo": "Pasada final de redacción",
+          "ayuda": "Relee el texto completo para detectar repeticiones, relleno y cambios de tono.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Se relee el texto de principio a fin para revisar ritmo, relleno, énfasis, atribuciones, registro y cierre. Se cotejan los pasajes editados con el borrador para preservar su sentido."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "integridad_academica",
+      "titulo": "Integridad académica",
+      "descripcion": "Atribuye la evidencia, aplica las pautas de la institución y declara el uso de IA cuando corresponda.",
+      "icono": "gavel",
+      "seccion": "integridad_academica",
+      "orden": 320,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "integridad_academica.sin_inventar_fuentes",
+          "titulo": "Fuentes, citas, datos y DOI verificables",
+          "ayuda": "Usa fuentes comprobadas y marca los datos que todavía te falte verificar.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Se comprueban las fuentes, citas, datos y DOI. Se excluye lo inventado y se indica qué queda por verificar."
+            }
+          ]
+        },
+        {
+          "id": "integridad_academica.citar_y_parafrasear",
+          "titulo": "Citar al reproducir y parafrasear",
+          "ayuda": "Cita la fuente de cada idea, dato o fragmento que tomes de otra obra.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Cada idea, dato, imagen o fragmento tomado de otra obra se atribuye en el lugar donde se utiliza. Las citas textuales se delimitan como tales y las paráfrasis se redactan con palabras propias y conservan la cita."
+            }
+          ]
+        },
+        {
+          "id": "integridad_academica.aporte_propio",
+          "titulo": "Aporte propio y ajeno",
+          "ayuda": "Deja claro qué análisis hiciste y qué hallazgos tomaste de fuentes.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se distingue el análisis propio de los datos, argumentos o interpretaciones de terceros mediante atribuciones junto a cada aporte ajeno."
+            }
+          ]
+        },
+        {
+          "id": "integridad_academica.declarar_uso_ia",
+          "titulo": "Declarar el uso de IA cuando se exija",
+          "ayuda": "Incluye una declaración cuando la institución, la cátedra o la revista te la pida.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Se declara el uso de IA cuando lo exija la institución, la cátedra o la revista. Se indican las herramientas y tareas en el lugar y con el detalle exigidos."
+            }
+          ]
+        },
+        {
+          "id": "integridad_academica.pautas_institucion",
+          "titulo": "Pautas de la institución",
+          "ayuda": "Indica la ruta o el enlace a la pauta, o pega los requisitos que te dieron.",
+          "tipo": "texto",
+          "avanzada": true,
+          "ejemplo": "docs/reglamento_trabajo_final.pdf",
+          "sugerencias": [
+            "Consigna de la cátedra adjunta",
+            "Guía para autores de la revista adjunta",
+            "Reglamento de tesis adjunto"
+          ],
+          "reglas": [
+            {
+              "texto": "Se verifican los requisitos aplicables en la pauta indicada («{{valor}}»). Su cumplimiento se comprueba en la revisión previa a la entrega."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "revision_texto",
+      "titulo": "Revisión del texto",
+      "descripcion": "Comprueba el idioma, los datos y la maquetación antes de entregar.",
+      "icono": "spellcheck",
+      "seccion": "revision_texto",
+      "orden": 330,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "revision_texto.ortografia_y_gramatica",
+          "titulo": "Ortografía y gramática",
+          "ayuda": "Corrige ortografía y gramática en la variante de idioma que elijas.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se revisan ortografía, concordancia y puntuación según la variante elegida o, si no se indicó, la del texto de origen."
+            }
+          ]
+        },
+        {
+          "id": "revision_texto.coherencia_terminos",
+          "titulo": "Coherencia de términos",
+          "ayuda": "Usa los mismos nombres, siglas y definiciones en todo tu documento.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se unifican los términos para cada concepto y se define cada sigla en su primera aparición cuando la norma lo permite."
+            }
+          ]
+        },
+        {
+          "id": "revision_texto.cifras_y_fechas",
+          "titulo": "Comprobación de cifras y fechas",
+          "ayuda": "Coteja cifras y fechas con tus fuentes y entre secciones.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se cotejan cifras, unidades y fechas con sus fuentes y con las apariciones correspondientes en el texto, las tablas y las figuras."
+            }
+          ]
+        },
+        {
+          "id": "revision_texto.consistencia_formato",
+          "titulo": "Consistencia de formato",
+          "ayuda": "Comprueba que títulos, listas y referencias tengan un formato uniforme.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se cotejan jerarquías, listas, saltos de página, tablas y referencias con la plantilla aplicable y se corrigen las diferencias injustificadas."
+            }
+          ]
+        },
+        {
+          "id": "revision_texto.lectura_completa",
+          "titulo": "Lectura final completa",
+          "ayuda": "Lee la versión que vas a entregar para comprobar que quede completa.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se lee de principio a fin la versión preparada para entregar y se comprueban los enlaces, remisiones y secciones que se mencionan en el texto."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formato_documento",
+      "titulo": "Formato del archivo",
+      "descripcion": "Elige el formato de entrega y ajusta idioma y maquetación a los requisitos del documento.",
+      "icono": "article",
+      "seccion": "formato_documento",
+      "orden": 340,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "formato_documento.salida",
+          "titulo": "Formato de salida",
+          "ayuda": "Elige el tipo de archivo o documento que quieres recibir.",
+          "tipo": "unica",
+          "valores": [
+            {
+              "id": "docx",
+              "titulo": "Word (.docx)",
+              "ayuda": "Recibe un archivo editable de Word.",
+              "reglas": [
+                {
+                  "texto": "Se prepara un archivo .docx editable y se usan estilos de párrafo para la jerarquía de títulos y el cuerpo del texto."
+                }
+              ]
+            },
+            {
+              "id": "pdf",
+              "titulo": "PDF",
+              "ayuda": "Recibe una versión paginada para leer o imprimir.",
+              "reglas": [
+                {
+                  "texto": "Se exporta un PDF y se comprueba que el texto, las tablas y las imágenes sean legibles en la versión paginada."
+                }
+              ]
+            },
+            {
+              "id": "latex",
+              "titulo": "LaTeX",
+              "ayuda": "Recibe fuentes .tex con los archivos necesarios para compilar.",
+              "reglas": [
+                {
+                  "texto": "Se entrega el archivo .tex con las dependencias del documento, incluidas la bibliografía y las figuras cuando existan. Se documenta el compilador que usa la plantilla."
+                }
+              ]
+            },
+            {
+              "id": "google_docs",
+              "titulo": "Google Docs",
+              "ayuda": "Prepara una versión editable en Google Docs o lista para importarla.",
+              "reglas": [
+                {
+                  "texto": "Se prepara el documento en Google Docs si se dispone de acceso autorizado. Si no, se entrega un .docx importable y se identifican los elementos que conviene revisar después de importarlo."
+                }
+              ]
+            },
+            {
+              "id": "markdown",
+              "titulo": "Markdown",
+              "ayuda": "Recibe el texto en Markdown con títulos, listas y enlaces legibles.",
+              "reglas": [
+                {
+                  "texto": "Se entrega un archivo .md con jerarquía de encabezados y enlaces a los recursos incluidos. Se comprueba que su estructura se lea en la vista renderizada."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "formato_documento.pagina_y_tipografia",
+          "titulo": "Página y tipografía",
+          "ayuda": "Aplica el tamaño de página y las fuentes que pide tu norma o plantilla.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Si la salida admite maquetación, se ajustan el tamaño y la orientación de página, la paginación y la tipografía a la norma o plantilla aplicable."
+            }
+          ]
+        },
+        {
+          "id": "formato_documento.interlineado_y_margenes",
+          "titulo": "Interlineado y márgenes",
+          "ayuda": "Aplica el espaciado y los márgenes definidos para tu entrega.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Si la salida admite maquetación, se comprueban el interlineado, el espaciado de párrafos y los márgenes según la norma o plantilla aplicable."
+            }
+          ]
+        },
+        {
+          "id": "formato_documento.idioma_variante",
+          "titulo": "Idioma y variante del documento",
+          "ayuda": "Elige el idioma y la variante que quieres usar en el documento.",
+          "tipo": "unica",
+          "valores": [
+            {
+              "id": "es_neutro",
+              "titulo": "Español neutro",
+              "ayuda": "Usa español con vocabulario comprensible en distintos países.",
+              "reglas": [
+                {
+                  "texto": "El documento se redacta en español neutro y se conservan las denominaciones oficiales y las citas en su forma original."
+                }
+              ]
+            },
+            {
+              "id": "es_latinoamerica",
+              "titulo": "Español de América Latina",
+              "ayuda": "Aplica el uso latinoamericano que corresponda a tus lectores.",
+              "reglas": [
+                {
+                  "texto": "Se emplea la variante latinoamericana indicada para el documento y se mantiene de forma uniforme su vocabulario regional."
+                }
+              ]
+            },
+            {
+              "id": "es_espana",
+              "titulo": "Español de España",
+              "ayuda": "Aplica el vocabulario y las convenciones del español de España.",
+              "reglas": [
+                {
+                  "texto": "Se aplica el español de España en el vocabulario, el tratamiento y la revisión ortográfica del texto."
+                }
+              ]
+            },
+            {
+              "id": "en_us",
+              "titulo": "Inglés estadounidense",
+              "ayuda": "Usa la ortografía y las convenciones del inglés estadounidense.",
+              "reglas": [
+                {
+                  "texto": "El documento se redacta en inglés estadounidense con la ortografía y la puntuación propias de esa variante."
+                }
+              ]
+            },
+            {
+              "id": "en_gb",
+              "titulo": "Inglés británico",
+              "ayuda": "Usa la ortografía y las convenciones del inglés británico.",
+              "reglas": [
+                {
+                  "texto": "El documento se redacta en inglés británico con la ortografía y la puntuación propias de esa variante."
+                }
+              ]
+            },
+            {
+              "id": "indicado",
+              "titulo": "Idioma y variante de la consigna",
+              "ayuda": "Usa el idioma y la variante que te indiquen en la consigna.",
+              "reglas": [
+                {
+                  "texto": "Se redacta en el idioma y la variante indicados en la consigna y se preservan las excepciones solicitadas para secciones concretas."
+                }
+              ]
+            }
+          ]
+        }
       ]
     },
     {
@@ -3116,7 +4606,7 @@
       "descripcion": "Da a las indicaciones que agregues el mismo lugar que a las del catálogo.",
       "icono": "edit_note",
       "seccion": "propias",
-      "orden": 250,
+      "orden": 350,
       "opciones": [
         {
           "id": "propias.nota",
@@ -3184,7 +4674,8 @@
             "propias.delimitar_aplicacion"
           ]
         }
-      ]
+      ],
+      "categoria": "general"
     }
   ],
   "objetivos": [
@@ -3213,7 +4704,8 @@
         "consumo.limite_agentes_por_tarea": 6,
         "delegacion.informe_maximo_lineas": 8,
         "formato.largo": "breve"
-      }
+      },
+      "categoria": "general"
     },
     {
       "id": "precision",
@@ -3241,7 +4733,8 @@
         "errores.buscar_causa_raiz": true,
         "formato.rutas_con_linea": true,
         "investigacion.hechos_y_supuestos": true
-      }
+      },
+      "categoria": "programacion"
     },
     {
       "id": "rapidez",
@@ -3265,7 +4758,8 @@
         "codigo.cambio_minimo": true,
         "comunicacion.avisar_espera_larga": true,
         "formato.largo": "minimo"
-      }
+      },
+      "categoria": "general"
     },
     {
       "id": "equilibrado",
@@ -3287,7 +4781,8 @@
         "planificacion.criterio_de_terminado": true,
         "codigo.convenciones_del_proyecto": true,
         "formato.largo": "breve"
-      }
+      },
+      "categoria": "general"
     },
     {
       "id": "aprender",
@@ -3308,7 +4803,8 @@
         "investigacion.hechos_y_supuestos": true,
         "preguntas.opciones_con_recomendacion": true,
         "documentacion.ejemplos_de_uso": true
-      }
+      },
+      "categoria": "general"
     },
     {
       "id": "director_ayudantes",
@@ -3354,7 +4850,240 @@
       },
       "herramientas": [
         "codex"
-      ]
+      ],
+      "categoria": "programacion"
+    },
+    {
+      "id": "depurar_error",
+      "titulo": "Depurar un error",
+      "descripcion": "Reproduce el fallo, contrasta hipótesis y deja una prueba que cubra la corrección.",
+      "icono": "bug_report",
+      "categoria": "programacion",
+      "selecciones": {
+        "errores.reproducir_antes": true,
+        "errores.leer_mensaje_completo": true,
+        "errores.buscar_causa_raiz": true,
+        "errores.no_silenciar_fallos": true,
+        "errores.una_hipotesis_por_vez": true,
+        "errores.prueba_que_reproduce": true,
+        "calidad.prueba_dos_direcciones": true,
+        "calidad.mostrar_resultado_pruebas": true
+      }
+    },
+    {
+      "id": "refactor_seguro",
+      "titulo": "Refactor seguro",
+      "descripcion": "Comprueba el comportamiento antes y después de reorganizar el código y mantén acotado el alcance.",
+      "icono": "code",
+      "categoria": "programacion",
+      "selecciones": {
+        "planificacion.criterio_de_terminado": true,
+        "codigo.convenciones_del_proyecto": true,
+        "codigo.sin_refactor_fuera_de_alcance": true,
+        "calidad.estado_base_de_pruebas": true,
+        "calidad.prueba_dos_direcciones": true,
+        "calidad.casos_limite": true,
+        "calidad.mostrar_resultado_pruebas": true
+      }
+    },
+    {
+      "id": "prototipo_rapido",
+      "titulo": "Prototipo rápido",
+      "descripcion": "Prepara una versión pequeña para probar la idea con un criterio claro de aceptación.",
+      "icono": "speed",
+      "categoria": "programacion",
+      "selecciones": {
+        "identidad.objetivo_principal": "velocidad",
+        "planificacion.criterio_de_terminado": true,
+        "codigo.cambio_minimo": true,
+        "dependencias.preferir_estandar": true,
+        "calidad.verificacion_proporcional": true,
+        "comunicacion.pendientes_accionables": true
+      }
+    },
+    {
+      "id": "revision_codigo",
+      "titulo": "Revisión de código",
+      "descripcion": "Busca fallos en el cambio, confirma los hallazgos y señala dónde comprobarlos.",
+      "icono": "verified",
+      "categoria": "programacion",
+      "selecciones": {
+        "calidad.revision_adversarial": true,
+        "calidad.verificar_hallazgos": true,
+        "calidad.casos_limite": true,
+        "comunicacion.citar_alcance_revisado": true,
+        "comunicacion.que_decir_al_entregar": [
+          "hallazgos",
+          "resumen"
+        ],
+        "formato.rutas_con_linea": true
+      }
+    },
+    {
+      "id": "proyecto_nuevo_ordenado",
+      "titulo": "Proyecto nuevo ordenado",
+      "descripcion": "Define un plan de arranque, fija las dependencias y documenta cómo reproducir el entorno.",
+      "icono": "build",
+      "categoria": "programacion",
+      "selecciones": {
+        "planificacion.plan_antes_de_cambiar": true,
+        "planificacion.criterio_de_terminado": true,
+        "planificacion.dividir_en_tandas": true,
+        "dependencias.consultar_nuevas": true,
+        "dependencias.fijar_versiones": true,
+        "dependencias.reproducir_con_un_comando": true,
+        "documentacion.decisiones_con_motivo": true,
+        "documentacion.ejemplos_de_uso": true
+      }
+    },
+    {
+      "id": "tesis_apa",
+      "titulo": "Tesis en APA",
+      "descripcion": "Prepara una tesis con estructura académica, citas APA y una revisión de la evidencia.",
+      "icono": "school",
+      "categoria": "documentos",
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "tipo_documento.tipos": [
+          "tesis"
+        ],
+        "citas.norma": "apa",
+        "citas.edicion": "ultima",
+        "citas.correspondencia": true,
+        "enfoque_investigacion.pregunta_e_hipotesis": true,
+        "enfoque_investigacion.limitaciones": true,
+        "integridad_academica.citar_y_parafrasear": true,
+        "integridad_academica.aporte_propio": true
+      }
+    },
+    {
+      "id": "articulo_cientifico",
+      "titulo": "Artículo científico",
+      "descripcion": "Prepara un manuscrito que siga las instrucciones de la revista y haga visibles el método y los hallazgos.",
+      "icono": "science",
+      "categoria": "documentos",
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "tipo_documento.tipos": [
+          "articulo_cientifico"
+        ],
+        "estructura_documento.partes": [
+          "resumen",
+          "palabras_clave",
+          "introduccion",
+          "metodologia",
+          "resultados",
+          "discusion",
+          "referencias"
+        ],
+        "citas.edicion": "ultima",
+        "citas.correspondencia": true,
+        "enfoque_investigacion.limitaciones": true,
+        "integridad_academica.citar_y_parafrasear": true,
+        "revision_texto.cifras_y_fechas": true
+      }
+    },
+    {
+      "id": "informe_tecnico",
+      "titulo": "Informe técnico",
+      "descripcion": "Documenta el método, las condiciones de ejecución, los hallazgos y las recomendaciones respaldadas.",
+      "icono": "description",
+      "categoria": "documentos",
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "tipo_documento.tipos": [
+          "informe_tecnico"
+        ],
+        "estructura_documento.partes": [
+          "introduccion",
+          "metodologia",
+          "resultados",
+          "conclusiones",
+          "recomendaciones",
+          "referencias"
+        ],
+        "citas.edicion": "ultima",
+        "integridad_academica.citar_y_parafrasear": true,
+        "tablas_figuras.datos_verificables": true,
+        "tablas_figuras.fuente_debajo": true,
+        "revision_texto.cifras_y_fechas": true
+      }
+    },
+    {
+      "id": "test_o_examen",
+      "titulo": "Test o examen",
+      "descripcion": "Prepara preguntas alineadas con el aprendizaje y separa las consignas de la pauta de corrección.",
+      "icono": "quiz",
+      "categoria": "documentos",
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "tipo_documento.tipos": [
+          "test_examen"
+        ],
+        "tests_examenes.alinear_objetivos": true,
+        "tests_examenes.clave_explicada": true,
+        "tests_examenes.rubrica": true,
+        "revision_texto.lectura_completa": true
+      }
+    },
+    {
+      "id": "investigacion_con_fuentes",
+      "titulo": "Investigación con fuentes",
+      "descripcion": "Identifica fuentes comprobables, discrimina hechos de supuestos y documenta los límites de la investigación.",
+      "icono": "travel_explore",
+      "categoria": "documentos",
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "tipo_documento.tipos": [
+          "informe_investigacion"
+        ],
+        "citas.edicion": "ultima",
+        "investigacion.citar_cada_dato": true,
+        "investigacion.preferir_oficial": true,
+        "investigacion.hechos_y_supuestos": true,
+        "investigacion.fecha_de_consulta": true,
+        "enfoque_investigacion.limitaciones": true,
+        "integridad_academica.aporte_propio": true
+      }
+    },
+    {
+      "id": "escritura_natural_y_clara",
+      "titulo": "Escritura natural y clara",
+      "descripcion": "Ajusta el ritmo y el vocabulario, elimina el relleno y conserva el sentido y las atribuciones.",
+      "icono": "draw",
+      "categoria": "documentos",
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "redaccion_natural.ritmo_variado": true,
+        "redaccion_natural.ir_al_contenido": true,
+        "redaccion_natural.enfasis_y_listas": true,
+        "redaccion_natural.tono_y_cierre": true,
+        "redaccion_natural.atribuciones_concretas": true,
+        "redaccion_natural.vocabulario_preciso": true,
+        "redaccion_natural.pasada_final": true,
+        "integridad_academica.declarar_uso_ia": true,
+        "revision_texto.ortografia_y_gramatica": true
+      }
+    },
+    {
+      "id": "documentacion_de_sistema",
+      "titulo": "Documentación de un sistema",
+      "descripcion": "Prepara una guía que siga el comportamiento del sistema y permita comprobar cada procedimiento.",
+      "icono": "menu_book",
+      "categoria": "documentos",
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "tipo_documento.tipos": [
+          "manual_guia"
+        ],
+        "tipo_documento.audiencia": true,
+        "tipo_documento.proposito_y_alcance": true,
+        "documentacion.actualizar_afectada": true,
+        "documentacion.ejemplos_de_uso": true,
+        "documentacion.decisiones_con_motivo": true,
+        "revision_texto.coherencia_terminos": true,
+        "revision_texto.lectura_completa": true
+      }
     }
   ],
   "plantillas": [
@@ -3903,6 +5632,186 @@
         "calidad.verificar_hallazgos": true,
         "calidad.prueba_dos_direcciones": true,
         "calidad.mostrar_resultado_pruebas": true
+      }
+    },
+    {
+      "id": "tesis_apa",
+      "titulo": "Tesis en APA",
+      "descripcion": "Prepara una tesis editable con APA vigente, enfoque descriptivo inicial y revisión de fuentes, tablas y figuras.",
+      "destinoPrincipal": "generico",
+      "objetivos": [
+        "tesis_apa"
+      ],
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "tipo_documento.tipos": [
+          "tesis"
+        ],
+        "citas.norma": "apa",
+        "citas.edicion": "ultima",
+        "citas.correspondencia": true,
+        "enfoque_investigacion.pregunta_e_hipotesis": true,
+        "enfoque_investigacion.limitaciones": true,
+        "integridad_academica.citar_y_parafrasear": true,
+        "integridad_academica.aporte_propio": true,
+        "enfoque_investigacion.enfoque": "descriptivo",
+        "enfoque_investigacion.muestra_y_criterios": true,
+        "estructura_documento.partes": [
+          "portada",
+          "resumen",
+          "abstract",
+          "palabras_clave",
+          "indice",
+          "introduccion",
+          "marco_teorico",
+          "metodologia",
+          "resultados",
+          "discusion",
+          "conclusiones",
+          "recomendaciones",
+          "referencias",
+          "anexos"
+        ],
+        "estructura_documento.orden_de_partes": true,
+        "citas.doi_o_enlace": true,
+        "citas.orden_y_sangria": true,
+        "tablas_figuras.numero_y_titulo": true,
+        "tablas_figuras.fuente_debajo": true,
+        "tablas_figuras.texto_alternativo": true,
+        "tablas_figuras.ejes_y_unidades": true,
+        "tablas_figuras.datos_verificables": true,
+        "tablas_figuras.licencia_imagenes": true,
+        "tablas_figuras.ecuaciones_numeradas": true,
+        "integridad_academica.declarar_uso_ia": true,
+        "tipo_documento.requisitos_entrega": true,
+        "revision_texto.ortografia_y_gramatica": true,
+        "revision_texto.coherencia_terminos": true,
+        "revision_texto.cifras_y_fechas": true,
+        "revision_texto.consistencia_formato": true,
+        "revision_texto.lectura_completa": true,
+        "formato_documento.salida": "docx",
+        "formato_documento.pagina_y_tipografia": true,
+        "formato_documento.interlineado_y_margenes": true
+      }
+    },
+    {
+      "id": "articulo_cientifico",
+      "titulo": "Artículo científico",
+      "descripcion": "Organiza un manuscrito empírico y ajusta la citación y la maquetación a lo que pide la revista.",
+      "destinoPrincipal": "generico",
+      "objetivos": [
+        "articulo_cientifico"
+      ],
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "tipo_documento.tipos": [
+          "articulo_cientifico"
+        ],
+        "estructura_documento.partes": [
+          "resumen",
+          "palabras_clave",
+          "introduccion",
+          "metodologia",
+          "resultados",
+          "discusion",
+          "referencias"
+        ],
+        "citas.edicion": "ultima",
+        "citas.correspondencia": true,
+        "enfoque_investigacion.limitaciones": true,
+        "integridad_academica.citar_y_parafrasear": true,
+        "revision_texto.cifras_y_fechas": true,
+        "tipo_documento.requisitos_entrega": true,
+        "enfoque_investigacion.pregunta_e_hipotesis": true,
+        "estructura_documento.orden_de_partes": true,
+        "citas.doi_o_enlace": true,
+        "tablas_figuras.numero_y_titulo": true,
+        "tablas_figuras.fuente_debajo": true,
+        "tablas_figuras.texto_alternativo": true,
+        "tablas_figuras.datos_verificables": true,
+        "integridad_academica.aporte_propio": true,
+        "integridad_academica.declarar_uso_ia": true,
+        "revision_texto.ortografia_y_gramatica": true,
+        "revision_texto.coherencia_terminos": true,
+        "revision_texto.consistencia_formato": true,
+        "revision_texto.lectura_completa": true,
+        "formato_documento.pagina_y_tipografia": true,
+        "formato_documento.interlineado_y_margenes": true
+      }
+    },
+    {
+      "id": "informe_tecnico",
+      "titulo": "Informe técnico",
+      "descripcion": "Entrega un PDF con el procedimiento, los resultados y las recomendaciones trazables a la evidencia.",
+      "destinoPrincipal": "generico",
+      "objetivos": [
+        "informe_tecnico"
+      ],
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "tipo_documento.tipos": [
+          "informe_tecnico"
+        ],
+        "estructura_documento.partes": [
+          "resumen",
+          "introduccion",
+          "metodologia",
+          "resultados",
+          "conclusiones",
+          "recomendaciones",
+          "referencias",
+          "anexos"
+        ],
+        "citas.edicion": "ultima",
+        "integridad_academica.citar_y_parafrasear": true,
+        "tablas_figuras.datos_verificables": true,
+        "tablas_figuras.fuente_debajo": true,
+        "revision_texto.cifras_y_fechas": true,
+        "tipo_documento.audiencia": true,
+        "tipo_documento.proposito_y_alcance": true,
+        "estructura_documento.orden_de_partes": true,
+        "estructura_documento.numerar_titulos": true,
+        "tablas_figuras.numero_y_titulo": true,
+        "tablas_figuras.texto_alternativo": true,
+        "tablas_figuras.ejes_y_unidades": true,
+        "investigacion.hechos_y_supuestos": true,
+        "integridad_academica.declarar_uso_ia": true,
+        "revision_texto.ortografia_y_gramatica": true,
+        "revision_texto.coherencia_terminos": true,
+        "revision_texto.consistencia_formato": true,
+        "revision_texto.lectura_completa": true,
+        "formato_documento.salida": "pdf",
+        "entregables.comprobar_apertura": true
+      }
+    },
+    {
+      "id": "examen",
+      "titulo": "Examen",
+      "descripcion": "Prepara una evaluación editable con veinte preguntas de dificultad gradual, clave separada y rúbrica.",
+      "destinoPrincipal": "generico",
+      "objetivos": [
+        "test_o_examen"
+      ],
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "tipo_documento.tipos": [
+          "test_examen"
+        ],
+        "tests_examenes.alinear_objetivos": true,
+        "tests_examenes.clave_explicada": true,
+        "tests_examenes.rubrica": true,
+        "revision_texto.lectura_completa": true,
+        "tests_examenes.tipos_pregunta": [
+          "opcion_multiple",
+          "respuesta_corta",
+          "desarrollo"
+        ],
+        "tests_examenes.dificultad": "gradual",
+        "tests_examenes.cantidad_preguntas": 20,
+        "integridad_academica.declarar_uso_ia": true,
+        "revision_texto.ortografia_y_gramatica": true,
+        "revision_texto.consistencia_formato": true,
+        "formato_documento.salida": "docx"
       }
     }
   ],
@@ -4827,6 +6736,29 @@
       "nombre": "Genérico",
       "descripcion": "Instrucciones para el lugar donde la IA lea sus reglas.",
       "archivoReglas": "prompt_de_sistema.md"
+    }
+  ],
+  "categorias": [
+    {
+      "id": "general",
+      "titulo": "General",
+      "descripcion": "Define cómo se organiza el trabajo y cómo se comunica la IA.",
+      "icono": "tune",
+      "orden": 10
+    },
+    {
+      "id": "programacion",
+      "titulo": "Programación",
+      "descripcion": "Configura el trabajo con código, pruebas, dependencias y control de versiones.",
+      "icono": "terminal",
+      "orden": 20
+    },
+    {
+      "id": "documentos",
+      "titulo": "Documentos y escritura",
+      "descripcion": "Configura la redacción, la investigación y la presentación de documentos.",
+      "icono": "article",
+      "orden": 30
     }
   ]
 }

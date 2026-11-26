@@ -21,10 +21,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,13 +39,16 @@ import ia.configurador.app.ui.componentes.TarjetaAviso
 import ia.configurador.app.ui.componentes.FilaInterruptor
 import ia.configurador.app.ui.componentes.FilaMultiple
 import ia.configurador.app.ui.componentes.FilaNumero
+import ia.configurador.app.ui.componentes.FilaPlegable
 import ia.configurador.app.ui.componentes.FilaTexto
 import ia.configurador.app.ui.componentes.FilaUnica
+import ia.configurador.app.ui.componentes.InsigniaConflictos
 import ia.configurador.app.ui.componentes.NivelObligacion
 import ia.configurador.app.ui.componentes.SeccionAvanzada
 import ia.configurador.app.ui.componentes.TarjetaModulo
 import ia.configurador.app.ui.componentes.ValorOpcionUi
 import ia.configurador.motor.modelo.Catalogo
+import ia.configurador.motor.modelo.Modulo
 import ia.configurador.motor.modelo.Obligacion
 import ia.configurador.motor.modelo.Opcion
 import ia.configurador.motor.modelo.Perfil
@@ -80,7 +85,7 @@ internal fun PasoModulos(
 ) {
     ConflictosYFaltantes(estado, acciones, activarReferencia, ir)
     val conflictos = estado.resuelta?.conflictos.orEmpty()
-    val idsConAvisos = buildSet {
+    val idsConProblemas = buildSet {
         conflictos.forEach {
             add(it.a.substringBefore('='))
             add(it.b.substringBefore('='))
@@ -89,63 +94,111 @@ internal fun PasoModulos(
             add(it.origen.substringBefore('='))
             add(it.referencia.substringBefore('='))
         }
+    }
+    val idsConAvisos = buildSet {
+        addAll(idsConProblemas)
         estado.sugerencias.forEach {
             add(it.origen.substringBefore('='))
             add(it.referencia.substringBefore('='))
         }
     }
-    val modulos = estado.catalogo.modulos.sortedBy { it.orden }
+    val modulos = remember(estado.catalogo) { estado.catalogo.modulos.sortedBy { it.orden } }
+    val activasPorModulo = modulos.associate { modulo ->
+        modulo.id to modulo.opciones.filter { opcionActiva(it, perfil.selecciones[it.id] ?: it.porDefecto) }
+    }
     val opcionEnfocada = (enfoque?.lugar as? LugarAviso.Opcion)?.opcionId
     val reglasEnfocadas = enfoque?.lugar == LugarAviso.Campo("reglasPropias")
     val prioridadesEnfocadas = enfoque?.lugar == LugarAviso.Campo("prioridades")
-    for ((indice, modulo) in modulos.withIndex()) {
-        key(modulo.id) {
-            val (avanzadas, basicas) = modulo.opciones.partition { it.avanzada }
-            val activas = modulo.opciones.filter { opcionActiva(it, perfil.selecciones[it.id] ?: it.porDefecto) }
-            val ids = modulo.opciones.map { it.id }.toSet()
-            val cantidadConflictos = conflictos.count { it.a.substringBefore('=') in ids || it.b.substringBefore('=') in ids }
-            var expandida by rememberSaveable { mutableStateOf(indice == 0) }
-            val enfocaModulo = enfoque?.takeIf {
-                opcionEnfocada in ids || (reglasEnfocadas && modulo.id == "propias") ||
-                    (prioridadesEnfocadas && modulo.id == "prioridades")
-            }
-            LaunchedEffect(enfocaModulo) { if (enfocaModulo != null) expandida = true }
-            val (expandidaAvanzada, cambiarExpansionAvanzada) = recordarExpansionAvanzada(
-                estado.modoAvanzado, revisionAvanzado, avanzadas.any { it.id in idsConAvisos },
-                forzar = enfoque?.takeIf { avanzadas.any { opcion -> opcion.id == opcionEnfocada } }?.numero,
-            )
-            TarjetaModulo(
-                titulo = if (modulo.id == "prioridades") "Qué manda ante un conflicto" else modulo.titulo,
-                descripcion = modulo.descripcion, icono = iconoCatalogo(modulo.icono),
-                opcionesActivas = activas.size,
-                cantidadConflictos = cantidadConflictos,
-                expandida = expandida, onCambioExpandida = { expandida = it },
-            ) {
-                basicas.forEach { opcion ->
-                    key(opcion.id) { OpcionConAviso(opcion, perfil, estado.modoAvanzado, acciones, enfoque) }
-                }
-                if (modulo.id == "propias") ReglasPropias(estado, perfil, acciones, enfoque)
-                if (modulo.id == "prioridades") OrdenPrioridades(perfil, acciones, enfoque)
-                if (avanzadas.isNotEmpty()) {
-                    SeccionAvanzada(
-                        descripcion = "Ajustes de umbrales, archivos y comandos.",
-                        cantidad = avanzadas.size,
-                        activas = activas.count { it.avanzada },
-                        expandida = expandidaAvanzada,
-                        onCambioExpandida = cambiarExpansionAvanzada,
-                    ) {
-                        avanzadas.forEach { opcion ->
-                            key(opcion.id) {
-                                OpcionConAviso(opcion, perfil, estado.modoAvanzado, acciones, enfoque) {
-                                    if (opcion.id == "terceros.lista") SkillsSubidas(estado, perfil, acciones)
+    val moduloEnfocado = when {
+        opcionEnfocada != null -> modulos.find { modulo -> modulo.opciones.any { it.id == opcionEnfocada } }?.id
+        reglasEnfocadas -> "propias"
+        prioridadesEnfocadas -> "prioridades"
+        else -> null
+    }
+    val primerModulo = modulos.firstOrNull()?.id
+    val mostrarModulos: @Composable (List<Modulo>) -> Unit = { lista ->
+        for (modulo in lista) {
+            key(modulo.id) {
+                val (avanzadas, basicas) = modulo.opciones.partition { it.avanzada }
+                val activas = activasPorModulo.getValue(modulo.id)
+                val ids = modulo.opciones.map { it.id }.toSet()
+                val cantidadConflictos = conflictos.count { it.a.substringBefore('=') in ids || it.b.substringBefore('=') in ids }
+                var expandida by rememberSaveable { mutableStateOf(modulo.id == primerModulo) }
+                val enfocaModulo = enfoque?.takeIf { modulo.id == moduloEnfocado }
+                LaunchedEffect(enfocaModulo) { if (enfocaModulo != null) expandida = true }
+                val (expandidaAvanzada, cambiarExpansionAvanzada) = recordarExpansionAvanzada(
+                    estado.modoAvanzado, revisionAvanzado, avanzadas.any { it.id in idsConAvisos },
+                    forzar = enfoque?.takeIf { avanzadas.any { opcion -> opcion.id == opcionEnfocada } }?.numero,
+                )
+                TarjetaModulo(
+                    titulo = if (modulo.id == "prioridades") "Qué manda ante un conflicto" else modulo.titulo,
+                    descripcion = modulo.descripcion, icono = iconoCatalogo(modulo.icono),
+                    opcionesActivas = activas.size,
+                    cantidadConflictos = cantidadConflictos,
+                    expandida = expandida, onCambioExpandida = { expandida = it },
+                ) {
+                    basicas.forEach { opcion ->
+                        key(opcion.id) { OpcionConAviso(opcion, perfil, estado.modoAvanzado, acciones, enfoque) }
+                    }
+                    if (modulo.id == "propias") ReglasPropias(estado, perfil, acciones, enfoque)
+                    if (modulo.id == "prioridades") OrdenPrioridades(perfil, acciones, enfoque)
+                    if (avanzadas.isNotEmpty()) {
+                        SeccionAvanzada(
+                            descripcion = "Ajustes de umbrales, archivos y comandos.",
+                            cantidad = avanzadas.size,
+                            activas = activas.count { it.avanzada },
+                            expandida = expandidaAvanzada,
+                            onCambioExpandida = cambiarExpansionAvanzada,
+                        ) {
+                            avanzadas.forEach { opcion ->
+                                key(opcion.id) {
+                                    OpcionConAviso(opcion, perfil, estado.modoAvanzado, acciones, enfoque) {
+                                        if (opcion.id == "terceros.lista") SkillsSubidas(estado, perfil, acciones)
+                                    }
                                 }
                             }
                         }
                     }
                 }
+                estado.sugerencias.filter { it.origen.substringBefore('=') in ids }.forEach { sugerencia ->
+                    AvisoSugerencia(estado.catalogo, sugerencia, acciones, activarReferencia, ir)
+                }
             }
-            estado.sugerencias.filter { it.origen.substringBefore('=') in ids }.forEach { sugerencia ->
-                AvisoSugerencia(estado.catalogo, sugerencia, acciones, activarReferencia, ir)
+        }
+    }
+    if (estado.catalogo.categorias.isEmpty()) {
+        mostrarModulos(modulos)
+    } else {
+        val grupos = remember(estado.catalogo) { estado.catalogo.agruparPorCategoria(modulos, Modulo::categoria) }
+        val estadoTarjetas = rememberSaveableStateHolder()
+        for ((categoria, lista) in grupos) {
+            key(categoria.id) {
+                val activas = lista.sumOf { activasPorModulo.getValue(it.id).size }
+                val ids = lista.flatMap { modulo -> modulo.opciones.map { it.id } }.toSet()
+                val cantidadConflictos = conflictos.count { it.a.substringBefore('=') in ids || it.b.substringBefore('=') in ids }
+                val abiertaInicialmente = activas > 0 || ids.any { it in idsConProblemas }
+                var abierta by rememberSaveable { mutableStateOf<Boolean?>(null) }
+                var ultimoEnfoque by rememberSaveable { mutableIntStateOf(0) }
+                val enfocaGrupo = enfoque?.takeIf { lista.any { modulo -> modulo.id == moduloEnfocado } }
+                LaunchedEffect(abiertaInicialmente, estado.calculando) {
+                    // La primera resolución puede llegar después de mostrar el paso.
+                    if (!estado.calculando && abierta == null) abierta = abiertaInicialmente
+                }
+                LaunchedEffect(enfocaGrupo) {
+                    if (enfocaGrupo != null && enfocaGrupo.numero != ultimoEnfoque) {
+                        abierta = true
+                        ultimoEnfoque = enfocaGrupo.numero
+                    }
+                }
+                val total = if (lista.size == 1) "1 módulo" else "${lista.size} módulos"
+                val opciones = if (activas == 1) "1 opción activa" else "$activas opciones activas"
+                FilaPlegable(
+                    titulo = categoria.titulo, resumen = "$total · $opciones",
+                    expandida = abierta ?: abiertaInicialmente, onCambio = { abierta = it },
+                    insignia = if (cantidadConflictos > 0) ({ InsigniaConflictos(cantidadConflictos) }) else null,
+                ) {
+                    estadoTarjetas.SaveableStateProvider(categoria.id) { mostrarModulos(lista) }
+                }
             }
         }
     }

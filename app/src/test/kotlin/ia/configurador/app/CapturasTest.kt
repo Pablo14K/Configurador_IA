@@ -5,12 +5,17 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
@@ -48,6 +53,8 @@ import ia.configurador.app.ui.editor.AccionesEditor
 import ia.configurador.app.ui.editor.ContenidoEditor
 import ia.configurador.app.ui.tema.TemaConfigurador
 import ia.configurador.motor.Motor
+import ia.configurador.motor.modelo.Catalogo
+import ia.configurador.motor.modelo.Categoria
 import ia.configurador.motor.modelo.Modelo
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.Obligacion
@@ -75,7 +82,7 @@ class CapturasTest {
     @get:Rule
     val temporal = TemporaryFolder()
 
-    private val catalogo = Motor.catalogoIncluido()
+    private val catalogo = Motor.catalogoIncluido().copy(categorias = emptyList())
     private val fecha = "2026-11-26"
     private val director = perfilPlantilla("director_codex_gemini")
     private val revisor = perfilPlantilla("revisor_estricto")
@@ -174,6 +181,35 @@ class CapturasTest {
     }
 
     @Test
+    fun editorObjetivosGrupos() = paso(
+        "editor_2_objetivos_grupos", 1, revisor.copy(objetivos = listOf("precision")), catalogoEditor = catalogoAgrupado(),
+    ) {
+        compose.onNodeWithText("General").assert(plegado)
+        compose.onNodeWithText("Programación").assert(desplegado)
+        compose.onNodeWithText("Documentos y escritura").assert(plegado)
+        compose.onNodeWithText("1 objetivo · 1 elegido").assertExists()
+        compose.onNodeWithText("Detalles").assertIsDisplayed()
+    }
+
+    @Test
+    fun losGruposDeObjetivosRecuerdanLaExpansionAlCambiarDePaso() {
+        val estado = EstadoEditor(catalogoAgrupado(), revisor.copy(objetivos = emptyList()), calculando = false)
+        var paso by mutableIntStateOf(1)
+        compose.setContent {
+            TemaConfigurador(colorDinamico = false) {
+                ContenidoEditor(estado.copy(paso = paso), AccionesEditor(irAlPaso = { paso = it }))
+            }
+        }
+        compose.onNodeWithText("General").assert(desplegado).performClick()
+        compose.onNodeWithText("Programación").assert(plegado)
+        compose.onNodeWithText("Documentos y escritura").assert(plegado).performClick()
+        compose.onNodeWithText("Siguiente").performClick()
+        compose.onNodeWithText("Atrás").performClick()
+        compose.onNodeWithText("General").assert(plegado)
+        compose.onNodeWithText("Documentos y escritura").assert(desplegado)
+    }
+
+    @Test
     @OptIn(ExperimentalRoborazziApi::class)
     fun objetivoDetalles() {
         val estado = EstadoEditor(catalogo, director, paso = 1, calculando = false)
@@ -188,6 +224,23 @@ class CapturasTest {
     fun editorModulos() = paso("editor_3_modulos", 2) {
         abrirModulo("Datos privados")
         compose.onNodeWithText("Opciones avanzadas").performScrollTo()
+    }
+
+    @Test
+    @Config(qualifiers = "w420dp-h1400dp-xhdpi")
+    fun editorModulosGrupos() = paso(
+        "editor_3_modulos_grupos", 2, perfilConConflicto(), catalogoEditor = catalogoAgrupado(),
+    ) {
+        compose.onNodeWithText("General").assert(desplegado).performScrollTo().performClick()
+        val programacion = compose.onNodeWithText("Programación")
+        programacion.assert(desplegado).assert(hasText("1 conflicto")).performScrollTo().performClick()
+        compose.onNodeWithText("Documentos y escritura").assert(plegado)
+        compose.onNodeWithText("Git y versionado").assertDoesNotExist()
+        compose.onAllNodesWithText("Ir")[0].performScrollTo().performClick()
+        programacion.assert(desplegado)
+        compose.onNodeWithText("Rama de trabajo").assertIsDisplayed()
+        compose.onNodeWithText("Git y versionado").performScrollTo().performClick()
+        compose.onNodeWithText("Dos opciones chocan").performScrollTo()
     }
 
     @Test
@@ -364,16 +417,42 @@ class CapturasTest {
         avanzado: Boolean = false,
         oscuro: Boolean = false,
         adjuntos: Map<String, Map<String, ByteArray>> = emptyMap(),
+        catalogoEditor: Catalogo = catalogo,
         preparar: () -> Unit = {},
     ) {
-        val exportacion = Motor.exportar(catalogo, perfil, fecha, adjuntos)
+        val exportacion = Motor.exportar(catalogoEditor, perfil, fecha, adjuntos)
         val estado = EstadoEditor(
-            catalogo, perfil, paso, modoAvanzado = avanzado, resuelta = exportacion.resueltas[perfil.destinoPrincipal],
+            catalogoEditor, perfil, paso, modoAvanzado = avanzado, resuelta = exportacion.resueltas[perfil.destinoPrincipal],
             exportacion = exportacion, rutasExportables = exportacion.archivos.map { it.ruta }, calculando = false,
-            delegacionSugerida = catalogo.plantillas.find { it.id == perfil.id }?.delegacion.orEmpty(),
+            delegacionSugerida = catalogoEditor.plantillas.find { it.id == perfil.id }?.delegacion.orEmpty(),
         )
         capturar(nombre, oscuro = oscuro, preparar = preparar) { ContenidoEditor(estado, AccionesEditor()) }
     }
+
+    private fun catalogoAgrupado() = catalogo.copy(
+        categorias = listOf(
+            Categoria("documentos", "Documentos y escritura", "Textos y documentación del proyecto.", "description", 30),
+            Categoria("general", "General", "Ajustes para cualquier proyecto.", "widgets", 10),
+            Categoria("programacion", "Programación", "Código, versiones y calidad.", "code", 20),
+        ),
+        objetivos = catalogo.objetivos.map { objetivo ->
+            objetivo.copy(categoria = when (objetivo.id) {
+                "precision" -> "programacion"
+                "aprender" -> "documentos"
+                else -> ""
+            })
+        },
+        modulos = catalogo.modulos.map { modulo ->
+            modulo.copy(categoria = when (modulo.id) {
+                "git", "codigo", "dependencias" -> "programacion"
+                "documentacion", "formato" -> "documentos"
+                else -> ""
+            })
+        },
+    )
+
+    private val plegado = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Plegado")
+    private val desplegado = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Desplegado")
 
     private fun abrirModulo(titulo: String) {
         compose.onNodeWithText("Identidad").performScrollTo().performClick()

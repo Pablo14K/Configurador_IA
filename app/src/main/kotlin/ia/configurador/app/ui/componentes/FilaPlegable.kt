@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -32,6 +33,9 @@ internal fun FilaPlegable(
     onCambio: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     resumen: String? = null,
+    icono: ImageVector? = null,
+    descripcion: String = "",
+    insignia: (@Composable () -> Unit)? = null,
     contenido: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
@@ -50,10 +54,19 @@ internal fun FilaPlegable(
                 horizontalArrangement = Arrangement.spacedBy(Espacio.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (icono != null) {
+                    Icon(icono, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                }
                 Column(Modifier.weight(1f)) {
                     Text(titulo, style = MaterialTheme.typography.titleSmall)
+                    if (descripcion.isNotBlank()) {
+                        Text(descripcion, style = MaterialTheme.typography.bodySmall)
+                    }
                     if (resumen != null) {
                         Text(resumen, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (insignia != null) {
+                        Column(Modifier.padding(top = Espacio.xs)) { insignia() }
                     }
                 }
                 Icon(Icons.Filled.ExpandMore, contentDescription = "$accion $titulo",

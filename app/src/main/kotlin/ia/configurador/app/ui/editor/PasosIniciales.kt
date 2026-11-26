@@ -82,6 +82,7 @@ import ia.configurador.app.ui.componentes.ModoSeleccion
 import ia.configurador.app.ui.componentes.SeccionAvanzada
 import ia.configurador.app.ui.componentes.TarjetaSeleccionable
 import ia.configurador.motor.Motor
+import ia.configurador.motor.modelo.Objetivo
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.reglas.DetalleObjetivo
 import ia.configurador.motor.reglas.LugarAviso
@@ -212,16 +213,42 @@ private fun DatosProyecto(estado: EstadoEditor, perfil: Perfil, acciones: Accion
 @Composable
 internal fun PasoObjetivo(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor) {
     var objetivoEnDetalle by rememberSaveable { mutableStateOf<String?>(null) }
-    estado.catalogo.objetivos.forEach { objetivo ->
-        val elegido = objetivo.id in perfil.objetivos
-        TarjetaSeleccionable(
-            titulo = objetivo.titulo, descripcion = objetivo.descripcion, icono = iconoCatalogo(objetivo.icono),
-            seleccionada = elegido, modo = ModoSeleccion.MULTIPLE,
-            onClick = { acciones.alternarObjetivo(objetivo.id) },
-            accionSecundaria = if (elegido) "Detalles" to { objetivoEnDetalle = objetivo.id } else null,
-        )
+    val objetivos = estado.catalogo.objetivos
+    val mostrarObjetivos: @Composable (List<Objetivo>) -> Unit = { lista ->
+        lista.forEach { objetivo ->
+            key(objetivo.id) {
+                val elegido = objetivo.id in perfil.objetivos
+                TarjetaSeleccionable(
+                    titulo = objetivo.titulo, descripcion = objetivo.descripcion, icono = iconoCatalogo(objetivo.icono),
+                    seleccionada = elegido, modo = ModoSeleccion.MULTIPLE,
+                    onClick = { acciones.alternarObjetivo(objetivo.id) },
+                    accionSecundaria = if (elegido) "Detalles" to { objetivoEnDetalle = objetivo.id } else null,
+                )
+            }
+        }
     }
-    val objetivo = estado.catalogo.objetivos.find { it.id == objetivoEnDetalle && it.id in perfil.objetivos }
+    if (estado.catalogo.categorias.isEmpty()) {
+        mostrarObjetivos(objetivos)
+    } else {
+        val grupos = remember(estado.catalogo) { estado.catalogo.agruparPorCategoria(objetivos, Objetivo::categoria) }
+        val hayElegidos = objetivos.any { it.id in perfil.objetivos }
+        for ((indice, grupo) in grupos.withIndex()) {
+            val (categoria, lista) = grupo
+            key(categoria.id) {
+                val elegidos = lista.count { it.id in perfil.objetivos }
+                var abierta by rememberSaveable { mutableStateOf(elegidos > 0 || (!hayElegidos && indice == 0)) }
+                val total = if (lista.size == 1) "1 objetivo" else "${lista.size} objetivos"
+                val seleccionados = if (elegidos == 1) "1 elegido" else "$elegidos elegidos"
+                FilaPlegable(
+                    titulo = categoria.titulo, icono = iconoCatalogo(categoria.icono), descripcion = categoria.descripcion,
+                    resumen = "$total · $seleccionados", expandida = abierta, onCambio = { abierta = it },
+                ) {
+                    mostrarObjetivos(lista)
+                }
+            }
+        }
+    }
+    val objetivo = objetivos.find { it.id == objetivoEnDetalle && it.id in perfil.objetivos }
     if (objetivo != null) {
         val detalles = remember(estado.catalogo, objetivo.id) { Motor.detalleObjetivo(estado.catalogo, objetivo.id) }
         HojaDetalleObjetivo(objetivo.titulo, detalles, onCerrar = { objetivoEnDetalle = null }, onIrAModulos = {

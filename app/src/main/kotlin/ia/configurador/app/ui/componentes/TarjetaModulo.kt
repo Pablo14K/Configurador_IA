@@ -100,11 +100,6 @@ fun TarjetaModulo(
         1 -> "1 opción activa"
         else -> "$opcionesActivas opciones activas"
     }
-    val textoConflictos = when (cantidadConflictos) {
-        1 -> "1 conflicto"
-        else -> "$cantidadConflictos conflictos"
-    }
-
     val forma = Formas.tarjetaDestacada
 
     Surface(
@@ -188,13 +183,7 @@ fun TarjetaModulo(
                         )
 
                         if (tieneConflictos) {
-                            InsigniaEstadoModulo(
-                                texto = textoConflictos,
-                                icono = Icons.Outlined.WarningAmber,
-                                descripcionIcono = "Conflicto detectado",
-                                colorFondo = MaterialTheme.colorScheme.errorContainer,
-                                colorTexto = MaterialTheme.colorScheme.onErrorContainer,
-                            )
+                            InsigniaConflictos(cantidadConflictos)
                         }
                     }
                 }
@@ -234,6 +223,17 @@ fun TarjetaModulo(
             }
         }
     }
+}
+
+@Composable
+internal fun InsigniaConflictos(cantidad: Int) {
+    InsigniaEstadoModulo(
+        texto = if (cantidad == 1) "1 conflicto" else "$cantidad conflictos",
+        icono = Icons.Outlined.WarningAmber,
+        descripcionIcono = "Conflicto detectado",
+        colorFondo = MaterialTheme.colorScheme.errorContainer,
+        colorTexto = MaterialTheme.colorScheme.onErrorContainer,
+    )
 }
 
 @Composable

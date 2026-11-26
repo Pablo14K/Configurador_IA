@@ -1,5 +1,6 @@
 package ia.configurador.motor
 
+import ia.configurador.motor.modelo.Categoria
 import ia.configurador.motor.modelo.Fragmento
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.jupiter.api.Test
@@ -50,6 +51,32 @@ class CatalogoTest {
         assertTrue(rutas.any { it.startsWith("objetivos") && ".selecciones." in it })
         assertTrue(rutas.any { it.endsWith(".destinoPrincipal") })
         assertTrue(rutas.any { it.endsWith(".razonamientoFijo") })
+    }
+
+    @Test
+    fun `las categorías requieren identificadores únicos títulos y referencias válidas`() {
+        val c = catalogoPrueba()
+        val general = Categoria("general", "General", icono = "widgets", orden = 10)
+        val conReferencias = c.copy(
+            modulos = c.modulos.mapIndexed { i, modulo ->
+                if (i == 0) modulo.copy(categoria = general.id) else modulo
+            },
+            objetivos = c.objetivos.map { it.copy(categoria = general.id) },
+        )
+        assertEquals(emptyList(), Motor.validarCatalogo(conReferencias))
+        assertEquals(emptyList(), Motor.validarCatalogo(conReferencias.copy(categorias = listOf(general))))
+
+        val invalido = conReferencias.copy(
+            categorias = listOf(general, general.copy(titulo = " ")),
+            modulos = c.modulos.map { it.copy(categoria = "inexistente") },
+            objetivos = c.objetivos.map { it.copy(categoria = "inexistente") },
+        )
+        assertEquals(
+            listOf("categorias[1].id", "categorias[1].titulo") +
+                c.modulos.indices.map { "modulos[$it].categoria" } +
+                c.objetivos.indices.map { "objetivos[$it].categoria" },
+            Motor.validarCatalogo(invalido).map { it.ruta },
+        )
     }
 }
 

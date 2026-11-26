@@ -11,6 +11,7 @@ data class ProblemaCatalogo(val ruta: String, val mensaje: String)
 
 object ValidadorCatalogo {
     fun validar(c: Catalogo): List<ProblemaCatalogo> = buildList {
+        val categorias = c.categorias.map { it.id }.toSet()
         val secciones = c.secciones.map { it.id }.toSet()
         val destinos = c.destinos.map { it.id }.toSet()
         val opciones = c.modulos.flatMap { it.opciones }.associateBy { it.id }
@@ -35,6 +36,8 @@ object ValidadorCatalogo {
 
         fun seccion(id: String, ruta: String) = exigir(id in secciones, ruta, "No existe la sección «$id».")
         fun destino(id: String, ruta: String) = exigir(id in destinos, ruta, "No existe el destino «$id».")
+        fun categoria(id: String, ruta: String) =
+            exigir(categorias.isEmpty() || id.isEmpty() || id in categorias, ruta, "No existe la categoría «$id».")
 
         fun vinculos(lista: List<String>, ruta: String) {
             lista.forEachIndexed { i, ref ->
@@ -70,6 +73,7 @@ object ValidadorCatalogo {
             lista.forEachIndexed { i, uso -> modelo(herramienta, uso.modelo, uso.razonamiento, "$ruta[$i]") }
         }
 
+        ids(c.categorias.map { it.id }, "categorias")
         ids(c.secciones.map { it.id }, "secciones")
         ids(c.modulos.map { it.id }, "modulos")
         ids(c.objetivos.map { it.id }, "objetivos")
@@ -78,10 +82,12 @@ object ValidadorCatalogo {
         ids(c.ias.map { it.id }, "ias")
         ids(c.destinos.map { it.id }, "destinos")
 
+        c.categorias.forEachIndexed { i, entrada -> texto(entrada.titulo, "categorias[$i].titulo") }
         c.secciones.forEachIndexed { i, entrada -> texto(entrada.titulo, "secciones[$i].titulo") }
         c.modulos.forEachIndexed { i, modulo ->
             val base = "modulos[$i]"
             texto(modulo.titulo, "$base.titulo")
+            categoria(modulo.categoria, "$base.categoria")
             seccion(modulo.seccion, "$base.seccion")
             modulo.opciones.forEachIndexed { j, opcion ->
                 val ruta = "$base.opciones[$j]"
@@ -127,6 +133,7 @@ object ValidadorCatalogo {
         c.objetivos.forEachIndexed { i, objetivo ->
             val ruta = "objetivos[$i]"
             texto(objetivo.titulo, "$ruta.titulo")
+            categoria(objetivo.categoria, "$ruta.categoria")
             selecciones(objetivo.selecciones, "$ruta.selecciones")
             objetivo.herramientas.forEachIndexed { j, id ->
                 exigir(id in herramientas, "$ruta.herramientas[$j]", "No existe la herramienta «$id».")
