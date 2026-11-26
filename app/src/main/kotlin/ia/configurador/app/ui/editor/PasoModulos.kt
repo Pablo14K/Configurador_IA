@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -60,6 +59,14 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.UploadFile
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
 
 @Composable
 internal fun PasoModulos(
@@ -191,10 +198,22 @@ private fun SkillsSubidas(estado: EstadoEditor, perfil: Perfil, acciones: Accion
     val resolver = LocalContext.current.contentResolver
     val selector = rememberLauncherForActivityResult(AbrirSkills) { archivos -> acciones.subirSkills(resolver, archivos) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
-        OutlinedButton(
+        // Pedido del usuario: el botón de subir tiene que diferenciarse de los chips de sugerencias de arriba.
+        HorizontalDivider(Modifier.padding(top = Espacio.xs))
+        Text(
+            "¿Ya tienes tus skills en un archivo? Súbelas y van dentro del .zip.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FilledTonalButton(
             onClick = { selector.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream", "text/*")) },
             enabled = !estado.subiendoSkills,
-        ) { Text(if (estado.subiendoSkills) "Leyendo archivos…" else "Subir skills (.zip, .md o .txt)") }
+            modifier = Modifier.fillMaxWidth().heightIn(min = Espacio.toqueMinimo),
+        ) {
+            Icon(Icons.Outlined.UploadFile, contentDescription = null)
+            Spacer(Modifier.width(Espacio.sm))
+            Text(if (estado.subiendoSkills) "Leyendo archivos…" else "Subir skills (.zip, .md o .txt)")
+        }
         for (skill in perfil.skillsTerceros) {
             key(skill.nombre) {
                 Surface(
