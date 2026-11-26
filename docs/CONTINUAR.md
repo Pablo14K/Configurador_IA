@@ -28,7 +28,7 @@ App de Android para armar guías de trabajo de agentes de IA (`docs/IDEA.md`). R
 
 | Fase | Estado |
 |---|---|
-| 0. Idea | `docs/IDEA.md` escrito; esperando aprobación y las decisiones abiertas 4–6 |
+| 0. Idea | `docs/IDEA.md` escrito; esperando aprobación y las decisiones abiertas 4–7 |
 | 1. Base | Codex conectado y comprobado (Sol `high` y `xhigh`), Gemini conectado y comprobado (Hydrogen `xhigh`, carpeta habilitada); falta SDK, esqueleto, GitHub Actions |
 | 2–6 | pendientes |
 
