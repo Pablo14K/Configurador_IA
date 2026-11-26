@@ -14,8 +14,8 @@ android {
         applicationId = "ia.configurador.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.3.1"
+        versionCode = 5
+        versionName = "0.3.2"
     }
 
     // La firma de publicación sólo existe en GitHub Actions, con los secretos del repositorio (nunca en el código).

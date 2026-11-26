@@ -21,6 +21,7 @@ import ia.configurador.app.ui.Desplegable
 import ia.configurador.app.ui.Interruptor
 import ia.configurador.app.ui.componentes.ArchivoVistaPrevia
 import ia.configurador.app.ui.componentes.Espacio
+import ia.configurador.app.ui.componentes.SeccionAvanzada
 import ia.configurador.app.ui.componentes.VistaPreviaArchivo
 import ia.configurador.motor.generadores.Slug
 import ia.configurador.motor.modelo.FormatoInstalador
@@ -45,8 +46,15 @@ internal fun PasoVistaPrevia(estado: EstadoEditor, acciones: AccionesEditor, mod
 }
 
 @Composable
-internal fun PasoExportar(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor, exportando: Boolean) {
+internal fun PasoExportar(
+    estado: EstadoEditor,
+    perfil: Perfil,
+    acciones: AccionesEditor,
+    revisionAvanzado: Int,
+    exportando: Boolean,
+) {
     val opciones = perfil.exportacion
+    val (expandida, cambiarExpansion) = recordarExpansionAvanzada(estado.modoAvanzado, revisionAvanzado)
     val nombreValido = perfil.nombre.isNotBlank()
     val hayArchivos = !estado.exportacion?.archivos.isNullOrEmpty()
     val habilitado = nombreValido && hayArchivos && !estado.calculando && !exportando
@@ -56,21 +64,30 @@ internal fun PasoExportar(estado: EstadoEditor, perfil: Perfil, acciones: Accion
         label = { Text("Nombre del ZIP") }, placeholder = { Text(Slug.de(perfil.nombre)) },
         suffix = { Text(".zip") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
     )
-    Desplegable(
-        "Formato del instalador", etiquetaFormato(opciones.instalador),
-        FormatoInstalador.entries.map { it to etiquetaFormato(it) }, acciones.cambiarFormatoInstalador,
-    )
-    Interruptor("Incluir perfil", opciones.incluirPerfil, acciones.cambiarIncluirPerfil, Modifier.fillMaxWidth())
-    Interruptor("Incluir porqués", opciones.incluirPorques, acciones.cambiarIncluirPorques, Modifier.fillMaxWidth())
     if (!nombreValido) Text("Ponle un nombre a la configuración en el paso IA.", color = MaterialTheme.colorScheme.error)
-    if (!hayArchivos && !estado.calculando) Text("Incluye al menos un archivo para crear el ZIP.")
+    if (!hayArchivos && !estado.calculando) Text("Incluye al menos un archivo en las opciones avanzadas para crear el ZIP.")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Espacio.sm)) {
         Button(onClick = acciones.guardarZip, enabled = habilitado) { Text("Guardar .zip") }
         OutlinedButton(onClick = acciones.compartirZip, enabled = habilitado) { Text("Compartir") }
     }
-    Text("Archivos del ZIP", style = MaterialTheme.typography.titleMedium)
-    for (ruta in estado.rutasExportables) {
-        Casilla(ruta, ruta !in opciones.excluidos) { acciones.alternarArchivo(ruta) }
+    SeccionAvanzada(
+        descripcion = "Elige el instalador y los archivos del ZIP.",
+        cantidad = 3 + estado.rutasExportables.size,
+        activas = 1 + listOf(opciones.incluirPerfil, opciones.incluirPorques).count { it } +
+            estado.rutasExportables.count { it !in opciones.excluidos },
+        expandida = expandida,
+        onCambioExpandida = cambiarExpansion,
+    ) {
+        Desplegable(
+            "Formato del instalador", etiquetaFormato(opciones.instalador),
+            FormatoInstalador.entries.map { it to etiquetaFormato(it) }, acciones.cambiarFormatoInstalador,
+        )
+        Interruptor("Incluir perfil", opciones.incluirPerfil, acciones.cambiarIncluirPerfil, Modifier.fillMaxWidth())
+        Interruptor("Incluir porqués", opciones.incluirPorques, acciones.cambiarIncluirPorques, Modifier.fillMaxWidth())
+        Text("Archivos del ZIP", style = MaterialTheme.typography.titleMedium)
+        for (ruta in estado.rutasExportables) {
+            Casilla(ruta, ruta !in opciones.excluidos) { acciones.alternarArchivo(ruta) }
+        }
     }
 }
 

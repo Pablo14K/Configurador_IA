@@ -38,7 +38,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -215,6 +218,7 @@ fun ContenidoEditor(
 ) {
     var hojaAvisos by rememberSaveable { mutableStateOf(false) }
     var referenciaPendiente by rememberSaveable { mutableStateOf<String?>(null) }
+    var revisionAvanzado by rememberSaveable { mutableIntStateOf(0) }
     val pasos = rememberSaveableStateHolder()
     val perfil = estado.perfil
     val activarReferencia: (String) -> Unit = { referencia ->
@@ -253,7 +257,10 @@ fun ContenidoEditor(
                         horizontalArrangement = Arrangement.spacedBy(Espacio.sm),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Interruptor("Avanzado", estado.modoAvanzado, acciones.cambiarModoAvanzado, Modifier.weight(1f))
+                        Interruptor("Avanzado", estado.modoAvanzado, { activar ->
+                            revisionAvanzado++
+                            acciones.cambiarModoAvanzado(activar)
+                        }, Modifier.weight(1f))
                         ChipContadorAvisos(
                             cantidadConflictos = estado.resuelta?.conflictos.orEmpty().size,
                             cantidadAvisos = estado.resuelta?.faltantes.orEmpty().size +
@@ -307,11 +314,11 @@ fun ContenidoEditor(
                                 verticalArrangement = Arrangement.spacedBy(Espacio.md),
                             ) {
                                 when (estado.paso) {
-                                    0 -> PasoIa(estado, perfil, acciones)
+                                    0 -> PasoIa(estado, perfil, acciones, revisionAvanzado)
                                     1 -> PasoObjetivo(estado, perfil, acciones)
-                                    2 -> PasoModulos(estado, perfil, acciones, activarReferencia)
-                                    3 -> PasoHerramientas(estado, perfil, acciones)
-                                    5 -> PasoExportar(estado, perfil, acciones, exportando)
+                                    2 -> PasoModulos(estado, perfil, acciones, revisionAvanzado, activarReferencia)
+                                    3 -> PasoHerramientas(estado, perfil, acciones, revisionAvanzado)
+                                    5 -> PasoExportar(estado, perfil, acciones, revisionAvanzado, exportando)
                                     else -> Unit
                                 }
                             }
@@ -335,4 +342,18 @@ fun ContenidoEditor(
             })
         }
     }
+}
+
+@Composable
+internal fun recordarExpansionAvanzada(
+    modoAvanzado: Boolean,
+    revisionAvanzado: Int,
+    conAviso: Boolean = false,
+): Pair<Boolean, (Boolean) -> Unit> = key(modoAvanzado, revisionAvanzado) {
+    var expandida by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(conAviso) {
+        // La resolución puede llegar después de que aparezca el paso.
+        if (conAviso && expandida == null) expandida = true
+    }
+    Pair(expandida ?: (modoAvanzado || conAviso), { expandida = it })
 }

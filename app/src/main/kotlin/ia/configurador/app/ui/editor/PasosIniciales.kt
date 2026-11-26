@@ -33,11 +33,13 @@ import ia.configurador.app.estado.EstadoEditor
 import ia.configurador.app.ui.Casilla
 import ia.configurador.app.ui.componentes.BannerAviso
 import ia.configurador.app.ui.componentes.ModoSeleccion
+import ia.configurador.app.ui.componentes.SeccionAvanzada
 import ia.configurador.app.ui.componentes.TarjetaSeleccionable
 import ia.configurador.motor.modelo.Perfil
 
 @Composable
-internal fun PasoIa(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor) {
+internal fun PasoIa(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor, revisionAvanzado: Int) {
+    val (expandida, cambiarExpansion) = recordarExpansionAvanzada(estado.modoAvanzado, revisionAvanzado)
     OutlinedTextField(
         value = perfil.nombre, onValueChange = acciones.cambiarNombre,
         label = { Text("Nombre (obligatorio)") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
@@ -57,10 +59,17 @@ internal fun PasoIa(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEdit
             onClick = { acciones.elegirIa(ia.destino) },
         )
     }
-    if (estado.modoAvanzado) {
-        Text("Destinos adicionales", style = MaterialTheme.typography.titleMedium)
-        estado.catalogo.destinos.filterNot { it.id == perfil.destinoPrincipal }.forEach {
-            Casilla(it.nombre, it.id in perfil.destinosExtra) { _ -> acciones.alternarDestinoExtra(it.id) }
+    val destinosExtra = estado.catalogo.destinos.filterNot { it.id == perfil.destinoPrincipal }
+    SeccionAvanzada(
+        titulo = "Exportar también para otras IAs",
+        descripcion = "Agrega archivos para otras IAs al ZIP.",
+        cantidad = destinosExtra.size,
+        activas = destinosExtra.count { it.id in perfil.destinosExtra },
+        expandida = expandida,
+        onCambioExpandida = cambiarExpansion,
+    ) {
+        destinosExtra.forEach { destino ->
+            Casilla(destino.nombre, destino.id in perfil.destinosExtra) { acciones.alternarDestinoExtra(destino.id) }
         }
     }
 }

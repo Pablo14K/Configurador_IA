@@ -91,6 +91,11 @@ object ValidadorCatalogo {
                 texto(opcion.ayuda, "$ruta.ayuda")
                 opcion.seccion?.let { seccion(it, "$ruta.seccion") }
                 exigir(opcion.acepta(opcion.porDefecto), "$ruta.porDefecto", "Valor por defecto inválido para «${opcion.titulo}».")
+                if (opcion.tipo == TipoOpcion.NUMERO) {
+                    exigir(opcion.minimo != null && opcion.maximo != null && opcion.minimo <= opcion.maximo, "$ruta.minimo",
+                        "La opción numérica necesita un mínimo y un máximo, con el mínimo menor o igual al máximo.")
+                    exigir((opcion.paso ?: 1) > 0, "$ruta.paso", "El paso de la opción numérica debe ser mayor que cero.")
+                }
                 if (opcion.tipo == TipoOpcion.UNICA || opcion.tipo == TipoOpcion.MULTIPLE) {
                     exigir(opcion.valores.isNotEmpty(), "$ruta.valores", "La opción debe ofrecer al menos un valor.")
                 }

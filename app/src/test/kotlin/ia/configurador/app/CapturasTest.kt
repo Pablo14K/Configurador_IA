@@ -7,7 +7,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.github.takahirom.roborazzi.captureRoboImage
 import ia.configurador.app.datos.ValoresAjustes
 import ia.configurador.app.estado.EstadoBiblioteca
@@ -91,7 +96,24 @@ class CapturasTest {
     fun editorObjetivo() = paso("editor_2_objetivo", 1)
 
     @Test
-    fun editorModulos() = paso("editor_3_modulos", 2, conflicto)
+    fun editorModulos() = paso("editor_3_modulos", 2) {
+        abrirModulo("Datos privados")
+        compose.onNodeWithText("Opciones avanzadas").performScrollTo()
+    }
+
+    @Test
+    fun editorModulosDesplegado() = paso("editor_3_modulos_desplegado", 2) {
+        abrirModulo("Consumo y avisos")
+        abrirOpcionesAvanzadas()
+        compose.onNodeWithText("Quitar valor").performScrollTo()
+    }
+
+    @Test
+    fun editorDatosDesplegado() = paso("editor_3_datos_desplegado", 2) {
+        abrirModulo("Datos privados")
+        abrirOpcionesAvanzadas()
+        compose.onNodeWithContentDescription("Limpiar campo Archivos excluidos de la lectura").performScrollTo()
+    }
 
     @Test
     fun editorModulosAvanzado() = paso("editor_3_modulos_avanzado", 2, revisor, avanzado = true)
@@ -100,7 +122,10 @@ class CapturasTest {
     fun editorModulosOscuro() = paso("editor_3_modulos_oscuro", 2, conflicto, oscuro = true)
 
     @Test
-    fun editorHerramientas() = paso("editor_4_herramientas", 3, director, avanzado = true)
+    fun editorHerramientas() = paso("editor_4_herramientas", 3) {
+        compose.onAllNodesWithText("Modelo y razonamiento")[0].performScrollTo().performClick()
+        compose.onAllNodesWithText("Razonamiento · high")[0].performScrollTo()
+    }
 
     @Test
     fun editorVistaPrevia() = paso("editor_5_vista_previa", 4, revisor)
@@ -108,19 +133,36 @@ class CapturasTest {
     @Test
     fun editorExportar() = paso("editor_6_exportar", 5, revisor)
 
-    private fun paso(nombre: String, paso: Int, perfil: Perfil = director, avanzado: Boolean = false, oscuro: Boolean = false) {
+    private fun paso(
+        nombre: String,
+        paso: Int,
+        perfil: Perfil = director,
+        avanzado: Boolean = false,
+        oscuro: Boolean = false,
+        preparar: () -> Unit = {},
+    ) {
         val exportacion = Motor.exportar(catalogo, perfil, fecha)
         val estado = EstadoEditor(
             catalogo, perfil, paso, modoAvanzado = avanzado, resuelta = exportacion.resueltas[perfil.destinoPrincipal],
             exportacion = exportacion, rutasExportables = exportacion.archivos.map { it.ruta }, calculando = false,
         )
-        capturar(nombre, oscuro = oscuro) { ContenidoEditor(estado, AccionesEditor()) }
+        capturar(nombre, oscuro = oscuro, preparar = preparar) { ContenidoEditor(estado, AccionesEditor()) }
+    }
+
+    private fun abrirModulo(titulo: String) {
+        compose.onNodeWithText("Identidad").performScrollTo().performClick()
+        compose.onNodeWithText(titulo).performScrollTo().performClick()
+    }
+
+    private fun abrirOpcionesAvanzadas() {
+        compose.onNodeWithText("Opciones avanzadas").performScrollTo().performClick()
     }
 
     private fun capturar(
         nombre: String,
         seccion: SeccionPrincipal? = null,
         oscuro: Boolean = false,
+        preparar: () -> Unit = {},
         contenido: @Composable () -> Unit,
     ) {
         compose.setContent {
@@ -133,6 +175,7 @@ class CapturasTest {
                 }
             }
         }
+        preparar()
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$nombre.png")
     }
 

@@ -798,7 +798,9 @@
             }
           ],
           "avanzada": true,
-          "minimo": 1
+          "minimo": 50,
+          "maximo": 1000,
+          "paso": 50
         },
         {
           "id": "consumo.calidad_no_se_negocia",

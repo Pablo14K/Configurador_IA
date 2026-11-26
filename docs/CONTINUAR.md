@@ -40,6 +40,7 @@ export GRADLE_USER_HOME=$PWD/.gradle-home ANDROID_HOME=/root/android-sdk
 | 26/11/2026 | Gemini con 4 Hydrogen en `xhigh` (`gemini-4-hydrogen-xhigh`) |
 | 26/11/2026 | La guía Configuracion_IA vive adaptada en `.claude/skills/Configuracion_IA/` |
 | 26/11/2026 | V1 sin Internet; nombre «Configurador IA»; sólo APK (sin Google Play); sin skills de terceros |
+| 26/11/2026 | Lo avanzado va en desplegables siempre disponibles; avanzado = sólo lo técnico (umbrales, archivos, comandos, git, niveles de razonamiento); las opciones de elección son básicas salvo que sus valores sean técnicos |
 
 ## Estado de las fases
 

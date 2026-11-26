@@ -108,9 +108,10 @@ data class Opcion(
     val requiere: List<String> = emptyList(),
     val excluye: List<String> = emptyList(),
     val sugiere: List<String> = emptyList(),
-    /** Para número. */
+    /** Para número: el rango (obligatorio) y cuánto sube o baja cada toque de − / + (por defecto 1). */
     val minimo: Int? = null,
     val maximo: Int? = null,
+    val paso: Int? = null,
     /** Texto de ejemplo para el campo de texto. */
     val ejemplo: String? = null,
 )

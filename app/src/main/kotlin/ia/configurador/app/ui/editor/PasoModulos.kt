@@ -30,6 +30,7 @@ import ia.configurador.app.ui.componentes.FilaNumero
 import ia.configurador.app.ui.componentes.FilaTexto
 import ia.configurador.app.ui.componentes.FilaUnica
 import ia.configurador.app.ui.componentes.NivelObligacion
+import ia.configurador.app.ui.componentes.SeccionAvanzada
 import ia.configurador.app.ui.componentes.TarjetaModulo
 import ia.configurador.app.ui.componentes.ValorOpcionUi
 import ia.configurador.motor.modelo.Catalogo
@@ -52,28 +53,59 @@ internal fun PasoModulos(
     estado: EstadoEditor,
     perfil: Perfil,
     acciones: AccionesEditor,
+    revisionAvanzado: Int,
     activarReferencia: (String) -> Unit,
 ) {
     ConflictosYFaltantes(estado, acciones, activarReferencia)
     val conflictos = estado.resuelta?.conflictos.orEmpty()
+    val idsConAvisos = buildSet {
+        conflictos.forEach {
+            add(it.a.substringBefore('='))
+            add(it.b.substringBefore('='))
+        }
+        estado.resuelta?.faltantes.orEmpty().forEach {
+            add(it.origen.substringBefore('='))
+            add(it.referencia.substringBefore('='))
+        }
+        estado.sugerencias.forEach {
+            add(it.origen.substringBefore('='))
+            add(it.referencia.substringBefore('='))
+        }
+    }
     val modulos = estado.catalogo.modulos.sortedBy { it.orden }
     for ((indice, modulo) in modulos.withIndex()) {
         key(modulo.id) {
-            val visibles = modulo.opciones.filter { estado.modoAvanzado || !it.avanzada }
+            val (avanzadas, basicas) = modulo.opciones.partition { it.avanzada }
+            val activas = modulo.opciones.filter { opcionActiva(it, perfil.selecciones[it.id] ?: it.porDefecto) }
             val ids = modulo.opciones.map { it.id }.toSet()
             val cantidadConflictos = conflictos.count { it.a.substringBefore('=') in ids || it.b.substringBefore('=') in ids }
             var expandida by rememberSaveable { mutableStateOf(indice == 0) }
+            val (expandidaAvanzada, cambiarExpansionAvanzada) = recordarExpansionAvanzada(
+                estado.modoAvanzado, revisionAvanzado, avanzadas.any { it.id in idsConAvisos },
+            )
             TarjetaModulo(
                 titulo = modulo.titulo, descripcion = modulo.descripcion, icono = iconoCatalogo(modulo.icono),
-                opcionesActivas = visibles.count { opcionActiva(it, perfil.selecciones[it.id] ?: it.porDefecto) },
+                opcionesActivas = activas.size,
                 cantidadConflictos = cantidadConflictos,
                 expandida = expandida, onCambioExpandida = { expandida = it },
             ) {
-                if (visibles.isEmpty()) Text("Activa el modo avanzado para ver las opciones de este módulo.")
-                visibles.forEach { opcion ->
+                basicas.forEach { opcion ->
                     key(opcion.id) { FilaOpcion(opcion, perfil, estado.modoAvanzado, acciones) }
                 }
                 if (modulo.id == "propias") ReglasPropias(estado.catalogo, perfil, acciones)
+                if (avanzadas.isNotEmpty()) {
+                    SeccionAvanzada(
+                        descripcion = "Ajustes de umbrales, archivos y comandos.",
+                        cantidad = avanzadas.size,
+                        activas = activas.count { it.avanzada },
+                        expandida = expandidaAvanzada,
+                        onCambioExpandida = cambiarExpansionAvanzada,
+                    ) {
+                        avanzadas.forEach { opcion ->
+                            key(opcion.id) { FilaOpcion(opcion, perfil, estado.modoAvanzado, acciones) }
+                        }
+                    }
+                }
             }
             estado.sugerencias.filter { it.origen.substringBefore('=') in ids }.forEach { sugerencia ->
                 AvisoSugerencia(estado.catalogo, sugerencia, acciones, activarReferencia)
@@ -106,19 +138,19 @@ private fun FilaOpcion(opcion: Opcion, perfil: Perfil, modoAvanzado: Boolean, ac
     when (opcion.tipo) {
         TipoOpcion.INTERRUPTOR -> FilaInterruptor(
             opcion.titulo, ayuda, primitivo?.booleanOrNull == true, { cambiar(JsonPrimitive(it)) },
-            esAvanzada = opcion.avanzada, mostrarObligacion = modoAvanzado,
+            mostrarObligacion = modoAvanzado,
             obligacion = obligacion, onCambioObligacion = cambiarObligacion,
         )
         TipoOpcion.UNICA -> FilaUnica(
             opcion.titulo, ayuda, valores + ValorOpcionUi("", "Sin selección"), primitivo?.contentOrNull.orEmpty(),
             { cambiar(if (it.isEmpty()) JsonNull else JsonPrimitive(it)) },
-            esAvanzada = opcion.avanzada, mostrarObligacion = modoAvanzado,
+            mostrarObligacion = modoAvanzado,
             obligacion = obligacion, onCambioObligacion = cambiarObligacion,
         )
         TipoOpcion.MULTIPLE -> FilaMultiple(
             opcion.titulo, ayuda, valores, (valor as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull },
             { cambiar(JsonArray(it.map(::JsonPrimitive))) },
-            esAvanzada = opcion.avanzada, mostrarObligacion = modoAvanzado,
+            mostrarObligacion = modoAvanzado,
             obligacion = obligacion, onCambioObligacion = cambiarObligacion,
         )
         TipoOpcion.NUMERO -> {
@@ -129,7 +161,8 @@ private fun FilaOpcion(opcion: Opcion, perfil: Perfil, modoAvanzado: Boolean, ac
             FilaNumero(
                 opcion.titulo, ayuda, numero ?: inicial,
                 minimo, maximo, { cambiar(JsonPrimitive(it)) },
-                esAvanzada = opcion.avanzada, mostrarObligacion = modoAvanzado,
+                paso = opcion.paso ?: 1,
+                mostrarObligacion = modoAvanzado,
                 obligacion = obligacion, onCambioObligacion = cambiarObligacion, habilitada = numero != null,
             )
             TextButton(onClick = { cambiar(if (numero == null) JsonPrimitive(inicial) else JsonNull) }) {
@@ -138,7 +171,7 @@ private fun FilaOpcion(opcion: Opcion, perfil: Perfil, modoAvanzado: Boolean, ac
         }
         TipoOpcion.TEXTO -> FilaTexto(
             opcion.titulo, ayuda, primitivo?.contentOrNull.orEmpty(), opcion.ejemplo.orEmpty(), { cambiar(JsonPrimitive(it)) },
-            esAvanzada = opcion.avanzada, mostrarObligacion = modoAvanzado,
+            mostrarObligacion = modoAvanzado,
             obligacion = obligacion, onCambioObligacion = cambiarObligacion,
         )
     }
