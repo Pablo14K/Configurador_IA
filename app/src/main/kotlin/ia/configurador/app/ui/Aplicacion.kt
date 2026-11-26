@@ -23,11 +23,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -38,6 +41,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import ia.configurador.app.Catalogos
 import ia.configurador.app.Contenedor
 import ia.configurador.app.datos.Tema
 import ia.configurador.app.datos.ValoresAjustes
@@ -48,29 +52,21 @@ import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.editor.PantallaEditor
 import ia.configurador.app.ui.tema.TemaConfigurador
 import ia.configurador.motor.modelo.Catalogo
-import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.Serializable
 
 @Serializable data object Inicio
 @Serializable data object Biblioteca
 @Serializable data object Plantillas
 @Serializable data object Ajustes
+@Serializable data object ModelosPropios
 @Serializable data class Editor(val perfilId: String? = null, val plantillaId: String? = null)
 
 @Composable
 internal fun Aplicacion(contenedor: Contenedor, version: String) {
-    val ajustes: AjustesViewModel = viewModel { AjustesViewModel(contenedor.ajustes, version) }
+    val ajustes: AjustesViewModel = viewModel { AjustesViewModel(contenedor.ajustes, version, contenedor.modelos) }
     val preferencias by ajustes.estado.collectAsStateWithLifecycle()
     val valores = preferencias ?: ValoresAjustes()
-    val carga by produceState<Result<Catalogo>?>(null, contenedor) {
-        value = try {
-            Result.success(contenedor.catalogo.await())
-        } catch (cancelacion: CancellationException) {
-            throw cancelacion
-        } catch (error: Exception) {
-            Result.failure(error)
-        }
-    }
+    val carga by contenedor.catalogo.collectAsStateWithLifecycle()
     val oscuro = when (valores.tema) {
         Tema.SISTEMA -> isSystemInDarkTheme()
         Tema.CLARO -> false
@@ -98,15 +94,20 @@ internal fun Aplicacion(contenedor: Contenedor, version: String) {
 @Composable
 private fun Navegacion(
     contenedor: Contenedor,
-    catalogo: Catalogo,
+    catalogos: Catalogos,
     ajustes: AjustesViewModel,
     valores: ValoresAjustes,
 ) {
-    val biblioteca: BibliotecaViewModel = viewModel { BibliotecaViewModel(catalogo, contenedor.perfiles) }
+    val catalogo = catalogos.combinado
+    val almacenBiblioteca: AlmacenBiblioteca = viewModel { AlmacenBiblioteca() }
+    almacenBiblioteca.actualizar(catalogo)
+    val biblioteca: BibliotecaViewModel = viewModel(viewModelStoreOwner = almacenBiblioteca) {
+        BibliotecaViewModel(catalogo, contenedor.perfiles)
+    }
     val navegacion = rememberNavController()
     val entrada by navegacion.currentBackStackEntryAsState()
     val destino = entrada?.destination
-    val enEditor = destino?.hasRoute<Editor>() == true
+    val pantallaCompleta = destino?.hasRoute<Editor>() == true || destino?.hasRoute<ModelosPropios>() == true
     val mensajes = remember { SnackbarHostState() }
 
     fun cambiarSeccion(seccion: SeccionPrincipal) {
@@ -130,6 +131,11 @@ private fun Navegacion(
         buscar = biblioteca::buscar,
     )
 
+    val catalogosActuales by rememberUpdatedState(catalogos)
+    val bibliotecaActual by rememberUpdatedState(biblioteca)
+    val accionesActuales by rememberUpdatedState(acciones)
+    val avanzadoPorDefecto by rememberUpdatedState(valores.modoAvanzado)
+
     LaunchedEffect(biblioteca) {
         biblioteca.mensajes.collect { mensaje ->
             val borrado = mensaje.perfilBorrado
@@ -146,7 +152,7 @@ private fun Navegacion(
 
     Scaffold(
         bottomBar = {
-            if (!enEditor) {
+            if (!pantallaCompleta) {
                 val elegida = SeccionPrincipal.entries.find { seccion ->
                     destino?.hasRoute(seccion.ruta::class) == true
                 } ?: SeccionPrincipal.INICIO
@@ -160,25 +166,45 @@ private fun Navegacion(
             startDestination = Inicio,
             modifier = Modifier.fillMaxSize().padding(relleno).consumeWindowInsets(relleno),
         ) {
-            composable<Inicio> { PantallaInicio(biblioteca, acciones) { cambiarSeccion(SeccionPrincipal.PLANTILLAS) } }
-            composable<Biblioteca> { PantallaBiblioteca(biblioteca, acciones) }
-            composable<Plantillas> { PantallaPlantillas(biblioteca) { navegacion.navigate(Editor(plantillaId = it)) } }
-            composable<Ajustes> { PantallaAjustes(ajustes) }
+            composable<Inicio> { PantallaInicio(bibliotecaActual, accionesActuales) { cambiarSeccion(SeccionPrincipal.PLANTILLAS) } }
+            composable<Biblioteca> { PantallaBiblioteca(bibliotecaActual, accionesActuales) }
+            composable<Plantillas> { PantallaPlantillas(bibliotecaActual) { navegacion.navigate(Editor(plantillaId = it)) } }
+            composable<Ajustes> { PantallaAjustes(ajustes) { navegacion.navigate(ModelosPropios) } }
+            composable<ModelosPropios> {
+                PantallaModelosPropios(
+                    catalogosActuales.incluido, catalogosActuales.propios,
+                    AccionesModelos(ajustes::guardarModelo, ajustes::borrarModelo, ajustes::restaurarModelo),
+                ) { navegacion.popBackStack() }
+            }
             composable<Editor> { entradaEditor ->
                 val ruta = entradaEditor.toRoute<Editor>()
                 val editor: EditorViewModel = viewModel(viewModelStoreOwner = entradaEditor) {
                     EditorViewModel(
-                        catalogo, contenedor.perfiles, contenedor.alcance,
+                        catalogosActuales.combinado, contenedor.perfiles, contenedor.alcance,
                         perfilId = ruta.perfilId, plantillaId = ruta.plantillaId,
-                        modoAvanzado = valores.modoAvanzado,
+                        modoAvanzado = avanzadoPorDefecto,
                         pasoInicial = entradaEditor.savedStateHandle.get<Int>("pasoInicial") ?: 0,
                         restauracion = createSavedStateHandle(),
+                        origenPlantillas = contenedor.origenPlantillas,
                     )
                 }
                 PantallaEditor(editor) { navegacion.popBackStack() }
             }
         }
     }
+}
+
+private class AlmacenBiblioteca : ViewModel(), ViewModelStoreOwner {
+    override val viewModelStore = ViewModelStore()
+    private var catalogo: Catalogo? = null
+
+    fun actualizar(catalogo: Catalogo) {
+        if (this.catalogo == catalogo) return
+        viewModelStore.clear()
+        this.catalogo = catalogo
+    }
+
+    override fun onCleared() = viewModelStore.clear()
 }
 
 internal enum class SeccionPrincipal(val ruta: Any, val titulo: String, val icono: ImageVector) {

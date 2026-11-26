@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,16 +25,18 @@ data class AccionesAjustes(
     val cambiarTema: (Tema) -> Unit = {},
     val cambiarColorDinamico: (Boolean) -> Unit = {},
     val cambiarModoAvanzado: (Boolean) -> Unit = {},
+    val abrirModelos: () -> Unit = {},
 )
 
 @Composable
-fun PantallaAjustes(viewModel: AjustesViewModel) {
+fun PantallaAjustes(viewModel: AjustesViewModel, abrirModelos: () -> Unit) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     estado?.let {
         ContenidoAjustes(it, viewModel.version, AccionesAjustes(
             cambiarTema = { tema -> viewModel.cambiarTema(tema) },
             cambiarColorDinamico = { activar -> viewModel.cambiarColorDinamico(activar) },
             cambiarModoAvanzado = { activar -> viewModel.cambiarModoAvanzado(activar) },
+            abrirModelos = abrirModelos,
         ))
     }
 }
@@ -47,6 +51,9 @@ fun ContenidoAjustes(estado: ValoresAjustes, version: String, acciones: Acciones
         Desplegable("Tema", estado.tema.etiqueta, Tema.entries.map { it to it.etiqueta }, acciones.cambiarTema)
         Interruptor("Color dinámico", estado.colorDinamico, acciones.cambiarColorDinamico, Modifier.fillMaxWidth())
         Interruptor("Modo avanzado por defecto", estado.modoAvanzado, acciones.cambiarModoAvanzado, Modifier.fillMaxWidth())
+        OutlinedButton(
+            onClick = acciones.abrirModelos, modifier = Modifier.fillMaxWidth().heightIn(min = Espacio.toqueMinimo),
+        ) { Text("Modelos propios") }
         HorizontalDivider()
         Text("Acerca de", style = MaterialTheme.typography.titleMedium)
         Text("Versión $version")

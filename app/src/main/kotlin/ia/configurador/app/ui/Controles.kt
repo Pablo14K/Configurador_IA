@@ -69,7 +69,7 @@ internal fun <T> Desplegable(
         OutlinedButton(
             onClick = { abierto = true },
             enabled = opciones.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = Espacio.toqueMinimo),
         ) {
             Text("$titulo · $seleccion", Modifier.weight(1f))
             Icon(Icons.Filled.ExpandMore, contentDescription = "Mostrar opciones de $titulo")

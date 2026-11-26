@@ -25,7 +25,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -142,7 +145,11 @@ fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
             salir = ::salir, irAlPaso = viewModel::irAlPaso, deshacer = viewModel::deshacer,
             deshacerAviso = viewModel::deshacerAviso, borrarPerfilDanado = { confirmarBorrado = true },
             cambiarVariables = viewModel::cambiarVariables, cambiarPrioridades = viewModel::cambiarPrioridades,
-            cambiarDelegacion = viewModel::cambiarDelegacion, cambiarEdicion = viewModel::cambiarEdicion,
+            cambiarDelegacion = viewModel::cambiarDelegacion, moverPrioridad = viewModel::moverPrioridad,
+            moverFilaDelegacion = viewModel::moverFilaDelegacion, cargarPrioridadesCatalogo = viewModel::cargarPrioridadesCatalogo,
+            cargarDelegacionSugerida = viewModel::cargarDelegacionSugerida, textoSeccion = viewModel::textoSeccion,
+            guardarEdicion = viewModel::guardarEdicion, volverAlGenerado = viewModel::volverAlGenerado,
+            aplicarJson = viewModel::aplicarJson, limpiarAvisosJson = viewModel::limpiarAvisosJson,
             quitarOpcion = viewModel::quitarOpcion, cambiarPorque = viewModel::cambiarPorque, cambiarNotas = viewModel::cambiarNotas,
             limpiarAvisoRegla = viewModel::limpiarAvisoRegla,
             rehacer = viewModel::rehacer, cambiarModoAvanzado = viewModel::cambiarModoAvanzado,
@@ -260,6 +267,10 @@ fun ContenidoEditor(
     exportando: Boolean = false,
 ) {
     var hojaAvisos by rememberSaveable { mutableStateOf(false) }
+    var listaSecciones by rememberSaveable { mutableStateOf(false) }
+    var seccionEditada by rememberSaveable { mutableStateOf<String?>(null) }
+    var jsonAbierto by rememberSaveable { mutableStateOf(false) }
+    var menuEditor by remember { mutableStateOf(false) }
     var filtroAvisos by rememberSaveable { mutableStateOf<String?>(null) }
     var enfoque by remember { mutableStateOf<EnfoqueAviso?>(null) }
     var numeroEnfoque by remember { mutableIntStateOf(0) }
@@ -280,11 +291,37 @@ fun ContenidoEditor(
         hojaAvisos = false
         enfoque = EnfoqueAviso(lugar, ++numeroEnfoque)
         acciones.irAlPaso(lugar.pasoEditor)
+        if (lugar is LugarAviso.Seccion) {
+            listaSecciones = true
+            seccionEditada = lugar.seccionId
+        }
     }
     var referenciaPendiente by rememberSaveable { mutableStateOf<String?>(null) }
     var revisionAvanzado by rememberSaveable { mutableIntStateOf(0) }
     val pasos = rememberSaveableStateHolder()
     val perfil = estado.perfil
+    if (perfil != null) {
+        if (jsonAbierto) {
+            EditarJson(perfil, estado.avisosJson, acciones, mensajes) {
+                jsonAbierto = false
+                acciones.limpiarAvisosJson()
+            }
+            return
+        }
+        if (listaSecciones) {
+            val id = seccionEditada
+            if (id == null) {
+                pasos.SaveableStateProvider("secciones") {
+                    ListaSecciones(estado, perfil, { seccionEditada = it }, acciones.volverAlGenerado) {
+                        listaSecciones = false
+                    }
+                }
+            } else {
+                EditarSeccion(id, titulosSecciones(estado, perfil)[id] ?: id, acciones) { seccionEditada = null }
+            }
+            return
+        }
+    }
     val activarReferencia: (String) -> Unit = { referencia ->
         val opcion = estado.catalogo.opcionDeReferencia(referencia)
         if (opcion != null && requiereTexto(opcion)) referenciaPendiente = referencia
@@ -344,6 +381,19 @@ fun ContenidoEditor(
                         }
                         IconButton(onClick = acciones.rehacer, enabled = estado.puedeRehacer) {
                             Icon(Icons.AutoMirrored.Filled.Redo, contentDescription = "Rehacer")
+                        }
+                        if (perfil != null && estado.modoAvanzado) {
+                            Box {
+                                IconButton(onClick = { menuEditor = true }) {
+                                    Icon(Icons.Filled.MoreVert, contentDescription = "Más opciones")
+                                }
+                                DropdownMenu(expanded = menuEditor, onDismissRequest = { menuEditor = false }) {
+                                    DropdownMenuItem(text = { Text("JSON del perfil") }, onClick = {
+                                        menuEditor = false
+                                        jsonAbierto = true
+                                    })
+                                }
+                            }
                         }
                     },
                 )
@@ -407,7 +457,9 @@ fun ContenidoEditor(
                     if (estado.calculando && estado.paso >= 4) LinearProgressIndicator(Modifier.fillMaxWidth())
                     pasos.SaveableStateProvider(estado.paso) {
                         if (estado.paso == 4) {
-                            PasoVistaPrevia(estado, acciones, Modifier.weight(1f), enfoque, ::abrirAvisos)
+                            PasoVistaPrevia(estado, acciones, Modifier.weight(1f), enfoque, ::abrirAvisos) {
+                                listaSecciones = true
+                            }
                         } else {
                             Column(
                                 Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Espacio.md),
@@ -468,7 +520,8 @@ internal data class EnfoqueAviso(val lugar: LugarAviso, val numero: Int)
 
 private val LugarAviso.pasoEditor: Int
     get() = when (this) {
-        is LugarAviso.Opcion, is LugarAviso.Seccion -> 2
+        is LugarAviso.Opcion -> 2
+        is LugarAviso.Seccion -> 4
         is LugarAviso.Herramienta -> 3
         is LugarAviso.Archivo -> 4
         is LugarAviso.Campo -> when (nombre) {

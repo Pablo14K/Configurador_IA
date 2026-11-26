@@ -3,12 +3,14 @@ package ia.configurador.app.estado
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import ia.configurador.app.datos.OrigenPlantillas
 import ia.configurador.app.datos.RepositorioPerfiles
 import ia.configurador.app.datos.PerfilDanado
 import ia.configurador.motor.reglas.ResultadoCombinacion
 import ia.configurador.motor.Motor
 import ia.configurador.motor.generadores.Exportacion
 import ia.configurador.motor.generadores.Slug
+import ia.configurador.motor.generadores.TipoArchivo
 import ia.configurador.motor.modelo.Catalogo
 import ia.configurador.motor.modelo.FormatoInstalador
 import ia.configurador.motor.modelo.FilaDelegacion
@@ -42,6 +44,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.MissingFieldException
 import kotlinx.serialization.json.JsonElement
 
 data class EstadoEditor(
@@ -64,6 +68,8 @@ data class EstadoEditor(
     val avisoReglaPropia: Aviso? = null,
     val errorGuardado: String? = null,
     val errorCalculo: String? = null,
+    val delegacionSugerida: List<FilaDelegacion> = emptyList(),
+    val avisosJson: List<Aviso> = emptyList(),
 ) {
     val sugerencias: List<Sugerencia>
         get() = resuelta?.sugerencias.orEmpty().filterNot { it in sugerenciasDescartadas }
@@ -81,6 +87,7 @@ class EditorViewModel(
     pasoInicial: Int = 0,
     private val calculo: CoroutineDispatcher = Dispatchers.Default,
     private val restauracion: SavedStateHandle? = null,
+    private val origenPlantillas: OrigenPlantillas? = null,
 ) : ViewModel() {
     private val mutable = MutableStateFlow(EstadoEditor(
         catalogo,
@@ -111,6 +118,7 @@ class EditorViewModel(
                     return@launch
                 }
                 if (existente != null) {
+                    mostrarDelegacionSugerida(plantillaId ?: origenPlantillas?.obtener(existente.id))
                     presentar(existente, guardar = false, inmediato = true)
                     return@launch
                 }
@@ -124,6 +132,8 @@ class EditorViewModel(
                     presentar(nuevo, guardar = false, inmediato = true)
                 } else {
                     val resultado = Motor.aplicarPlantilla(catalogo, nuevo, plantilla.id)
+                    origenPlantillas?.registrar(nuevo.id, plantilla.id)
+                    mostrarDelegacionSugerida(plantilla.id)
                     apilarAnterior(nuevo)
                     presentar(
                         resultado.perfil.copy(descripcion = plantilla.descripcion), guardar = true, inmediato = true,
@@ -184,9 +194,129 @@ class EditorViewModel(
     fun cambiarVariables(variables: Map<String, String>) = editar { it.copy(variables = variables) }
     fun cambiarPrioridades(prioridades: List<String>) = editar { it.copy(prioridades = prioridades) }
     fun cambiarDelegacion(filas: List<FilaDelegacion>) = editar { it.copy(delegacion = filas) }
-    fun cambiarEdicion(id: String, texto: String) = editar {
-        it.copy(ediciones = if (texto.isBlank()) it.ediciones - id else it.ediciones + (id to texto))
+    fun moverPrioridad(indice: Int, destino: Int) = editar {
+        it.copy(prioridades = it.prioridades.mover(indice, destino))
     }
+
+    fun moverFilaDelegacion(indice: Int, destino: Int) = editar {
+        it.copy(delegacion = it.delegacion.mover(indice, destino))
+    }
+
+    fun cargarPrioridadesCatalogo() = editar { perfil ->
+        if (perfil.prioridades.isNotEmpty()) perfil
+        else {
+            val seccion = Motor.resolver(catalogo, perfil, perfil.destinoPrincipal).secciones
+                .find { it.seccion.id == "prioridades" }
+            perfil.copy(prioridades = seccion?.reglas.orEmpty().map { it.texto })
+        }
+    }
+
+    fun cargarDelegacionSugerida() {
+        val filas = estado.value.delegacionSugerida
+        if (filas.isNotEmpty()) cambiarDelegacion(filas)
+    }
+
+    private fun mostrarDelegacionSugerida(plantillaId: String?) {
+        val filas = catalogo.plantillas.find { it.id == plantillaId }?.delegacion.orEmpty()
+        mutable.update { it.copy(delegacionSugerida = filas) }
+    }
+
+    suspend fun textoSeccion(id: String): String {
+        val perfil = estado.value.perfil ?: return ""
+        perfil.ediciones[id]?.let { return it }
+        return withContext(calculo) {
+            val destino = perfil.destinoPrincipal
+            val soloPrincipal = perfil.copy(destinosExtra = emptyList(), exportacion = perfil.exportacion.copy(
+                incluirPerfil = false, excluidos = emptyList(), instalador = FormatoInstalador.GUIA,
+            ))
+            // La marca delimita el cuerpo con el formato del motor, incluso cuando hay encabezados en las reglas.
+            val marca = "ConfigIA-" + UUID.randomUUID()
+            val sinRecortes = catalogo.copy(destinos = catalogo.destinos.map {
+                if (it.id == destino) it.copy(limiteCaracteres = null) else it
+            })
+            val fecha = hoy()
+            fun documento(p: Perfil) = Motor.exportar(sinRecortes, p, fecha).archivos
+                .first { it.tipo == TipoArchivo.REGLAS }.contenido
+            val generado = documento(soloPrincipal)
+            val marcado = documento(soloPrincipal.copy(ediciones = soloPrincipal.ediciones + (id to marca)))
+            val inicio = marcado.indexOf(marca)
+            check(inicio >= 0)
+            val prefijo = marcado.substring(0, inicio)
+            val sufijo = marcado.substring(inicio + marca.length)
+            check(generado.length >= prefijo.length + sufijo.length)
+            check(generado.startsWith(prefijo) && generado.endsWith(sufijo))
+            generado.substring(prefijo.length, generado.length - sufijo.length)
+        }
+    }
+
+    suspend fun guardarEdicion(id: String, texto: String): Aviso? {
+        val perfil = estado.value.perfil ?: return null
+        val candidato = perfil.copy(ediciones = perfil.ediciones + (id to texto))
+        val aviso = withContext(calculo) {
+            Motor.resolver(catalogo, candidato, candidato.destinoPrincipal).avisos.firstOrNull {
+                it.categoria == CategoriaAviso.SEGURIDAD && it.lugar == LugarAviso.Seccion(id)
+            }
+        }
+        if (aviso == null) editar { it.copy(ediciones = it.ediciones + (id to texto)) }
+        return aviso
+    }
+
+    fun volverAlGenerado(id: String) = editar { it.copy(ediciones = it.ediciones - id) }
+
+    fun limpiarAvisosJson() = mutable.update { it.copy(avisosJson = emptyList()) }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    suspend fun aplicarJson(texto: String): Boolean {
+        val actual = estado.value.perfil ?: return false
+        val candidato = try {
+            withContext(calculo) { Motor.perfilDesdeJson(texto) }
+        } catch (error: IllegalArgumentException) {
+            val faltantes = (error as? MissingFieldException)?.missingFields.orEmpty()
+            val aviso = if (faltantes.isEmpty()) avisoJson(
+                "No se pudo leer el JSON", "El documento tiene un error de sintaxis o un valor del tipo incorrecto.",
+                "Revisa las comillas, las llaves, las comas y el tipo de los valores en el JSON original.",
+            ) else avisoJson(
+                "Faltan campos en el JSON", "El perfil requiere ${faltantes.joinToString { "«$it»" }}.",
+                "Recupera esos campos del JSON original.",
+            )
+            mutable.update { it.copy(avisosJson = listOf(aviso)) }
+            return false
+        }
+        val avisos = withContext(calculo) {
+            buildList {
+                if (candidato.formato != Motor.VERSION_FORMATO) add(avisoJson(
+                    "Formato de perfil desconocido", "Esta app admite el formato ${Motor.VERSION_FORMATO}.",
+                    "Abre el perfil con una versión compatible de la app o recupera el JSON original.",
+                ))
+                if (candidato.id != actual.id) add(avisoJson(
+                    "Cambió el identificador del perfil", "El campo «id» identifica el archivo que estás editando.",
+                    "Restaura el valor original del campo «id».",
+                ))
+                Motor.validarPerfil(catalogo, candidato).forEach { problema ->
+                    add(avisoJson(
+                        "Revisa «${problema.ruta}»", problema.mensaje,
+                        "Corrige el valor con las opciones del catálogo o recupera el valor original de ese campo.",
+                    ))
+                }
+                if (isEmpty()) {
+                    for (destino in (listOf(candidato.destinoPrincipal) + candidato.destinosExtra).distinct()) {
+                        addAll(Motor.resolver(catalogo, candidato, destino).avisos.filter {
+                            it.categoria == CategoriaAviso.SEGURIDAD
+                        })
+                    }
+                }
+            }.distinct()
+        }
+        mutable.update { it.copy(avisosJson = avisos) }
+        if (avisos.isNotEmpty()) return false
+        editar { candidato }
+        return true
+    }
+
+    private fun avisoJson(titulo: String, porque: String, solucion: String) = Aviso(
+        Gravedad.ERROR, CategoriaAviso.ARCHIVO, titulo, "El perfil quedó sin cambios.", porque, solucion,
+    )
+
     fun cambiarPorque(id: String, texto: String) = editar {
         it.copy(porques = if (texto.isBlank()) it.porques - id else it.porques + (id to texto))
     }
@@ -508,6 +638,11 @@ class EditorViewModel(
             herramientas.any { it.id == id } -> herramientas
             else -> herramientas + HerramientaPerfil(id)
         })
+    }
+
+    private fun <T> List<T>.mover(indice: Int, destino: Int): List<T> {
+        if (indice == destino || indice !in indices || destino !in indices) return this
+        return toMutableList().apply { add(destino, removeAt(indice)) }
     }
 
     private fun <T> alternar(lista: List<T>, valor: T): List<T> =

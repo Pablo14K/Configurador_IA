@@ -53,6 +53,11 @@ data class Perfil(
     val prioridades: List<String> = emptyList(),
     val variables: Map<String, String> = emptyMap(),
     val exportacion: OpcionesExportacion = OpcionesExportacion(),
+    /**
+     * objetivoId → lo que ese objetivo cambió al aplicarse, para poder deshacerlo al quitarlo (pedido del usuario,
+     * 26/11/2026: «quitarle la selección tiene que deshacer sus cambios»).
+     */
+    val aportesObjetivos: Map<String, AporteObjetivo> = emptyMap(),
 ) {
     companion object {
         const val FORMATO_ACTUAL = 1
@@ -101,4 +106,13 @@ data class OpcionesExportacion(
     val excluidos: List<String> = emptyList(),
     /** Sin extensión. Vacío = el nombre corto del perfil. */
     val nombreZip: String = "",
+)
+
+/** Lo que cambió un objetivo al aplicarse. */
+@Serializable
+data class AporteObjetivo(
+    /** opcionId → la selección explícita que había antes (JsonNull = no había, tomaba su valor por defecto). */
+    val anteriores: Map<String, JsonElement> = emptyMap(),
+    /** Herramientas que el objetivo sumó porque no estaban. */
+    val herramientasAgregadas: List<String> = emptyList(),
 )

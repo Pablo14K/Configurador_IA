@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -40,6 +41,7 @@ internal fun PasoVistaPrevia(
     modifier: Modifier = Modifier,
     enfoque: EnfoqueAviso?,
     verAvisos: (String) -> Unit,
+    editarSecciones: () -> Unit,
 ) {
     var rutaSeleccionada by rememberSaveable { mutableStateOf<String?>(null) }
     val destino = enfoque?.lugar as? LugarAviso.Archivo
@@ -57,6 +59,12 @@ internal fun PasoVistaPrevia(
     val avisos = exportacion?.avisosPorArchivo?.get(ruta).orEmpty()
     val omitidas = avisos.sumOf { it.cantidadOmitida }
     Column(modifier) {
+        if (estado.modoAvanzado) {
+            TextButton(
+                onClick = editarSecciones, enabled = !estado.calculando && estado.resuelta != null,
+                modifier = Modifier.padding(horizontal = Espacio.md).heightIn(min = Espacio.toqueMinimo),
+            ) { Text("Editar secciones") }
+        }
         if (ruta != null && avisos.isNotEmpty()) {
             BannerAviso(
                 if (omitidas == 1) "Se dejó fuera 1 elemento de este archivo."

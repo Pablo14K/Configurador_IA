@@ -21,6 +21,9 @@ import androidx.compose.ui.test.performScrollTo
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
+import ia.configurador.app.datos.DatosModelosPropios
+import ia.configurador.app.datos.GrupoModelos
+import ia.configurador.app.datos.ModeloPropio
 import ia.configurador.app.datos.ValoresAjustes
 import ia.configurador.app.datos.RepositorioPerfiles
 import ia.configurador.app.estado.EstadoBiblioteca
@@ -29,16 +32,19 @@ import ia.configurador.app.estado.EditorViewModel
 import ia.configurador.app.estado.resumirPerfil
 import ia.configurador.app.ui.AccionesAjustes
 import ia.configurador.app.ui.AccionesBiblioteca
+import ia.configurador.app.ui.AccionesModelos
 import ia.configurador.app.ui.BarraPrincipal
 import ia.configurador.app.ui.ContenidoAjustes
 import ia.configurador.app.ui.ContenidoBiblioteca
 import ia.configurador.app.ui.ContenidoInicio
 import ia.configurador.app.ui.ContenidoPlantillas
+import ia.configurador.app.ui.PantallaModelosPropios
 import ia.configurador.app.ui.SeccionPrincipal
 import ia.configurador.app.ui.editor.AccionesEditor
 import ia.configurador.app.ui.editor.ContenidoEditor
 import ia.configurador.app.ui.tema.TemaConfigurador
 import ia.configurador.motor.Motor
+import ia.configurador.motor.modelo.Modelo
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.Obligacion
 import ia.configurador.motor.modelo.ReglaPropia
@@ -103,6 +109,42 @@ class CapturasTest {
     @Test
     fun ajustes() = capturar("ajustes", SeccionPrincipal.AJUSTES) {
         ContenidoAjustes(ValoresAjustes(), "0.2.0", AccionesAjustes())
+    }
+
+    @Test
+    fun avanzadoDelegacion() = paso("avanzado_delegacion", 2, director, avanzado = true) {
+        compose.onNodeWithText("Qué se delega y a quién").performScrollTo()
+        compose.onAllNodesWithText("Modelo ·", substring = true)[0].performScrollTo()
+    }
+
+    @Test
+    fun avanzadoSecciones() = paso(
+        "avanzado_secciones", 4,
+        director.copy(ediciones = mapOf("prioridades" to "Confirma el alcance con el equipo antes de empezar.")),
+        avanzado = true,
+    ) {
+        compose.onNodeWithText("Editar secciones").performClick()
+        compose.onNodeWithText("Editada a mano").assertIsDisplayed()
+    }
+
+    @Test
+    fun avanzadoJson() = paso("avanzado_json", 4, director, avanzado = true) {
+        compose.onNodeWithContentDescription("Más opciones").performClick()
+        compose.onNodeWithText("JSON del perfil").performClick()
+        compose.onNodeWithContentDescription("Copiar JSON").assertIsDisplayed()
+    }
+
+    @Test
+    fun ajustesModelos() {
+        val codex = catalogo.herramientas.single { it.id == "codex" }
+        val propio = ModeloPropio(Modelo("modelo-equipo", "Modelo del equipo", listOf("medium", "high")), fecha)
+        val datos = DatosModelosPropios().con(GrupoModelos(codex.id, true), listOf(propio))
+        capturar("ajustes_modelos", preparar = {
+            compose.onNodeWithText(codex.nombre).performClick()
+            compose.onNodeWithText(propio.modelo.nombre).assertIsDisplayed()
+        }) {
+            PantallaModelosPropios(catalogo, Result.success(datos), AccionesModelos()) {}
+        }
     }
 
     @Test
@@ -210,6 +252,7 @@ class CapturasTest {
         val estado = EstadoEditor(
             catalogo, perfil, paso, modoAvanzado = avanzado, resuelta = exportacion.resueltas[perfil.destinoPrincipal],
             exportacion = exportacion, rutasExportables = exportacion.archivos.map { it.ruta }, calculando = false,
+            delegacionSugerida = catalogo.plantillas.find { it.id == perfil.id }?.delegacion.orEmpty(),
         )
         capturar(nombre, oscuro = oscuro, preparar = preparar) { ContenidoEditor(estado, AccionesEditor()) }
     }
