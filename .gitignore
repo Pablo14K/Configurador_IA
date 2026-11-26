@@ -1,0 +1,25 @@
+# Gradle y Android
+.gradle/
+.gradle-home/
+build/
+local.properties
+.android-sdk/
+*.apk
+*.aab
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Claves de firma: nunca en el repositorio
+*.jks
+*.keystore
+keystore.properties
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Herramientas
+graphify-out/
+.DS_Store

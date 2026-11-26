@@ -1,0 +1,24 @@
+# Configurador IA
+
+App de Android (Kotlin + Jetpack Compose) que arma, con opciones combinables, la guía de cómo tiene que trabajar un agente de
+IA y la entrega en un .zip con sus reglas e instaladores. La idea completa y las decisiones: **`docs/IDEA.md`**. Dónde está el
+trabajo y cómo retomarlo: **`docs/CONTINUAR.md`** (se lee primero al retomar).
+
+## Cómo se trabaja con las IAs
+
+**`.claude/skills/Configuracion_IA/`** (SKILL.md + instalacion.md): copia adaptada de la guía del usuario. Diferencia con las
+copias del SGP y Facturacion_API: **lo que iba con GPT 6.2 Astra va con GPT 6.2 Sol, con el mismo razonamiento** (pedido del
+usuario, 26/11/2026). Se lee antes de delegar, de usar Codex o Gemini o de reinstalarlos.
+
+## Lo propio de este proyecto
+
+- **Todo en español**: código de dominio, textos de la app, documentación y commits. Los nombres técnicos de Android/Kotlin
+  quedan como son.
+- **Git**: directo sobre `main`, sin ramas ni pull requests (decisión del usuario, 26/11/2026). `git fetch origin main` antes de
+  empezar y antes de commitear; mensaje desde archivo (`git commit -F`); el push lo hace el director al commitear.
+- **Estructura** (a medida que exista): `motor/` (Kotlin puro: catálogo, reglas, generadores, zip; se prueba en la JVM),
+  `app/` (interfaz Compose), `docs/`.
+- **Lo delicado**: que nada de lo que genera la app rodee la seguridad de la IA; los permisos de Android (la v1 no pide
+  Internet sin decisión del usuario); la firma del APK y sus claves (nunca en el repositorio); la privacidad de los perfiles.
+- **Versión**: `versionName` semántico en `app/build.gradle.kts`; una fila por entrega en `HISTORIAL.md`.
+- **Entrega**: qué se hizo, qué se delegó, hallazgos de la revisión y, cuando hay APK nuevo, dónde descargarlo.
