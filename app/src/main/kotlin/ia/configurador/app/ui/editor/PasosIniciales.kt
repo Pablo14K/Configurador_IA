@@ -11,7 +11,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.automirrored.outlined.FormatAlignLeft
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Terminal
+import androidx.compose.material.icons.outlined.TableChart
+import androidx.compose.material.icons.outlined.Spellcheck
+import androidx.compose.material.icons.outlined.Quiz
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Gavel
+import androidx.compose.material.icons.outlined.FormatQuote
+import androidx.compose.material.icons.outlined.FormatListNumbered
+import androidx.compose.material.icons.outlined.Draw
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.TravelExplore
 import androidx.compose.material.icons.outlined.Translate
 import androidx.compose.material.icons.outlined.Science
@@ -255,6 +266,17 @@ private fun HojaDetalleObjetivo(
 
 internal fun iconoCatalogo(icono: String): ImageVector = when (icono) {
     "accessibility" -> Icons.Outlined.Accessibility
+    "article" -> Icons.AutoMirrored.Outlined.Article
+    "description" -> Icons.Outlined.Description
+    "draw" -> Icons.Outlined.Draw
+    "format_list_numbered" -> Icons.Outlined.FormatListNumbered
+    "format_quote" -> Icons.Outlined.FormatQuote
+    "gavel" -> Icons.Outlined.Gavel
+    "image" -> Icons.Outlined.Image
+    "quiz" -> Icons.Outlined.Quiz
+    "spellcheck" -> Icons.Outlined.Spellcheck
+    "table_chart" -> Icons.Outlined.TableChart
+    "terminal" -> Icons.Outlined.Terminal
     "account_tree" -> Icons.Outlined.AccountTree
     "badge" -> Icons.Outlined.Badge
     "bug_report" -> Icons.Outlined.BugReport

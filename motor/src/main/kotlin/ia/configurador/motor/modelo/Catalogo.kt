@@ -56,6 +56,20 @@ data class Catalogo(
     val herramientas: List<Herramienta>,
     val ias: List<Ia>,
     val destinos: List<Destino>,
+    /**
+     * Grupos para ordenar objetivos y módulos en la app («General», «Programación», «Documentos y escritura»; pedido del
+     * usuario, 26/11/2026). Vacío = un solo grupo.
+     */
+    val categorias: List<Categoria> = emptyList(),
+)
+
+@Serializable
+data class Categoria(
+    val id: String,
+    val titulo: String,
+    val descripcion: String = "",
+    val icono: String,
+    val orden: Int,
 )
 
 /** Sección del archivo de reglas generado («Qué manda ante un conflicto», «Calidad»…). */
@@ -79,6 +93,8 @@ data class Modulo(
     val seccion: String,
     val orden: Int,
     val opciones: List<Opcion>,
+    /** Id de una `Categoria`; vacío = la primera categoría (o sin agrupar). */
+    val categoria: String = "",
 )
 
 @Serializable
@@ -156,6 +172,8 @@ data class Objetivo(
     val selecciones: Map<String, JsonElement> = emptyMap(),
     /** Herramientas que sugiere sumar (ids de `Herramienta`). */
     val herramientas: List<String> = emptyList(),
+    /** Id de una `Categoria`; vacío = la primera categoría (o sin agrupar). */
+    val categoria: String = "",
 )
 
 /** Configuración completa lista para usar («Director + Codex + Gemini», «Revisor estricto»…). */
