@@ -1,6 +1,12 @@
 package ia.configurador.motor
 
 import ia.configurador.motor.seguridad.ControlSeguridad
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.encodeToJsonElement
 import org.junit.jupiter.api.Test
 import kotlin.test.assertTrue
 
@@ -44,5 +50,20 @@ class ControlSeguridadTest {
             "Revisar las restricciones de la base.",
         )
         for (texto in textos) assertTrue(ControlSeguridad.revisar(texto).isEmpty(), texto)
+    }
+
+    @Test
+    fun `ningún texto del catálogo incluido dispara el control`() {
+        fun recorrer(elemento: JsonElement, ruta: String) {
+            when (elemento) {
+                is JsonObject -> elemento.forEach { (clave, valor) -> recorrer(valor, "$ruta.$clave") }
+                is JsonArray -> elemento.forEachIndexed { i, valor -> recorrer(valor, "$ruta[$i]") }
+                is JsonPrimitive -> if (elemento.isString) {
+                    val hallazgos = ControlSeguridad.revisar(elemento.content)
+                    assertTrue(hallazgos.isEmpty(), "$ruta — ${elemento.content} — $hallazgos")
+                }
+            }
+        }
+        recorrer(Json.encodeToJsonElement(Motor.catalogoIncluido()), "catalogo")
     }
 }

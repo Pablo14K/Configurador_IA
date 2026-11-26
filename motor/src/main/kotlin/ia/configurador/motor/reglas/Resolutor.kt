@@ -9,7 +9,6 @@ import ia.configurador.motor.modelo.Obligacion
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.Seccion
 import ia.configurador.motor.modelo.TipoOpcion
-import ia.configurador.motor.seguridad.ControlSeguridad
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
@@ -32,15 +31,12 @@ data class Aviso(val mensaje: String)
 
 object Resolutor {
     fun resolver(c: Catalogo, p: Perfil, destinoId: String): ConfiguracionResuelta =
-        resolver(c, p, destinoId, p.modificadoEl)
+        resolver(c, revisarPerfil(c, p), destinoId, p.modificadoEl)
 
-    internal fun resolver(c: Catalogo, p: Perfil, destinoId: String, fecha: String): ConfiguracionResuelta {
+    internal fun resolver(c: Catalogo, revision: PerfilRevisado, destinoId: String, fecha: String): ConfiguracionResuelta {
+        val p = revision.perfil
         val secciones = c.secciones.sortedBy { it.orden }.toMutableList()
-        if (p.prioridades.isNotEmpty() && secciones.none { it.id == "prioridades" }) {
-            secciones.add(0, Seccion("prioridades", "Qué manda ante un conflicto", Int.MIN_VALUE))
-        }
-        val reglas = secciones.associate { it.id to mutableListOf<ReglaResuelta>() }
-        val avisos = mutableListOf<Aviso>()
+        val avisos = revision.avisos.toMutableList()
         val conflictos = mutableListOf<Conflicto>()
         val faltantes = mutableListOf<Faltante>()
         val sugerencias = mutableListOf<Sugerencia>()
@@ -48,6 +44,9 @@ object Resolutor {
         val titulos = c.titulosReferencias()
         val activas = mutableSetOf<String>()
         val vinculos = mutableListOf<Vinculos>()
+        val avisoFecha = avisoSeguridad("Se omitió la fecha usada en las variables.", fecha)
+        avisoFecha?.let(avisos::add)
+        val variablesOmitidas = if (avisoFecha == null) revision.variablesOmitidas else revision.variablesOmitidas + "fecha"
         val variables = p.variables + mapOf(
             "proyecto" to (p.variables["proyecto"] ?: p.nombre),
             "fecha" to fecha,
@@ -59,11 +58,25 @@ object Resolutor {
         fun completar(texto: String, titulo: String, valor: String? = null): String =
             patronVariable.replace(texto) { coincidencia ->
                 val variable = coincidencia.groupValues[1]
-                val reemplazo = if (variable == "valor" && valor != null) valor else variables[variable]
-                reemplazo ?: coincidencia.value.also {
-                    avisos.add(Aviso("La variable «$it» de «$titulo» no tiene un valor definido."))
+                when {
+                    variable == "valor" && valor != null -> valor
+                    variable in variablesOmitidas -> coincidencia.value
+                    else -> variables[variable] ?: coincidencia.value.also {
+                        avisos.add(Aviso("La variable «$it» de «$titulo» no tiene un valor definido."))
+                    }
                 }
             }
+
+        val prioridades = p.prioridades.mapIndexedNotNull { i, prioridad ->
+            val texto = completar(prioridad, "Qué manda ante un conflicto")
+            val aviso = avisoSeguridad("Se omitió una prioridad tras sustituir sus variables (línea ${i + 1} revisada).", texto)
+            aviso?.let(avisos::add)
+            texto.takeIf { aviso == null }
+        }
+        if (prioridades.isNotEmpty() && secciones.none { it.id == "prioridades" }) {
+            secciones.add(0, Seccion("prioridades", "Qué manda ante un conflicto", Int.MIN_VALUE))
+        }
+        val reglas = secciones.associate { it.id to mutableListOf<ReglaResuelta>() }
 
         fun agregar(
             fragmento: Fragmento,
@@ -76,20 +89,34 @@ object Resolutor {
         ) {
             if (fragmento.soloDestinos.isNotEmpty() && destinoId !in fragmento.soloDestinos) return
             val idSeccion = fragmento.seccion ?: seccion
-            if (idSeccion == "prioridades" && p.prioridades.isNotEmpty()) return
+            if (idSeccion == "prioridades" && prioridades.isNotEmpty()) return
             val lista = reglas[idSeccion]
             if (lista == null) {
                 avisos.add(Aviso("La regla de «$titulo» no tiene una sección disponible."))
                 return
             }
+            val texto = completar(fragmento.texto, titulo, valor)
+            val aviso = avisoSeguridad("Se omitió una regla de «$titulo» tras sustituir sus variables.", texto)
+            if (aviso != null) {
+                avisos.add(aviso)
+                return
+            }
             val esOpcion = !origen.startsWith("herramienta:")
+            fun revisarPorque(motivo: String?, omision: String): String? {
+                val completo = motivo?.let { completar(it, titulo, valor) } ?: return null
+                val avisoPorque = avisoSeguridad(omision, "$texto\n$completo") ?: return completo
+                avisos.add(avisoPorque)
+                return null
+            }
+            val motivo = if (p.exportacion.incluirPorques) {
+                revisarPorque(p.porques[origen].takeIf { esOpcion }, "Se omitió el porqué personalizado de «$titulo».")
+                    ?: revisarPorque(fragmento.porque ?: porque, "Se omitió el porqué del catálogo de «$titulo».")
+            } else null
             lista.add(ReglaResuelta(
                 origen,
-                completar(fragmento.texto, titulo, valor),
+                texto,
                 p.obligaciones[origen].takeIf { esOpcion } ?: fragmento.obligacion ?: obligacion,
-                if (p.exportacion.incluirPorques) {
-                    (p.porques[origen].takeIf { esOpcion } ?: fragmento.porque ?: porque)?.let { completar(it, titulo, valor) }
-                } else null,
+                motivo,
             ))
         }
 
@@ -148,19 +175,18 @@ object Resolutor {
             val titulo = "Regla propia «${regla.id}»"
             val texto = completar(regla.texto, titulo)
             val porque = regla.porque?.takeIf { p.exportacion.incluirPorques }?.let { completar(it, titulo) }
-            val hallazgos = ControlSeguridad.revisar(listOfNotNull(texto, porque).joinToString("\n"))
+            val aviso = avisoSeguridad("$titulo excluida.", listOfNotNull(texto, porque).joinToString("\n"))
             val lista = reglas[regla.seccion]
             when {
-                hallazgos.isNotEmpty() -> avisos.add(Aviso("$titulo excluida. ${hallazgos.joinToString(" ") { it.mensaje }}"))
+                aviso != null -> avisos.add(aviso)
                 lista == null -> avisos.add(Aviso("$titulo excluida porque no hay una sección disponible."))
-                regla.seccion == "prioridades" && p.prioridades.isNotEmpty() -> Unit
+                regla.seccion == "prioridades" && prioridades.isNotEmpty() -> Unit
                 else -> lista.add(ReglaResuelta("propia:${regla.id}", texto, regla.obligacion, porque))
             }
         }
 
-        for (prioridad in p.prioridades) {
-            reglas.getValue("prioridades").add(ReglaResuelta("prioridades",
-                completar(prioridad, "Qué manda ante un conflicto"), Obligacion.SIEMPRE, null))
+        for (prioridad in prioridades) {
+            reglas.getValue("prioridades").add(ReglaResuelta("prioridades", prioridad, Obligacion.SIEMPRE, null))
         }
 
         val pares = mutableSetOf<Set<String>>()
