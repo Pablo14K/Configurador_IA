@@ -66,7 +66,6 @@ data class AccionesEditor(
     val cambiarFormatoInstalador: (FormatoInstalador) -> Unit = {},
     val cambiarIncluirPerfil: (Boolean) -> Unit = {},
     val cambiarIncluirPorques: (Boolean) -> Unit = {},
-    val cambiarNombreZip: (String) -> Unit = {},
     val alternarArchivo: (String) -> Unit = {},
     val copiar: (String, String) -> Unit = { _, _ -> },
     val guardarZip: () -> Unit = {},

@@ -86,6 +86,13 @@ internal fun PasoIa(
     OutlinedTextField(
         value = perfil.nombre, onValueChange = acciones.cambiarNombre,
         label = { Text("Nombre (obligatorio)") }, singleLine = true,
+        isError = estado.pedirNombre && perfil.nombre.isBlank(),
+        supportingText = {
+            Text(
+                if (estado.pedirNombre && perfil.nombre.isBlank()) "Escribe un nombre para seguir. También va a ser el nombre del .zip."
+                else "También va a ser el nombre del archivo .zip que descargues."
+            )
+        },
         modifier = Modifier.fillMaxWidth().enfocarAviso(enfoque, LugarAviso.Campo("nombre")),
     )
     OutlinedTextField(

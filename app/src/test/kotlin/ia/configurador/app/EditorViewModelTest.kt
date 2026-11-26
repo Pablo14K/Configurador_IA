@@ -3,6 +3,7 @@ package ia.configurador.app
 import androidx.lifecycle.viewModelScope
 import ia.configurador.app.datos.RepositorioPerfiles
 import ia.configurador.app.estado.EditorViewModel
+import ia.configurador.app.estado.nombreArchivoZip
 import ia.configurador.motor.Motor
 import ia.configurador.motor.modelo.FilaDelegacion
 import ia.configurador.motor.modelo.Obligacion
@@ -63,6 +64,23 @@ class EditorViewModelTest {
         recalcular()
         assertEquals("codex", perfil().destinoPrincipal)
         assertTrue(editor.estado.value.exportacion?.archivos.orEmpty().any { it.ruta == "AGENTS.md" })
+    }
+
+    @Test
+    fun sinNombreNoSePasaDelPrimerPasoYElZipLlevaElNombre() = runTest {
+        // Pedido del usuario: el nombre es obligatorio y es también el nombre del .zip.
+        abrirEditor()
+        editor.cambiarNombre("")
+        editor.irAlPaso(1)
+        assertEquals(0, editor.estado.value.paso)
+        assertTrue(editor.estado.value.pedirNombre)
+        editor.irAlPaso(5)
+        assertEquals(0, editor.estado.value.paso)
+        editor.cambiarNombre("Reglas del equipo")
+        assertFalse(editor.estado.value.pedirNombre)
+        editor.irAlPaso(5)
+        assertEquals(5, editor.estado.value.paso)
+        assertEquals("Reglas del equipo.zip", perfil().nombreArchivoZip())
     }
 
     @Test

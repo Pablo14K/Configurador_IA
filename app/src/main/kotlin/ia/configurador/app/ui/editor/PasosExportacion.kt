@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,7 +24,7 @@ import ia.configurador.app.ui.componentes.BannerAviso
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.componentes.SeccionAvanzada
 import ia.configurador.app.ui.componentes.VistaPreviaArchivo
-import ia.configurador.motor.generadores.Slug
+import ia.configurador.app.estado.nombreArchivoZip
 import ia.configurador.motor.modelo.FormatoInstalador
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.reglas.LugarAviso
@@ -99,13 +98,12 @@ internal fun PasoExportar(
     val nombreValido = perfil.nombre.isNotBlank()
     val hayArchivos = !estado.exportacion?.archivos.isNullOrEmpty()
 
-    OutlinedTextField(
-        value = opciones.nombreZip, onValueChange = acciones.cambiarNombreZip,
-        label = { Text("Nombre del ZIP") }, placeholder = { Text(Slug.de(perfil.nombre)) },
-        suffix = { Text(".zip") }, singleLine = true,
-        modifier = Modifier.fillMaxWidth().enfocarAviso(enfoque, LugarAviso.Campo("nombreZip")),
-    )
-    if (!nombreValido) Text("Ponle un nombre a la configuración en el paso IA.", color = MaterialTheme.colorScheme.error)
+    if (nombreValido) {
+        Text("Se va a descargar como «${perfil.nombreArchivoZip()}».", style = MaterialTheme.typography.bodyLarge)
+    } else {
+        Text("Ponle un nombre a la configuración en el paso IA.", color = MaterialTheme.colorScheme.error)
+        TextButton(onClick = { acciones.irAlPaso(0) }) { Text("Ir al paso IA") }
+    }
     if (!hayArchivos && !estado.calculando && estado.errorCalculo == null) {
         Text("Incluye al menos un archivo en las opciones avanzadas para crear el ZIP.")
     }

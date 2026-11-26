@@ -149,7 +149,7 @@ fun PantallaEditor(viewModel: EditorViewModel, onIrAInicio: () -> Unit, onSalir:
             cambiarRazonamientoUso = viewModel::cambiarRazonamientoUso,
             cambiarFormatoInstalador = viewModel::cambiarFormatoInstalador,
             cambiarIncluirPerfil = viewModel::cambiarIncluirPerfil, cambiarIncluirPorques = viewModel::cambiarIncluirPorques,
-            cambiarNombreZip = viewModel::cambiarNombreZip, alternarArchivo = viewModel::alternarArchivo,
+            alternarArchivo = viewModel::alternarArchivo,
             copiar = { ruta, texto ->
                 val mensaje = try {
                     val portapapeles = checkNotNull(contexto.getSystemService(ClipboardManager::class.java))

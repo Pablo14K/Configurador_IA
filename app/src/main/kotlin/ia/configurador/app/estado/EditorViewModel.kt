@@ -79,6 +79,8 @@ data class EstadoEditor(
     val avisosJson: List<Aviso> = emptyList(),
     val avisosSkills: List<Aviso> = emptyList(),
     val subiendoSkills: Boolean = false,
+    /** Se intentó avanzar sin nombre: el campo del paso 1 lo marca (pedido del usuario, 26/11/2026). */
+    val pedirNombre: Boolean = false,
 ) {
     val sugerencias: List<Sugerencia>
         get() = resuelta?.sugerencias.orEmpty().filterNot { it in sugerenciasDescartadas }
@@ -176,6 +178,12 @@ class EditorViewModel(
     }
 
     fun irAlPaso(paso: Int) {
+        // El nombre es obligatorio y también es el nombre del .zip: sin él no se pasa del paso 1.
+        if (paso > 0 && estado.value.perfil?.nombre.isNullOrBlank()) {
+            restauracion?.set("paso", 0)
+            mutable.update { it.copy(paso = 0, pedirNombre = true) }
+            return
+        }
         val elegido = paso.coerceIn(0, 5)
         restauracion?.set("paso", elegido)
         mutable.update { it.copy(paso = elegido) }
@@ -186,7 +194,10 @@ class EditorViewModel(
         mutable.update { it.copy(modoAvanzado = activar) }
     }
 
-    fun cambiarNombre(nombre: String) = editar { it.copy(nombre = nombre) }
+    fun cambiarNombre(nombre: String) {
+        if (nombre.isNotBlank()) mutable.update { it.copy(pedirNombre = false) }
+        editar { it.copy(nombre = nombre) }
+    }
     fun cambiarDescripcion(descripcion: String) = editar { it.copy(descripcion = descripcion) }
 
     fun elegirIa(destino: String) = editar {
@@ -593,7 +604,6 @@ class EditorViewModel(
     fun cambiarFormatoInstalador(formato: FormatoInstalador) = editarExportacion { it.copy(instalador = formato) }
     fun cambiarIncluirPerfil(incluir: Boolean) = editarExportacion { it.copy(incluirPerfil = incluir) }
     fun cambiarIncluirPorques(incluir: Boolean) = editarExportacion { it.copy(incluirPorques = incluir) }
-    fun cambiarNombreZip(nombre: String) = editarExportacion { it.copy(nombreZip = nombre) }
 
     fun alternarArchivo(ruta: String) {
         val exportacion = estado.value.perfil?.exportacion ?: return
@@ -774,9 +784,9 @@ class EditorViewModel(
     private fun hoy() = LocalDate.now().toString()
 }
 
+/** El .zip se llama como la configuración (pedido del usuario: no se pide otro nombre al final). */
 internal fun Perfil.nombreArchivoZip(): String {
-    val solicitado = exportacion.nombreZip.trim().replace(Regex("(?i)\\.zip$"), "")
-    val seguro = solicitado.map { if (it.isISOControl() || it in "/\\:*?\"<>|") '_' else it }
+    val seguro = nombre.trim().map { if (it.isISOControl() || it in "/\\:*?\"<>|") '_' else it }
         .joinToString("").take(60).trim(' ', '.')
     return "${seguro.ifEmpty { Slug.de(nombre) }}.zip"
 }
