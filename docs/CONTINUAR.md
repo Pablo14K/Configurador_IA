@@ -70,6 +70,10 @@ export GRADLE_USER_HOME=$PWD/.gradle-home ANDROID_HOME=/root/android-sdk
 - **Capturas sin emulador**: `./gradlew :app:testDebugUnitTest` (Robolectric + Roborazzi) deja PNG en
   `app/build/outputs/roborazzi/`. Robolectric se baja del espejo de Google de Maven Central (429 en Maven Central).
 
+- **Las pruebas corren sobre el Java de la computadora, no sobre el de Android**: las expresiones regulares en el teléfono
+  las interpreta ICU, que rechaza construcciones que Java acepta (llaves sueltas, `(?U)`, clases `\p{java…}`). La 0.4.0
+  falló entera en el teléfono por eso. `ExpresionesAndroidTest` revisa cada expresión literal del motor y de la app.
+
 ## Qué no hacer
 
 - No commitear credenciales, claves de firma ni `local.properties`.

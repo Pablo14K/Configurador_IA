@@ -2,6 +2,7 @@
 
 | Versión | Fecha | Qué cambió |
 |---|---|---|
+| 0.4.1 | 26/11/2026 | Arreglo: en el teléfono la vista previa, el zip y la lista de Guardadas fallaban siempre («La app no pudo preparar los archivos…», «No se pudieron leer las configuraciones guardadas»). Causa: una expresión regular con «}» sin escapar que Java acepta y Android (ICU) rechaza. Prueba nueva que revisa todas las expresiones con las reglas de ICU |
 | 0.4.0 | 26/11/2026 | Pedido del usuario: el catálogo se duplica (150 opciones en 25 módulos, 38 avanzadas, 123 relaciones; nuevos: planificación, contexto y memoria, estilo de código, dependencias y entorno, acciones irreversibles, documentación, investigación y fuentes, formato de las respuestas, errores y depuración) y los avisos explican qué pasó, por qué y cómo se arregla, con «Ir» al lugar y «Deshacer»; errores de guardar, compartir, importar y abrir con su causa |
 | 0.3.2 | 26/11/2026 | Lo avanzado como desplegable (pedido del usuario): en cada módulo, debajo de lo básico, «Opciones avanzadas» plegado y siempre disponible; lo mismo para modelo y razonamiento de cada herramienta, otros destinos y opciones del zip. Avanzado es sólo lo técnico (17 de 75). El umbral de tokens va de 50 a 1000 de a 50 (`paso` nuevo en el esquema) |
 | 0.3.1 | 26/11/2026 | El control de seguridad revisa todo texto del usuario que termina en los archivos (nombre, descripción, porqués, variables, opciones de texto, secciones editadas, prioridades, delegación, notas y usos de herramientas), también en perfiles importados; lo marcado se deja afuera con un aviso |
