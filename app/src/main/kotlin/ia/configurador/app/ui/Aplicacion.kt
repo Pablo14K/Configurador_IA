@@ -1,0 +1,203 @@
+package ia.configurador.app.ui
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import ia.configurador.app.Contenedor
+import ia.configurador.app.datos.Tema
+import ia.configurador.app.datos.ValoresAjustes
+import ia.configurador.app.estado.AjustesViewModel
+import ia.configurador.app.estado.BibliotecaViewModel
+import ia.configurador.app.estado.EditorViewModel
+import ia.configurador.app.ui.componentes.EstadoVacio
+import ia.configurador.app.ui.editor.PantallaEditor
+import ia.configurador.app.ui.tema.TemaConfigurador
+import ia.configurador.motor.modelo.Catalogo
+import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.Serializable
+
+@Serializable data object Inicio
+@Serializable data object Biblioteca
+@Serializable data object Plantillas
+@Serializable data object Ajustes
+@Serializable data class Editor(val perfilId: String? = null, val plantillaId: String? = null)
+
+@Composable
+internal fun Aplicacion(contenedor: Contenedor, version: String) {
+    val ajustes: AjustesViewModel = viewModel { AjustesViewModel(contenedor.ajustes, version) }
+    val preferencias by ajustes.estado.collectAsStateWithLifecycle()
+    val valores = preferencias ?: ValoresAjustes()
+    val carga by produceState<Result<Catalogo>?>(null, contenedor) {
+        value = try {
+            Result.success(contenedor.catalogo.await())
+        } catch (cancelacion: CancellationException) {
+            throw cancelacion
+        } catch (error: Exception) {
+            Result.failure(error)
+        }
+    }
+    val oscuro = when (valores.tema) {
+        Tema.SISTEMA -> isSystemInDarkTheme()
+        Tema.CLARO -> false
+        Tema.OSCURO -> true
+    }
+    TemaConfigurador(oscuro = oscuro, colorDinamico = valores.colorDinamico) {
+        val resultado = carga
+        val catalogo = resultado?.getOrNull()
+        when {
+            resultado?.isFailure == true -> Scaffold { relleno ->
+                Box(Modifier.fillMaxSize().padding(relleno), contentAlignment = Alignment.Center) {
+                    EstadoVacio(Icons.Outlined.FolderOpen, "No se pudo cargar el catálogo", "Cierra y vuelve a abrir la app.")
+                }
+            }
+            catalogo == null || preferencias == null -> Scaffold { relleno ->
+                Box(Modifier.fillMaxSize().padding(relleno), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+            else -> Navegacion(contenedor, catalogo, ajustes, valores)
+        }
+    }
+}
+
+@Composable
+private fun Navegacion(
+    contenedor: Contenedor,
+    catalogo: Catalogo,
+    ajustes: AjustesViewModel,
+    valores: ValoresAjustes,
+) {
+    val biblioteca: BibliotecaViewModel = viewModel { BibliotecaViewModel(catalogo, contenedor.perfiles) }
+    val navegacion = rememberNavController()
+    val entrada by navegacion.currentBackStackEntryAsState()
+    val destino = entrada?.destination
+    val enEditor = destino?.hasRoute<Editor>() == true
+    val mensajes = remember { SnackbarHostState() }
+
+    fun cambiarSeccion(seccion: SeccionPrincipal) {
+        navegacion.navigate(seccion.ruta) {
+            popUpTo(navegacion.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    val acciones = AccionesBiblioteca(
+        nuevo = { navegacion.navigate(Editor()) },
+        abrir = { navegacion.navigate(Editor(perfilId = it)) },
+        exportar = {
+            navegacion.navigate(Editor(perfilId = it))
+            navegacion.currentBackStackEntry?.savedStateHandle?.set("pasoInicial", 5)
+        },
+        duplicar = { biblioteca.duplicar(it) },
+        renombrar = { id, nombre -> biblioteca.renombrar(id, nombre) },
+        borrar = { biblioteca.borrar(it) },
+        buscar = biblioteca::buscar,
+    )
+
+    LaunchedEffect(biblioteca) {
+        biblioteca.mensajes.collect { mensaje ->
+            val borrado = mensaje.perfilBorrado
+            val resultado = mensajes.showSnackbar(
+                mensaje.texto,
+                actionLabel = if (borrado != null) "Deshacer" else null,
+                withDismissAction = borrado != null,
+                duration = if (borrado != null) SnackbarDuration.Long else SnackbarDuration.Short,
+            )
+            if (resultado == SnackbarResult.ActionPerformed && borrado != null) biblioteca.deshacerBorrado(borrado)
+        }
+    }
+    LaunchedEffect(ajustes) { ajustes.mensajes.collect { mensajes.showSnackbar(it) } }
+
+    Scaffold(
+        bottomBar = {
+            if (!enEditor) {
+                val elegida = SeccionPrincipal.entries.find { seccion ->
+                    destino?.hasRoute(seccion.ruta::class) == true
+                } ?: SeccionPrincipal.INICIO
+                BarraPrincipal(elegida, ::cambiarSeccion)
+            }
+        },
+        snackbarHost = { SnackbarHost(mensajes) },
+    ) { relleno ->
+        NavHost(
+            navController = navegacion,
+            startDestination = Inicio,
+            modifier = Modifier.fillMaxSize().padding(relleno).consumeWindowInsets(relleno),
+        ) {
+            composable<Inicio> { PantallaInicio(biblioteca, acciones) { cambiarSeccion(SeccionPrincipal.PLANTILLAS) } }
+            composable<Biblioteca> { PantallaBiblioteca(biblioteca, acciones) }
+            composable<Plantillas> { PantallaPlantillas(biblioteca) { navegacion.navigate(Editor(plantillaId = it)) } }
+            composable<Ajustes> { PantallaAjustes(ajustes) }
+            composable<Editor> { entradaEditor ->
+                val ruta = entradaEditor.toRoute<Editor>()
+                val editor: EditorViewModel = viewModel(viewModelStoreOwner = entradaEditor) {
+                    EditorViewModel(
+                        catalogo, contenedor.perfiles, contenedor.alcance,
+                        perfilId = ruta.perfilId, plantillaId = ruta.plantillaId,
+                        modoAvanzado = valores.modoAvanzado,
+                        pasoInicial = entradaEditor.savedStateHandle.get<Int>("pasoInicial") ?: 0,
+                        restauracion = createSavedStateHandle(),
+                    )
+                }
+                PantallaEditor(editor) { navegacion.popBackStack() }
+            }
+        }
+    }
+}
+
+internal enum class SeccionPrincipal(val ruta: Any, val titulo: String, val icono: ImageVector) {
+    INICIO(Inicio, "Inicio", Icons.Outlined.Home),
+    BIBLIOTECA(Biblioteca, "Guardadas", Icons.Outlined.FolderOpen),
+    PLANTILLAS(Plantillas, "Plantillas", Icons.Outlined.Dashboard),
+    AJUSTES(Ajustes, "Ajustes", Icons.Outlined.Settings),
+}
+
+@Composable
+internal fun BarraPrincipal(elegida: SeccionPrincipal, onSeleccionar: (SeccionPrincipal) -> Unit) {
+    NavigationBar {
+        SeccionPrincipal.entries.forEach { seccion ->
+            NavigationBarItem(
+                selected = seccion == elegida,
+                onClick = { onSeleccionar(seccion) },
+                icon = { Icon(seccion.icono, contentDescription = null) },
+                label = { Text(seccion.titulo) },
+            )
+        }
+    }
+}

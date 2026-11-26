@@ -1,0 +1,57 @@
+package ia.configurador.app.datos
+
+import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import java.io.IOException
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.map
+
+enum class Tema(val etiqueta: String) {
+    SISTEMA("Sistema"),
+    CLARO("Claro"),
+    OSCURO("Oscuro"),
+}
+
+data class ValoresAjustes(
+    val tema: Tema = Tema.SISTEMA,
+    val colorDinamico: Boolean = true,
+    val modoAvanzado: Boolean = false,
+)
+
+private val Context.almacenAjustes by preferencesDataStore(name = "ajustes")
+
+class Ajustes(contexto: Context) {
+    private val almacen = contexto.applicationContext.almacenAjustes
+
+    val valores = almacen.data.catch {
+        if (it is IOException) emit(emptyPreferences()) else throw it
+    }.map { preferencias ->
+        ValoresAjustes(
+            tema = Tema.entries.firstOrNull { it.name == preferencias[TEMA] } ?: Tema.SISTEMA,
+            colorDinamico = preferencias[COLOR_DINAMICO] ?: true,
+            modoAvanzado = preferencias[MODO_AVANZADO] ?: false,
+        )
+    }
+
+    suspend fun cambiarTema(tema: Tema) {
+        almacen.edit { it[TEMA] = tema.name }
+    }
+
+    suspend fun cambiarColorDinamico(activar: Boolean) {
+        almacen.edit { it[COLOR_DINAMICO] = activar }
+    }
+
+    suspend fun cambiarModoAvanzado(activar: Boolean) {
+        almacen.edit { it[MODO_AVANZADO] = activar }
+    }
+
+    private companion object {
+        val TEMA = stringPreferencesKey("tema")
+        val COLOR_DINAMICO = booleanPreferencesKey("colorDinamico")
+        val MODO_AVANZADO = booleanPreferencesKey("modoAvanzado")
+    }
+}

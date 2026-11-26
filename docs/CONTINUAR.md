@@ -48,12 +48,13 @@ export GRADLE_USER_HOME=$PWD/.gradle-home ANDROID_HOME=/root/android-sdk
 | 0. Idea | aprobada (26/11/2026) |
 | 1. Base | Codex y Gemini conectados y comprobados; SDK 37.2, esqueleto `:motor` + `:app` que compila (APK de depuración y de publicación sin firmar), GitHub Actions `.github/workflows/apk.yml`. Falta: decidir la firma del APK |
 | 2. Motor | terminada (0.2.0): motor y catálogo de Codex revisados por el director; 25 pruebas; `MuestrasTest` deja un zip por plantilla en `motor/build/muestras/` |
-| 3. Modo guiado | componentes visuales listos (Gemini, `app/.../ui/componentes/`); falta el cableado: navegación, estado, guardar, exportar y compartir |
+| 3. Modo guiado | terminada (0.3.0): app de Codex (`docs/encargos/fase3_app.md`) revisada con 33 pruebas y 13 capturas. En curso: el control de seguridad sobre todo texto del usuario (`docs/encargos/fase3_control_seguridad.md`, Codex Sol `high`) |
 | 4–6 | pendientes |
 
 ## Lo que falta, en orden
 
-1. Fase 3: cablear el modo guiado (Codex, Sol `xhigh`) sobre los componentes de Gemini y el motor.
+1. Revisar y commitear el encargo del control de seguridad. Después, fase 4 (modo avanzado: porqués, delegación editable,
+   edición de secciones, variables, prioridades, catálogo de modelos editable).
 2. GitHub Actions da `startup_failure` sin crear trabajos (repo privado): lo tiene que mirar el usuario en la página de la
    corrida (configuración de Actions o minutos de la cuenta).
 3. Firma del APK: decisión del usuario pendiente (para que un APK nuevo se instale encima del anterior, todos tienen que

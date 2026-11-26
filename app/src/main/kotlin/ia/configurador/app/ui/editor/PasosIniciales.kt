@@ -1,0 +1,107 @@
+package ia.configurador.app.ui.editor
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.Balance
+import androidx.compose.material.icons.outlined.Commit
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.automirrored.outlined.Help
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LowPriority
+import androidx.compose.material.icons.outlined.Savings
+import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.SmartToy
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Verified
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.outlined.Widgets
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import ia.configurador.app.estado.EstadoEditor
+import ia.configurador.app.ui.Casilla
+import ia.configurador.app.ui.componentes.BannerAviso
+import ia.configurador.app.ui.componentes.ModoSeleccion
+import ia.configurador.app.ui.componentes.TarjetaSeleccionable
+import ia.configurador.motor.modelo.Perfil
+
+@Composable
+internal fun PasoIa(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor) {
+    OutlinedTextField(
+        value = perfil.nombre, onValueChange = acciones.cambiarNombre,
+        label = { Text("Nombre (obligatorio)") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+        value = perfil.descripcion, onValueChange = acciones.cambiarDescripcion,
+        label = { Text("Descripción") },
+        supportingText = { Text("Cuándo tiene que usar la IA estas reglas.") },
+        minLines = 2, modifier = Modifier.fillMaxWidth(),
+    )
+    Text("Elige tu IA principal", style = MaterialTheme.typography.titleMedium)
+    for (ia in estado.catalogo.ias) {
+        val destino = estado.catalogo.destinos.find { it.id == ia.destino }
+        TarjetaSeleccionable(
+            titulo = ia.nombre, descripcion = destino?.descripcion.orEmpty(), icono = Icons.Outlined.SmartToy,
+            seleccionada = ia.destino == perfil.destinoPrincipal,
+            onClick = { acciones.elegirIa(ia.destino) },
+        )
+    }
+    if (estado.modoAvanzado) {
+        Text("Destinos adicionales", style = MaterialTheme.typography.titleMedium)
+        estado.catalogo.destinos.filterNot { it.id == perfil.destinoPrincipal }.forEach {
+            Casilla(it.nombre, it.id in perfil.destinosExtra) { _ -> acciones.alternarDestinoExtra(it.id) }
+        }
+    }
+}
+
+@Composable
+internal fun PasoObjetivo(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor) {
+    BannerAviso("Quitar un objetivo no deshace sus cambios. Para revertirlos, usa «Deshacer».")
+    if (estado.choques.isNotEmpty()) {
+        BannerAviso(
+            estado.choques.joinToString("\n") { it.mensaje }, titulo = "Selecciones reemplazadas",
+            textoAccion = "Deshacer", onAccion = acciones.deshacer,
+        )
+    }
+    estado.catalogo.objetivos.forEach {
+        TarjetaSeleccionable(
+            titulo = it.titulo, descripcion = it.descripcion, icono = iconoCatalogo(it.icono),
+            seleccionada = it.id in perfil.objetivos, modo = ModoSeleccion.MULTIPLE,
+            onClick = { acciones.alternarObjetivo(it.id) },
+        )
+    }
+}
+
+internal fun iconoCatalogo(icono: String): ImageVector = when (icono) {
+    "account_tree" -> Icons.Outlined.AccountTree
+    "badge" -> Icons.Outlined.Badge
+    "balance" -> Icons.Outlined.Balance
+    "commit" -> Icons.Outlined.Commit
+    "edit_note" -> Icons.Outlined.EditNote
+    "extension" -> Icons.Outlined.Extension
+    "forum" -> Icons.Outlined.Forum
+    "groups" -> Icons.Outlined.Groups
+    "help" -> Icons.AutoMirrored.Outlined.Help
+    "history" -> Icons.Outlined.History
+    "inventory_2" -> Icons.Outlined.Inventory2
+    "lock" -> Icons.Outlined.Lock
+    "low_priority" -> Icons.Outlined.LowPriority
+    "savings" -> Icons.Outlined.Savings
+    "school" -> Icons.Outlined.School
+    "speed" -> Icons.Outlined.Speed
+    "verified" -> Icons.Outlined.Verified
+    "warning" -> Icons.Outlined.WarningAmber
+    "widgets" -> Icons.Outlined.Widgets
+    else -> Icons.Outlined.Tune
+}

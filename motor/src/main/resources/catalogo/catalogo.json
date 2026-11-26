@@ -409,7 +409,7 @@
           "titulo": "Cuándo delegar",
           "ayuda": "Ajusta cuánto trabajo pueden tomar otros agentes y herramientas del perfil.",
           "tipo": "unica",
-          "porDefecto": "nunca",
+          "porDefecto": null,
           "valores": [
             {
               "id": "siempre_que_se_pueda",

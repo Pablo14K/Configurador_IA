@@ -1,10 +1,32 @@
 package ia.configurador.app
 
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
-import ia.configurador.app.ui.PantallaInicio
+import ia.configurador.app.datos.ValoresAjustes
+import ia.configurador.app.estado.EstadoBiblioteca
+import ia.configurador.app.estado.EstadoEditor
+import ia.configurador.app.estado.resumirPerfil
+import ia.configurador.app.ui.AccionesAjustes
+import ia.configurador.app.ui.AccionesBiblioteca
+import ia.configurador.app.ui.BarraPrincipal
+import ia.configurador.app.ui.ContenidoAjustes
+import ia.configurador.app.ui.ContenidoBiblioteca
+import ia.configurador.app.ui.ContenidoInicio
+import ia.configurador.app.ui.ContenidoPlantillas
+import ia.configurador.app.ui.SeccionPrincipal
+import ia.configurador.app.ui.editor.AccionesEditor
+import ia.configurador.app.ui.editor.ContenidoEditor
 import ia.configurador.app.ui.tema.TemaConfigurador
+import ia.configurador.motor.Motor
+import ia.configurador.motor.modelo.Perfil
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -12,7 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Capturas de las pantallas para revisarlas sin emulador. Salen en app/build/outputs/roborazzi/. */
+/** Capturas de las pantallas con datos del motor, en app/build/outputs/roborazzi/. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h800dp-xhdpi")
@@ -20,16 +42,103 @@ class CapturasTest {
     @get:Rule
     val compose = createComposeRule()
 
+    private val catalogo = Motor.catalogoIncluido()
+    private val fecha = "2026-11-26"
+    private val director = perfilPlantilla("director_codex_gemini")
+    private val revisor = perfilPlantilla("revisor_estricto")
+    private val ahorro = perfilPlantilla("ahorro_claude_code")
+    private val biblioteca = EstadoBiblioteca(
+        perfiles = listOf(director, revisor, ahorro).map { resumirPerfil(catalogo, it) }, cargando = false,
+    )
+    private val conflicto = revisor.copy(selecciones = revisor.selecciones + mapOf(
+        "git.rama" to JsonPrimitive("main_directo"), "git.pull_requests" to JsonPrimitive(true),
+    ))
+
     @Test
-    fun inicio() {
-        compose.setContent { TemaConfigurador(colorDinamico = false) { PantallaInicio() } }
-        compose.onRoot().captureRoboImage("build/outputs/roborazzi/inicio.png")
+    fun inicio() = capturar("inicio", SeccionPrincipal.INICIO) {
+        ContenidoInicio(biblioteca, AccionesBiblioteca(), {}, {})
     }
 
     @Test
-    @Config(qualifiers = "+night")
-    fun inicioOscuro() {
-        compose.setContent { TemaConfigurador(colorDinamico = false) { PantallaInicio() } }
-        compose.onRoot().captureRoboImage("build/outputs/roborazzi/inicio_oscuro.png")
+    fun inicioOscuro() = capturar("inicio_oscuro", SeccionPrincipal.INICIO, oscuro = true) {
+        ContenidoInicio(biblioteca, AccionesBiblioteca(), {}, {})
+    }
+
+    @Test
+    fun biblioteca() = capturar("biblioteca", SeccionPrincipal.BIBLIOTECA) {
+        ContenidoBiblioteca(biblioteca, AccionesBiblioteca())
+    }
+
+    @Test
+    fun bibliotecaVacia() = capturar("biblioteca_vacia", SeccionPrincipal.BIBLIOTECA) {
+        ContenidoBiblioteca(EstadoBiblioteca(cargando = false), AccionesBiblioteca())
+    }
+
+    @Test
+    fun plantillas() = capturar("plantillas", SeccionPrincipal.PLANTILLAS) {
+        ContenidoPlantillas(catalogo) {}
+    }
+
+    @Test
+    fun ajustes() = capturar("ajustes", SeccionPrincipal.AJUSTES) {
+        ContenidoAjustes(ValoresAjustes(), "0.2.0", AccionesAjustes())
+    }
+
+    @Test
+    fun editorIa() = paso("editor_1_ia", 0)
+
+    @Test
+    fun editorObjetivo() = paso("editor_2_objetivo", 1)
+
+    @Test
+    fun editorModulos() = paso("editor_3_modulos", 2, conflicto)
+
+    @Test
+    fun editorModulosAvanzado() = paso("editor_3_modulos_avanzado", 2, revisor, avanzado = true)
+
+    @Test
+    fun editorModulosOscuro() = paso("editor_3_modulos_oscuro", 2, conflicto, oscuro = true)
+
+    @Test
+    fun editorHerramientas() = paso("editor_4_herramientas", 3, director, avanzado = true)
+
+    @Test
+    fun editorVistaPrevia() = paso("editor_5_vista_previa", 4, revisor)
+
+    @Test
+    fun editorExportar() = paso("editor_6_exportar", 5, revisor)
+
+    private fun paso(nombre: String, paso: Int, perfil: Perfil = director, avanzado: Boolean = false, oscuro: Boolean = false) {
+        val exportacion = Motor.exportar(catalogo, perfil, fecha)
+        val estado = EstadoEditor(
+            catalogo, perfil, paso, modoAvanzado = avanzado, resuelta = exportacion.resueltas[perfil.destinoPrincipal],
+            exportacion = exportacion, rutasExportables = exportacion.archivos.map { it.ruta }, calculando = false,
+        )
+        capturar(nombre, oscuro = oscuro) { ContenidoEditor(estado, AccionesEditor()) }
+    }
+
+    private fun capturar(
+        nombre: String,
+        seccion: SeccionPrincipal? = null,
+        oscuro: Boolean = false,
+        contenido: @Composable () -> Unit,
+    ) {
+        compose.setContent {
+            TemaConfigurador(oscuro = oscuro, colorDinamico = false) {
+                if (seccion == null) contenido()
+                else Scaffold(bottomBar = { BarraPrincipal(seccion) {} }) { relleno ->
+                    Box(Modifier.padding(relleno).consumeWindowInsets(relleno)) {
+                        contenido()
+                    }
+                }
+            }
+        }
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/$nombre.png")
+    }
+
+    private fun perfilPlantilla(id: String): Perfil {
+        val plantilla = catalogo.plantillas.first { it.id == id }
+        val inicial = Motor.nuevoPerfil(catalogo, id, plantilla.titulo, plantilla.destinoPrincipal, fecha)
+        return Motor.aplicarPlantilla(catalogo, inicial, id).perfil.copy(descripcion = plantilla.descripcion)
     }
 }
