@@ -7,18 +7,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material3.Card
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import ia.configurador.app.estado.EstadoEditor
 import ia.configurador.app.ui.Desplegable
 import ia.configurador.app.ui.Interruptor
 import ia.configurador.app.ui.componentes.Espacio
+import ia.configurador.app.ui.componentes.FilaPlegable
 import ia.configurador.app.ui.componentes.ModoSeleccion
 import ia.configurador.app.ui.componentes.SeccionAvanzada
 import ia.configurador.app.ui.componentes.TarjetaSeleccionable
@@ -59,7 +63,7 @@ internal fun PasoHerramientas(
             TextButton(onClick = { acciones.alternarHerramienta(lugar.herramientaId) }) { Text("Quitar del perfil") }
         }
     }
-
+    TablaDelegacion(estado, perfil, acciones, enfoque)
 }
 
 @Composable
@@ -115,29 +119,29 @@ private fun ConfigurarHerramienta(
 
                 OutlinedTextField(
                     seleccion.notas, { acciones.cambiarNotas(id, it) }, label = { Text("Notas de la herramienta") },
+                    supportingText = { Text("Algo que la IA tiene que saber de esta herramienta en tu equipo, por ejemplo: «solo para el backend».") },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 if (usos.isNotEmpty()) {
                     Text("Usos por caso", style = MaterialTheme.typography.titleMedium)
                     for ((indice, uso) in usos.withIndex()) {
                         key(indice) {
-                            HorizontalDivider()
+                            var abierta by rememberSaveable { mutableStateOf(false) }
                             val modelo = herramienta.modelos.find { it.id == uso.modelo }
-                            if (seleccion.usos.isNotEmpty()) OutlinedTextField(
-                                uso.caso, { acciones.cambiarCasoUso(id, indice, it) },
-                                label = { Text("Caso de uso") }, modifier = Modifier.fillMaxWidth(),
-                            ) else Text(uso.caso, style = MaterialTheme.typography.titleSmall)
-                            Desplegable("Modelo", modelo?.nombre ?: uso.modelo, modelos) {
-                                acciones.cambiarModeloUso(id, indice, it)
-                            }
-                            Desplegable("Razonamiento", uso.razonamiento, modelo?.razonamientos.orEmpty().map { it to it }) {
-                                acciones.cambiarRazonamientoUso(id, indice, it)
-                            }
-                            if (seleccion.usos.isNotEmpty()) OutlinedTextField(
-                                uso.nota.orEmpty(), { acciones.cambiarNotaUso(id, indice, it) },
-                                label = { Text("Nota del caso") }, modifier = Modifier.fillMaxWidth(),
-                            ) else uso.nota?.takeIf { it.isNotBlank() }?.let {
-                                Text(it, style = MaterialTheme.typography.bodySmall)
+                            val nombreModelo = modelo?.nombre ?: uso.modelo
+                            FilaPlegable(
+                                titulo = uso.caso.ifBlank { "Caso sin nombre" },
+                                resumen = listOf(nombreModelo, uso.razonamiento).filter(String::isNotBlank).joinToString(" · "),
+                                expandida = abierta, onCambio = { abierta = it },
+                            ) {
+                                CampoTexto("Caso de uso", uso.caso) { acciones.cambiarCasoUso(id, indice, it) }
+                                Desplegable("Modelo", nombreModelo, modelos) {
+                                    acciones.cambiarModeloUso(id, indice, it)
+                                }
+                                Desplegable("Razonamiento", uso.razonamiento, modelo?.razonamientos.orEmpty().map { it to it }) {
+                                    acciones.cambiarRazonamientoUso(id, indice, it)
+                                }
+                                CampoTexto("Nota del caso", uso.nota.orEmpty()) { acciones.cambiarNotaUso(id, indice, it) }
                             }
                         }
                     }

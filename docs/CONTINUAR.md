@@ -27,7 +27,9 @@ cd /home/user/Configurador_IA && printf 'sdk.dir=/root/android-sdk\n' > local.pr
 
 ```bash
 export GRADLE_USER_HOME=$PWD/.gradle-home ANDROID_HOME=/root/android-sdk
-./gradlew :motor:test :app:assembleDebug        # APK en app/build/outputs/apk/debug/
+LC_ALL=C.UTF-8 ./gradlew :motor:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug   # APK en app/build/outputs/apk/debug/
+# LC_ALL=C.UTF-8: sin él, el informe de pruebas falla con nombres con tilde («Malformed input»).
+# lintDebug: falla si la app o el motor usan APIs que no existen en Android 8 (minSdk 26).
 ```
 
 ## Decisiones tomadas (no se reabren sin el usuario)
@@ -54,6 +56,7 @@ export GRADLE_USER_HOME=$PWD/.gradle-home ANDROID_HOME=/root/android-sdk
 | 4. Avanzado | terminada (0.5.0, `docs/encargos/fase4_avanzado.md`) |
 | 5. Importar y extras | terminada (0.5.0, `docs/encargos/fase5_importar_y_extras.md`) |
 | 6. Pulido | bienvenida (0.5.0). Pendiente: firma del APK (decisión del usuario), GitHub Actions (mensaje de error de la cuenta), diseño para tablet |
+| Pedidos sobre la 0.5.0 | 0.6.0: skills de terceros como archivo (`fase5b`), sugerencias de texto (`fase5c`), claridad y descarga (`fase5d`) |
 | Pedidos sobre la 0.4.0 | 0.4.1 arreglo de ICU; 0.5.0 objetivos que se deshacen, «Detalles», un mensaje por vez (`docs/encargos/fase4b_objetivos_y_mensajes.md`) |
 
 ## Lo que falta, en orden

@@ -43,6 +43,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import ia.configurador.app.Catalogos
 import ia.configurador.app.Contenedor
+import ia.configurador.app.datos.PerfilDanado
 import ia.configurador.app.datos.Tema
 import ia.configurador.app.datos.ValoresAjustes
 import ia.configurador.app.estado.AjustesViewModel
@@ -52,7 +53,11 @@ import ia.configurador.app.ui.componentes.Bienvenida
 import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.editor.PantallaEditor
 import ia.configurador.app.ui.tema.TemaConfigurador
+import ia.configurador.motor.Motor
 import ia.configurador.motor.modelo.Catalogo
+import java.time.LocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.serialization.Serializable
 
@@ -111,7 +116,19 @@ private fun Navegacion(
     val entrada by navegacion.currentBackStackEntryAsState()
     val destino = entrada?.destination
     val pantallaCompleta = destino?.hasRoute<Editor>() == true || destino?.hasRoute<ModelosPropios>() == true
-    val mensajes = remember(destino) { SnackbarHostState() }
+    val mensajes = remember { SnackbarHostState() }
+    val descarga = recordarDescargaZip(mensajes) { id ->
+        val perfil = try {
+            contenedor.perfiles.abrir(id)
+        } catch (_: PerfilDanado) {
+            throw DescargaNoDisponible("El perfil está dañado. Importa una copia y vuelve a descargar.")
+        } ?: throw DescargaNoDisponible("La configuración ya no está disponible. Vuelve a Guardadas y elige otra.")
+        val adjuntos = contenedor.perfiles.leerTerceros(perfil)
+        val exportacion = withContext(Dispatchers.Default) {
+            Motor.exportar(catalogo, perfil, LocalDate.now().toString(), adjuntos)
+        }
+        prepararDescarga(perfil, exportacion)
+    }
 
     fun cambiarSeccion(seccion: SeccionPrincipal) {
         navegacion.navigate(seccion.ruta) {
@@ -124,10 +141,7 @@ private fun Navegacion(
     val acciones = AccionesBiblioteca(
         nuevo = { navegacion.navigate(Editor()) },
         abrir = { navegacion.navigate(Editor(perfilId = it)) },
-        exportar = {
-            navegacion.navigate(Editor(perfilId = it))
-            navegacion.currentBackStackEntry?.savedStateHandle?.set("pasoInicial", 5)
-        },
+        descargar = descarga.iniciar,
         duplicar = { biblioteca.duplicar(it) },
         renombrar = { id, nombre -> biblioteca.renombrar(id, nombre) },
         borrar = { biblioteca.borrar(it) },
@@ -191,12 +205,15 @@ private fun Navegacion(
                         catalogosActuales.combinado, contenedor.perfiles, contenedor.alcance,
                         perfilId = ruta.perfilId, plantillaId = ruta.plantillaId,
                         modoAvanzado = avanzadoPorDefecto,
-                        pasoInicial = entradaEditor.savedStateHandle.get<Int>("pasoInicial") ?: 0,
                         restauracion = createSavedStateHandle(),
                         origenPlantillas = contenedor.origenPlantillas,
                     )
                 }
-                PantallaEditor(editor) { navegacion.popBackStack() }
+                PantallaEditor(
+                    editor,
+                    onIrAInicio = { navegacion.popBackStack<Inicio>(inclusive = false) },
+                    onSalir = { navegacion.popBackStack() },
+                )
             }
         }
     }

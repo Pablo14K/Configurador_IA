@@ -21,6 +21,7 @@ data class ConfiguracionResuelta(
     val faltantes: List<Faltante>,
     val sugerencias: List<Sugerencia>,
     val avisos: List<Aviso>,
+    val reglasPorVariable: Map<String, Set<String>> = emptyMap(),
 )
 
 data class SeccionResuelta(val seccion: Seccion, val reglas: List<ReglaResuelta>, val textoEditado: String?)
@@ -56,34 +57,38 @@ object Resolutor {
         avisoFecha?.let(avisos::add)
         val variablesOmitidas = if (avisoFecha == null) revision.variablesOmitidas else revision.variablesOmitidas + "fecha"
         val variables = p.variables + mapOf(
-            "proyecto" to (p.variables["proyecto"] ?: p.nombre),
+            "proyecto" to (p.variables["proyecto"]?.takeIf { it.isNotBlank() } ?: p.nombre),
             "fecha" to fecha,
-            "rama" to (p.variables["rama"] ?: "main"),
+            "rama" to (p.variables["rama"]?.takeIf { it.isNotBlank() } ?: "main"),
             "nombre" to Slug.de(p.nombre),
         )
         // Las llaves van escapadas: el motor de expresiones de Android (ICU) rechaza «}» suelto, aunque Java lo acepte.
         val patronVariable = Regex("""\{\{([^\{\}]+)\}\}""")
+        val reglasPorVariable = linkedMapOf<String, MutableSet<String>>()
 
-        fun completar(texto: String, titulo: String, lugar: LugarAviso, valor: String? = null): String =
+        fun completar(texto: String, titulo: String, lugar: LugarAviso, valor: String? = null, tituloRegla: String = titulo): String =
             patronVariable.replace(texto) { coincidencia ->
                 val variable = coincidencia.groupValues[1]
+                if (variable != "valor" || valor == null) {
+                    reglasPorVariable.getOrPut(variable) { linkedSetOf() }.add(tituloRegla)
+                }
                 when {
                     variable == "valor" && valor != null -> valor
                     variable in variablesOmitidas -> coincidencia.value
-                    else -> variables[variable] ?: coincidencia.value.also {
+                    else -> variables[variable]?.takeIf { it.isNotBlank() } ?: coincidencia.value.also {
                         avisos.add(Aviso(
                             Gravedad.ADVERTENCIA, CategoriaAviso.VARIABLE, "Falta un valor para una variable",
                             "El texto de «$titulo» conserva el marcador $it.",
                             "La regla de «$titulo» usa $it y la configuración no le da valor.",
-                            if (lugar is LugarAviso.Opcion) "Defínela en Variables, en modo avanzado, o desactiva la opción."
-                            else "Defínela en Variables, en modo avanzado, o quita la regla que la usa.",
-                            lugar,
+                            "Completa el dato en «Datos de tu proyecto», en el paso IA.",
+                            lugar, variable = variable,
                         ))
                     }
                 }
             }
 
         val prioridades = p.prioridades.mapIndexedNotNull { i, prioridad ->
+            if (prioridad.isBlank()) return@mapIndexedNotNull null
             val lugar = LugarAviso.Campo("prioridades")
             val texto = completar(prioridad, "Qué manda ante un conflicto", lugar)
             val aviso = avisoSeguridad("Se omitió una prioridad tras sustituir sus variables (línea ${i + 1})", lugar, texto)
@@ -138,14 +143,15 @@ object Resolutor {
                 avisos.add(sinSeccion(titulo, lugar))
                 return
             }
-            val texto = completar(fragmento.texto, titulo, lugar, valor)
+            val tituloRegla = titulos[origen] ?: titulo
+            val texto = completar(fragmento.texto, titulo, lugar, valor, tituloRegla)
             val aviso = avisoSeguridad("Se omitió una regla de «$titulo» tras sustituir sus variables", lugar, texto)
             if (aviso != null) {
                 avisos.add(aviso)
                 return
             }
             fun revisarPorque(motivo: String?, omision: String): String? {
-                val completo = motivo?.let { completar(it, titulo, lugar, valor) } ?: return null
+                val completo = motivo?.let { completar(it, titulo, lugar, valor, tituloRegla) } ?: return null
                 val avisoPorque = avisoSeguridad(omision, lugar, "$texto\n$completo") ?: return completo
                 avisos.add(avisoPorque)
                 return null
@@ -312,7 +318,8 @@ object Resolutor {
             }
             if (lista.isEmpty() && editado == null) null else SeccionResuelta(seccion, lista.toList(), editado)
         }
-        return ConfiguracionResuelta(resueltas, conflictos, faltantes.distinct(), sugerencias.distinct(), avisos.distinct())
+        return ConfiguracionResuelta(resueltas, conflictos, faltantes.distinct(), sugerencias.distinct(), avisos.distinct(),
+            reglasPorVariable.mapValues { it.value.toSet() })
     }
 
     private data class Vinculos(

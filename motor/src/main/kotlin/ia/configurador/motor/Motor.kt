@@ -10,12 +10,14 @@ import ia.configurador.motor.importacion.LectorSkills
 import ia.configurador.motor.importacion.LecturaSkills
 import ia.configurador.motor.importacion.ResultadoImportacion
 import ia.configurador.motor.modelo.Catalogo
+import ia.configurador.motor.modelo.FilaDelegacion
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.ReglaPropia
 import ia.configurador.motor.reglas.CategoriaAviso
 import ia.configurador.motor.reglas.LugarAviso
 import ia.configurador.motor.reglas.Combinador
 import ia.configurador.motor.reglas.Resolutor
+import ia.configurador.motor.reglas.sugerirDelegacion
 import java.io.OutputStream
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -43,6 +45,8 @@ object Motor {
     fun detalleObjetivo(c: Catalogo, objetivoId: String) = Combinador.detalleObjetivo(c, objetivoId)
 
     fun aplicarPlantilla(c: Catalogo, p: Perfil, plantillaId: String) = Combinador.aplicarPlantilla(c, p, plantillaId)
+
+    fun delegacionSugerida(c: Catalogo, p: Perfil): List<FilaDelegacion> = sugerirDelegacion(c, p)
 
     fun cambiarReferencia(c: Catalogo, p: Perfil, referencia: String, activar: Boolean, texto: String? = null) =
         Combinador.cambiarReferencia(c, p, referencia, activar, texto)

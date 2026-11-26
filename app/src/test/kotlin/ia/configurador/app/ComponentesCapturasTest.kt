@@ -79,7 +79,7 @@ class ComponentesCapturasTest {
                         indiceSeleccionado = 0, onSeleccionarArchivo = {}, onCopiar = {},
                         modifier = Modifier.fillMaxWidth().height(280.dp),
                     )
-                    TarjetaPerfil("Director + Codex", "Claude Code", "26/11/2026", cantidadReglas = 48, onClick = {}, onDuplicar = {}, onExportar = {}, onRenombrar = {}, onBorrar = {})
+                    TarjetaPerfil("Director + Codex", "Claude Code", "26/11/2026", cantidadReglas = 48, onClick = {}, onDuplicar = {}, onDescargar = {}, onRenombrar = {}, onBorrar = {})
                     EstadoVacio(Icons.Outlined.FolderOpen, "Todavía no hay configuraciones", "Crea la primera en dos minutos.", textoAccion = "Nueva configuración", onAccion = {})
                 }
             }

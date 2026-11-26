@@ -3,6 +3,7 @@ package ia.configurador.app.ui.editor
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -42,6 +43,7 @@ import androidx.compose.material.icons.outlined.Verified
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -50,7 +52,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -60,7 +64,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import ia.configurador.app.estado.EstadoEditor
 import ia.configurador.app.ui.Casilla
+import ia.configurador.app.ui.componentes.CampoOpcionTexto
 import ia.configurador.app.ui.componentes.Espacio
+import ia.configurador.app.ui.componentes.FilaPlegable
 import ia.configurador.app.ui.componentes.ModoSeleccion
 import ia.configurador.app.ui.componentes.SeccionAvanzada
 import ia.configurador.app.ui.componentes.TarjetaSeleccionable
@@ -98,6 +104,7 @@ internal fun PasoIa(
             onClick = { acciones.elegirIa(ia.destino) },
         )
     }
+    DatosProyecto(estado, perfil, acciones, enfoque)
     val destinosExtra = estado.catalogo.destinos.filterNot { it.id == perfil.destinoPrincipal }
     SeccionAvanzada(
         titulo = "Exportar también para otras IAs",
@@ -115,6 +122,70 @@ internal fun PasoIa(
                 TextButton(onClick = { acciones.alternarDestinoExtra(id) }) {
                     Text("Quitar destino no disponible")
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DatosProyecto(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor, enfoque: EnfoqueAviso?) {
+    val lugar = LugarAviso.Campo("variables")
+    val datos = perfil.variables
+    val reservados = setOf("proyecto", "rama", "fecha", "nombre")
+    val pendientes = estado.datosFaltantes - reservados
+    val otros = (datos.keys + pendientes - setOf("proyecto", "rama")).sorted()
+    var expandida by rememberSaveable { mutableStateOf(false) }
+    var nombre by rememberSaveable { mutableStateOf("") }
+    LaunchedEffect(enfoque) { if (enfoque?.lugar == lugar) expandida = true }
+
+    fun cambiar(clave: String, texto: String) {
+        val nuevos = if (clave in reservados && texto.isBlank()) datos - clave else datos + (clave to texto)
+        acciones.cambiarVariables(nuevos)
+    }
+
+    Card(Modifier.fillMaxWidth().enfocarAviso(enfoque, lugar)) {
+        Column(Modifier.padding(Espacio.md), verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
+            Text("Datos de tu proyecto", style = MaterialTheme.typography.titleMedium)
+            Text("Opcional. Las reglas pueden usar estos datos en su texto.", style = MaterialTheme.typography.bodyMedium)
+            for ((clave, titulo, ejemplo) in listOf(
+                Triple("proyecto", "Nombre del proyecto", perfil.nombre.ifBlank { "Nombre de tu configuración" }),
+                Triple("rama", "Rama principal", "main"),
+            )) {
+                val reglas = estado.reglasQueUsan(clave)
+                val uso = if (reglas.isEmpty()) "Ninguna regla activa la usa todavía."
+                else "La usan: ${reglas.joinToString(", ")}."
+                val valorVacio = if (clave == "proyecto") "el nombre de la configuración" else "main"
+                CampoOpcionTexto(
+                    titulo = titulo, ayuda = "{{$clave}}. Si lo dejas vacío, se usa $valorVacio. $uso",
+                    texto = datos[clave].orEmpty(), ejemplo = ejemplo, sugerencias = emptyList(),
+                    onCambio = { cambiar(clave, it) }, onAlternarSugerencia = {}, unaLinea = true,
+                )
+            }
+            FilaPlegable(
+                titulo = "Otros datos", expandida = expandida, onCambio = { expandida = it },
+                resumen = pendientes.size.takeIf { it > 0 }?.let { if (it == 1) "1 dato pendiente" else "$it datos pendientes" },
+            ) {
+                Text("Si una regla tuya usa {{dato}}, aquí le das valor. Si lo dejas vacío, el marcador queda en la regla.",
+                    style = MaterialTheme.typography.bodyMedium)
+                for (clave in otros) {
+                    key(clave) {
+                        CampoTexto("{{$clave}}", datos[clave].orEmpty()) { cambiar(clave, it) }
+                        if (clave in datos) {
+                            TextButton(onClick = { acciones.cambiarVariables(datos - clave) },
+                                modifier = Modifier.heightIn(min = Espacio.toqueMinimo)) { Text("Quitar «$clave»") }
+                        }
+                    }
+                }
+                OutlinedTextField(
+                    nombre, { nombre = it }, label = { Text("Nombre del dato") },
+                    placeholder = { Text("entorno") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                )
+                val clave = nombre.trim()
+                TextButton(
+                    enabled = clave.isNotEmpty() && clave.none { it in "{}" } && clave !in reservados && clave !in otros,
+                    onClick = { cambiar(clave, ""); nombre = "" },
+                    modifier = Modifier.heightIn(min = Espacio.toqueMinimo),
+                ) { Text("Agregar otro dato") }
             }
         }
     }

@@ -72,6 +72,7 @@ class ControlSeguridadTest {
                 }
             }
         }
-        recorrer(Json.encodeToJsonElement(Motor.catalogoIncluido()), "catalogo")
+        val json = Json { encodeDefaults = true }
+        recorrer(json.encodeToJsonElement(Motor.catalogoIncluido()), "catalogo")
     }
 }

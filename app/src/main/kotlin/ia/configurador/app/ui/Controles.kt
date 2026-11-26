@@ -24,6 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import ia.configurador.app.ui.componentes.Espacio
 
 @Composable
@@ -69,7 +71,8 @@ internal fun <T> Desplegable(
         OutlinedButton(
             onClick = { abierto = true },
             enabled = opciones.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = Espacio.toqueMinimo),
+            modifier = Modifier.fillMaxWidth().heightIn(min = Espacio.toqueMinimo)
+                .semantics { stateDescription = if (abierto) "Desplegado" else "Plegado" },
         ) {
             Text("$titulo · $seleccion", Modifier.weight(1f))
             Icon(Icons.Filled.ExpandMore, contentDescription = "Mostrar opciones de $titulo")

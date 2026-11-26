@@ -57,7 +57,7 @@ fun TarjetaPerfil(
     cantidadReglas: Int,
     onClick: () -> Unit,
     onDuplicar: () -> Unit,
-    onExportar: () -> Unit,
+    onDescargar: () -> Unit,
     onRenombrar: () -> Unit,
     onBorrar: () -> Unit,
     modifier: Modifier = Modifier,
@@ -165,7 +165,7 @@ fun TarjetaPerfil(
                             },
                         )
                         DropdownMenuItem(
-                            text = { Text("Exportar") },
+                            text = { Text("Descargar") },
                             leadingIcon = {
                                 Icon(
                                     imageVector = Icons.Outlined.Download,
@@ -174,7 +174,7 @@ fun TarjetaPerfil(
                             },
                             onClick = {
                                 menuAbierto = false
-                                onExportar()
+                                onDescargar()
                             },
                         )
                         DropdownMenuItem(
@@ -275,7 +275,7 @@ private fun VistaPreviaTarjetaPerfil() {
                     cantidadReglas = 18,
                     onClick = {},
                     onDuplicar = {},
-                    onExportar = {},
+                    onDescargar = {},
                     onRenombrar = {},
                     onBorrar = {},
                 )
@@ -286,7 +286,7 @@ private fun VistaPreviaTarjetaPerfil() {
                     cantidadReglas = 9,
                     onClick = {},
                     onDuplicar = {},
-                    onExportar = {},
+                    onDescargar = {},
                     onRenombrar = {},
                     onBorrar = {},
                 )

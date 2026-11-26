@@ -27,6 +27,7 @@ data class AccionesEditor(
     val alternarObjetivo: (String) -> Unit = {},
     val quitarOpcion: (String) -> Unit = {},
     val cambiarOpcion: (String, JsonElement) -> Unit = { _, _ -> },
+    val alternarSugerenciaOpcion: (String, String) -> Unit = { _, _ -> },
     val subirSkills: (ContentResolver, List<Uri>) -> Unit = { _, _ -> },
     val incluirSkill: (String, Boolean) -> Unit = { _, _ -> },
     val quitarSkill: (String) -> Unit = {},
@@ -41,6 +42,7 @@ data class AccionesEditor(
     val moverFilaDelegacion: (Int, Int) -> Unit = { _, _ -> },
     val cargarPrioridadesCatalogo: () -> Unit = {},
     val cargarDelegacionSugerida: () -> Unit = {},
+    val armarDelegacion: () -> Unit = {},
     val textoSeccion: suspend (String) -> String = { "" },
     val guardarEdicion: suspend (String, String) -> Aviso? = { _, _ -> null },
     val volverAlGenerado: (String) -> Unit = {},
@@ -68,6 +70,7 @@ data class AccionesEditor(
     val alternarArchivo: (String) -> Unit = {},
     val copiar: (String, String) -> Unit = { _, _ -> },
     val guardarZip: () -> Unit = {},
+    val hacerloMasTarde: () -> Unit = {},
     val compartirZip: () -> Unit = {},
     val reintentarGuardado: () -> Unit = {},
 )

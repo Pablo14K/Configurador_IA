@@ -12,6 +12,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -50,6 +54,7 @@ import ia.configurador.motor.modelo.Obligacion
 import ia.configurador.motor.modelo.ReglaPropia
 import ia.configurador.motor.modelo.SkillTercero
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.JsonArray
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -113,9 +118,8 @@ class CapturasTest {
     }
 
     @Test
-    fun avanzadoDelegacion() = paso("avanzado_delegacion", 2, director, avanzado = true) {
-        compose.onNodeWithText("Qué se delega y a quién").performScrollTo()
-        compose.onAllNodesWithText("Modelo ·", substring = true)[0].performScrollTo()
+    fun avanzadoDelegacion() = paso("avanzado_delegacion", 3, director, avanzado = true) {
+        compose.onNodeWithText("Cargar la tabla de la plantilla").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -150,6 +154,19 @@ class CapturasTest {
 
     @Test
     fun editorIa() = paso("editor_1_ia", 0)
+
+    @Test
+    @Config(qualifiers = "w420dp-h1120dp-xhdpi")
+    fun editorDatosProyecto() {
+        val perfil = director.copy(
+            selecciones = director.selecciones + ("git.rama" to JsonPrimitive("rama_por_tarea")),
+            reglasPropias = listOf(ReglaPropia("entorno", "Prepara {{proyecto}} en {{entorno}}.", "propias")),
+        )
+        paso("editor_1_datos_proyecto", 0, perfil) {
+            compose.onNodeWithText("Otros datos").performScrollTo().performClick()
+            compose.onNodeWithText("{{entorno}}").performScrollTo().assertIsDisplayed()
+        }
+    }
 
     @Test
     fun editorObjetivo() = paso("editor_2_objetivo", 1) {
@@ -189,6 +206,38 @@ class CapturasTest {
 
     @Test
     @Config(qualifiers = "w420dp-h1120dp-xhdpi")
+    fun editorPrioridades() = paso("editor_3_prioridades", 2, director.copy(prioridades = emptyList())) {
+        abrirModulo("Qué manda ante un conflicto")
+        compose.onNodeWithText("Ordenar a mano").performScrollTo().performClick()
+        compose.onNodeWithText("Empezar con el orden sugerido").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w420dp-h1060dp-xhdpi")
+    fun textoSugerencias() = paso(
+        "texto_sugerencias", 2, director.copy(selecciones = director.selecciones + ("delicado.areas" to JsonPrimitive("Base de datos"))),
+    ) {
+        abrirModulo("Lo delicado del proyecto")
+        compose.onNodeWithText("Migraciones").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    @OptIn(ExperimentalRoborazziApi::class)
+    fun dialogoAreaDelicada() {
+        val perfil = Motor.nuevoPerfil(catalogo, "delicado", "Reglas del equipo", "claude-code", fecha).copy(
+            selecciones = mapOf("delicado.trato" to JsonArray(listOf(JsonPrimitive("sin_modelos_bajos")))),
+        )
+        val estado = EstadoEditor(catalogo, perfil, paso = 2, resuelta = Motor.resolver(catalogo, perfil, perfil.destinoPrincipal),
+            calculando = false)
+        compose.setContent { TemaConfigurador(colorDinamico = false) { ContenidoEditor(estado, AccionesEditor()) } }
+        compose.onNodeWithText("Activar").performScrollTo().performClick()
+        compose.onNodeWithText("«Tratamiento de las áreas delicadas» necesita saber cuáles son tus áreas delicadas.").assertIsDisplayed()
+        compose.onNode(hasText("Activar") and hasAnyAncestor(isDialog())).assertIsNotEnabled()
+        captureScreenRoboImage("build/outputs/roborazzi/dialogo_area_delicada.png")
+    }
+
+    @Test
+    @Config(qualifiers = "w420dp-h1120dp-xhdpi")
     fun tercerosSubidas() {
         val adjuntos = mapOf(
             "revision_editorial" to mapOf("SKILL.md" to "Revisa claridad y consistencia.".encodeToByteArray()),
@@ -220,7 +269,28 @@ class CapturasTest {
     @Test
     fun editorHerramientas() = paso("editor_4_herramientas", 3) {
         compose.onAllNodesWithText("Modelo y razonamiento")[0].performScrollTo().performClick()
-        compose.onAllNodesWithText("Razonamiento · high")[0].performScrollTo()
+        compose.onNodeWithText("Usos por caso").performScrollTo()
+    }
+
+    @Test
+    fun editorUsosPlegados() = paso("editor_4_usos_plegados", 3) {
+        compose.onAllNodesWithText("Modelo y razonamiento")[0].performScrollTo().performClick()
+        val primerCaso = director.herramientas.first().usos.first().caso
+        // El nombre del caso aparece en el encabezado del desplegable y en su descripción accesible: se toma el primero.
+        compose.onAllNodesWithText(primerCaso)[0].performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Nota del caso").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w420dp-h1120dp-xhdpi")
+    fun editorDelegacion() {
+        val filas = Motor.delegacionSugerida(catalogo, director.copy(delegacion = emptyList()))
+        val muestra = listOf(filas[0], filas[1], filas.last())
+        paso("editor_4_delegacion", 3, director.copy(delegacion = muestra)) {
+            compose.onNodeWithText(muestra[1].situacion).performScrollTo().performClick()
+            compose.onNodeWithText(muestra.last().situacion).performScrollTo().assertIsDisplayed()
+            compose.onNodeWithContentDescription("Quitar fila 2").assertIsDisplayed()
+        }
     }
 
     @Test
@@ -228,6 +298,15 @@ class CapturasTest {
 
     @Test
     fun editorExportar() = paso("editor_6_exportar", 5, revisor)
+
+    @Test
+    fun cierreDescargar() = paso("cierre_descargar", 5, revisor) {
+        compose.onNodeWithText("Listo").performClick()
+        compose.onNodeWithText("Tu configuración está lista").assertIsDisplayed()
+        compose.onNodeWithText("Descargar .zip").assertIsDisplayed()
+        compose.onNodeWithText("Hacerlo más tarde").assertIsDisplayed()
+        compose.onNodeWithText("Compartir").assertIsDisplayed()
+    }
 
     @Test
     @OptIn(ExperimentalRoborazziApi::class)

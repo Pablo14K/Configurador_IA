@@ -67,7 +67,7 @@ internal fun PasoModulos(
     perfil: Perfil,
     acciones: AccionesEditor,
     revisionAvanzado: Int,
-    activarReferencia: (String) -> Unit,
+    activarReferencia: (String, String) -> Unit,
     enfoque: EnfoqueAviso?,
     ir: (LugarAviso) -> Unit,
 ) {
@@ -90,6 +90,7 @@ internal fun PasoModulos(
     val modulos = estado.catalogo.modulos.sortedBy { it.orden }
     val opcionEnfocada = (enfoque?.lugar as? LugarAviso.Opcion)?.opcionId
     val reglasEnfocadas = enfoque?.lugar == LugarAviso.Campo("reglasPropias")
+    val prioridadesEnfocadas = enfoque?.lugar == LugarAviso.Campo("prioridades")
     for ((indice, modulo) in modulos.withIndex()) {
         key(modulo.id) {
             val (avanzadas, basicas) = modulo.opciones.partition { it.avanzada }
@@ -97,14 +98,18 @@ internal fun PasoModulos(
             val ids = modulo.opciones.map { it.id }.toSet()
             val cantidadConflictos = conflictos.count { it.a.substringBefore('=') in ids || it.b.substringBefore('=') in ids }
             var expandida by rememberSaveable { mutableStateOf(indice == 0) }
-            val enfocaModulo = enfoque?.takeIf { opcionEnfocada in ids || (reglasEnfocadas && modulo.id == "propias") }
+            val enfocaModulo = enfoque?.takeIf {
+                opcionEnfocada in ids || (reglasEnfocadas && modulo.id == "propias") ||
+                    (prioridadesEnfocadas && modulo.id == "prioridades")
+            }
             LaunchedEffect(enfocaModulo) { if (enfocaModulo != null) expandida = true }
             val (expandidaAvanzada, cambiarExpansionAvanzada) = recordarExpansionAvanzada(
                 estado.modoAvanzado, revisionAvanzado, avanzadas.any { it.id in idsConAvisos },
                 forzar = enfoque?.takeIf { avanzadas.any { opcion -> opcion.id == opcionEnfocada } }?.numero,
             )
             TarjetaModulo(
-                titulo = modulo.titulo, descripcion = modulo.descripcion, icono = iconoCatalogo(modulo.icono),
+                titulo = if (modulo.id == "prioridades") "Qué manda ante un conflicto" else modulo.titulo,
+                descripcion = modulo.descripcion, icono = iconoCatalogo(modulo.icono),
                 opcionesActivas = activas.size,
                 cantidadConflictos = cantidadConflictos,
                 expandida = expandida, onCambioExpandida = { expandida = it },
@@ -113,6 +118,7 @@ internal fun PasoModulos(
                     key(opcion.id) { OpcionConAviso(opcion, perfil, estado.modoAvanzado, acciones, enfoque) }
                 }
                 if (modulo.id == "propias") ReglasPropias(estado, perfil, acciones, enfoque)
+                if (modulo.id == "prioridades") OrdenPrioridades(perfil, acciones, enfoque)
                 if (avanzadas.isNotEmpty()) {
                     SeccionAvanzada(
                         descripcion = "Ajustes de umbrales, archivos y comandos.",
@@ -145,8 +151,7 @@ internal fun PasoModulos(
         }
     }
     if (modulos.none { it.id == "propias" }) ReglasPropias(estado, perfil, acciones, enfoque)
-    CamposAvanzadosPerfil(estado, perfil, acciones, revisionAvanzado, enfoque)
-
+    if (modulos.none { it.id == "prioridades" }) OrdenPrioridades(perfil, acciones, enfoque)
 }
 
 private fun opcionActiva(opcion: Opcion, valor: JsonElement): Boolean {
@@ -259,7 +264,8 @@ private fun FilaOpcion(opcion: Opcion, perfil: Perfil, modoAvanzado: Boolean, ac
             }
         }
         TipoOpcion.TEXTO -> FilaTexto(
-            opcion.titulo, ayuda, primitivo?.contentOrNull.orEmpty(), opcion.ejemplo.orEmpty(), { cambiar(JsonPrimitive(it)) },
+            opcion.titulo, opcion.ayuda, primitivo?.contentOrNull.orEmpty(), opcion.ejemplo.orEmpty(), { cambiar(JsonPrimitive(it)) },
+            sugerencias = opcion.sugerencias, onAlternarSugerencia = { acciones.alternarSugerenciaOpcion(opcion.id, it) },
             mostrarObligacion = modoAvanzado,
             obligacion = obligacion, onCambioObligacion = cambiarObligacion,
         )

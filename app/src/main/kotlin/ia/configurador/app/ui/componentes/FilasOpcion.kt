@@ -54,12 +54,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import ia.configurador.app.estado.alternarSugerenciaTexto
+import ia.configurador.app.estado.tieneSugerencia
 import ia.configurador.app.ui.tema.TemaConfigurador
 
 /** Nivel de fuerza con el que se redacta una regla en la guía generada. */
@@ -397,48 +400,65 @@ fun FilaTexto(
     obligacion: NivelObligacion = NivelObligacion.SIEMPRE,
     onCambioObligacion: (NivelObligacion) -> Unit = {},
     habilitada: Boolean = true,
+    sugerencias: List<String> = emptyList(),
+    onAlternarSugerencia: (String) -> Unit = { onCambio(alternarSugerenciaTexto(valor, it)) },
 ) {
-    ContenedorFilaOpcion(
-        titulo = titulo,
-        ayuda = ayuda,
-        esAvanzada = esAvanzada,
-        mostrarObligacion = mostrarObligacion,
-        obligacion = obligacion,
-        onCambioObligacion = onCambioObligacion,
-        habilitada = habilitada,
-        modifier = modifier,
-    ) {
-        OutlinedTextField(
-            value = valor,
-            onValueChange = onCambio,
-            enabled = habilitada,
-            singleLine = unaLinea,
-            maxLines = if (unaLinea) 1 else 4,
-            shape = Formas.campo,
-            placeholder = if (ejemplo.isNotBlank()) {
-                {
-                    Text(
-                        text = ejemplo,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
+        if (esAvanzada) Text("Avanzada", style = MaterialTheme.typography.labelSmall)
+        CampoOpcionTexto(titulo, ayuda, valor, ejemplo, sugerencias, onCambio, onAlternarSugerencia, unaLinea, habilitada)
+        if (mostrarObligacion) SelectorObligacion(obligacion, habilitada, onCambioObligacion)
+    }
+}
+
+@Composable
+internal fun CampoOpcionTexto(
+    titulo: String,
+    ayuda: String,
+    texto: String,
+    ejemplo: String,
+    sugerencias: List<String>,
+    onCambio: (String) -> Unit,
+    onAlternarSugerencia: (String) -> Unit,
+    unaLinea: Boolean = false,
+    habilitada: Boolean = true,
+) {
+    Text(
+        titulo,
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.clearAndSetSemantics {},
+    )
+    OutlinedTextField(
+        value = texto,
+        onValueChange = onCambio,
+        enabled = habilitada,
+        singleLine = unaLinea,
+        maxLines = if (unaLinea) 1 else 4,
+        shape = Formas.campo,
+        placeholder = if (ejemplo.isNotBlank()) { { Text(ejemplo) } } else null,
+        supportingText = if (ayuda.isNotBlank()) { { Text(ayuda) } } else null,
+        trailingIcon = if (texto.isNotEmpty() && habilitada) {
+            {
+                IconButton(onClick = { onCambio("") }) {
+                    Icon(Icons.Filled.Close, contentDescription = "Limpiar campo $titulo")
                 }
-            } else {
-                null
-            },
-            trailingIcon = if (valor.isNotEmpty() && habilitada) {
-                {
-                    IconButton(onClick = { onCambio("") }) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = "Limpiar campo $titulo",
-                        )
-                    }
-                }
-            } else {
-                null
-            },
-            modifier = Modifier.fillMaxWidth(),
-        )
+            }
+        } else null,
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = titulo },
+    )
+    if (sugerencias.isNotEmpty()) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Espacio.sm)) {
+            for (sugerencia in sugerencias) {
+                val elegida = tieneSugerencia(texto, sugerencia)
+                FilterChip(
+                    selected = elegida,
+                    onClick = { onAlternarSugerencia(sugerencia) },
+                    label = { Text(sugerencia) },
+                    leadingIcon = if (elegida) { { Icon(Icons.Filled.Check, contentDescription = null) } } else null,
+                    enabled = habilitada,
+                    modifier = Modifier.heightIn(min = Espacio.toqueMinimo),
+                )
+            }
+        }
     }
 }
 

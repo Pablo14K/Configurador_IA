@@ -22,6 +22,7 @@ data class Aviso(
     val porque: String,
     val comoSeArregla: String,
     val lugar: LugarAviso? = null,
+    val variable: String? = null,
 ) {
     val mensaje: String get() = "$titulo. $quePaso $porque"
 }

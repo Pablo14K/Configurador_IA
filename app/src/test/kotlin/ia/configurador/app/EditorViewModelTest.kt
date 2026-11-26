@@ -291,6 +291,62 @@ class EditorViewModelTest {
     }
 
     @Test
+    fun armaLaTablaSegunLasHerramientasSinDuplicarFilas() = runTest {
+        abrirEditor()
+        editor.alternarHerramienta("codex")
+        editor.alternarHerramienta("gemini")
+        val existente = FilaDelegacion("Revisar el alcance", "director", nota = "Acuerdo del equipo")
+        editor.cambiarDelegacion(listOf(existente))
+        editor.armarDelegacion()
+        val filas = perfil().delegacion
+
+        assertEquals(existente, filas.first())
+        assertTrue(filas.any { it.quien == "codex" })
+        assertTrue(filas.any { it.quien == "gemini" })
+        editor.armarDelegacion()
+        assertEquals(filas, perfil().delegacion)
+        editor.deshacer()
+        assertEquals(listOf(existente), perfil().delegacion)
+    }
+
+    @Test
+    fun losChipsSumanYQuitanSugerenciasDelTexto() = runTest {
+        abrirEditor()
+        val opcion = "delicado.areas"
+        editor.cambiarOpcion(opcion, JsonPrimitive("Operaciones"))
+        editor.alternarSugerenciaOpcion(opcion, "Base de datos")
+        editor.alternarSugerenciaOpcion(opcion, "Producción")
+        assertEquals(JsonPrimitive("Operaciones, Base de datos, Producción"), perfil().selecciones[opcion])
+
+        editor.alternarSugerenciaOpcion(opcion, "Base de datos")
+        assertEquals(JsonPrimitive("Operaciones, Producción"), perfil().selecciones[opcion])
+        editor.deshacer()
+        assertEquals(JsonPrimitive("Operaciones, Base de datos, Producción"), perfil().selecciones[opcion])
+    }
+
+    @Test
+    fun enElPasoIaSeExponenLasReglasYLosDatosFaltantes() = runTest {
+        abrirEditor()
+        editor.cambiarNombre("Reglas del equipo")
+        editor.cambiarOpcion("git.rama", JsonPrimitive("rama_por_tarea"))
+        editor.agregarRegla("Prepara {{proyecto}} en {{entorno}}.", "propias", Obligacion.SIEMPRE)
+        recalcular()
+
+        val estado = editor.estado.value
+        assertEquals(0, estado.paso)
+        assertEquals(setOf("Rama de trabajo"), estado.reglasQueUsan("rama"))
+        assertEquals(setOf("Regla propia 1"), estado.reglasQueUsan("proyecto"))
+        assertEquals(setOf("entorno"), estado.datosFaltantes)
+
+        editor.cambiarVariables(mapOf("rama" to "desarrollo", "entorno" to "pruebas"))
+        recalcular()
+        assertTrue(editor.estado.value.datosFaltantes.isEmpty())
+        val reglas = editor.estado.value.resuelta?.secciones.orEmpty().flatMap { it.reglas }.map { it.texto }
+        assertTrue(reglas.any { "`desarrollo`" in it })
+        assertTrue(reglas.any { "Reglas del equipo en pruebas" in it })
+    }
+
+    @Test
     fun editaUnaSeccionConSuTextoGeneradoYRevierteLaEdicion() = runTest {
         abrirEditor()
         val id = "prioridades"

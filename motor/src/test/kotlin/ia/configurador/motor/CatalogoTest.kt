@@ -59,4 +59,14 @@ class CatalogoIncluidoTest {
         val problemas = Motor.validarCatalogo(Motor.catalogoIncluido())
         assertEquals(emptyList(), problemas, problemas.joinToString("\n"))
     }
+
+    @Test
+    fun `las sugerencias son propias de texto y deben ser breves y distintas`() {
+        val catalogo = Motor.catalogoIncluido()
+            .cambiarOpcion("delicado.areas") { it.copy(sugerencias = listOf(" ", "Base de datos", "Base de datos", "x".repeat(61))) }
+            .cambiarOpcion("git.rama") { it.copy(sugerencias = listOf("main")) }
+        val problemas = Motor.validarCatalogo(catalogo)
+        assertEquals(4, problemas.size)
+        assertTrue(problemas.all { ".sugerencias" in it.ruta })
+    }
 }

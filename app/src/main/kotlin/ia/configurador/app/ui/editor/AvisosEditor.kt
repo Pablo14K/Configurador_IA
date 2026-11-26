@@ -10,7 +10,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,7 +19,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import ia.configurador.app.estado.EstadoEditor
+import ia.configurador.app.estado.alternarSugerenciaTexto
 import ia.configurador.app.estado.tituloReferencia
+import ia.configurador.app.ui.componentes.CampoOpcionTexto
 import ia.configurador.app.ui.componentes.TarjetaAviso
 import ia.configurador.motor.reglas.Aviso
 import ia.configurador.motor.reglas.CategoriaAviso
@@ -47,7 +48,7 @@ private fun lugarReferencia(referencia: String): LugarAviso =
 internal fun HojaAvisos(
     estado: EstadoEditor,
     acciones: AccionesEditor,
-    activarReferencia: (String) -> Unit,
+    activarReferencia: (String, String) -> Unit,
     ir: (LugarAviso) -> Unit,
     resolver: (Conflicto, Boolean) -> Unit,
     onCerrar: () -> Unit,
@@ -78,7 +79,8 @@ internal fun HojaAvisos(
                 })
                 grupo.forEach { aviso ->
                     TarjetaAviso(aviso, buildList {
-                        aviso.lugar?.let { lugar -> add("Ir" to { ir(lugar) }) }
+                        val lugar = if (aviso.categoria == CategoriaAviso.VARIABLE) LugarAviso.Campo("variables") else aviso.lugar
+                        lugar?.let { add("Ir" to { ir(it) }) }
                     })
                 }
             }
@@ -100,7 +102,7 @@ private fun EncabezadoAvisos(titulo: String) {
 internal fun ConflictosYFaltantes(
     estado: EstadoEditor,
     acciones: AccionesEditor,
-    activarReferencia: (String) -> Unit,
+    activarReferencia: (String, String) -> Unit,
     ir: (LugarAviso) -> Unit,
     resolver: (Conflicto, Boolean) -> Unit = acciones.resolverConflicto,
     conEncabezados: Boolean = false,
@@ -128,7 +130,7 @@ internal fun ConflictosYFaltantes(
             Aviso(Gravedad.ADVERTENCIA, CategoriaAviso.FALTANTE, "Falta una opción", faltante.mensaje,
                 faltante.porque, faltante.comoSeArregla),
             listOf(
-                "Activar" to { activarReferencia(faltante.referencia) },
+                "Activar" to { activarReferencia(faltante.referencia, faltante.origen) },
                 "Ir" to { ir(lugarReferencia(faltante.referencia)) },
             ),
         )
@@ -140,14 +142,14 @@ internal fun AvisoSugerencia(
     catalogo: Catalogo,
     sugerencia: Sugerencia,
     acciones: AccionesEditor,
-    activarReferencia: (String) -> Unit,
+    activarReferencia: (String, String) -> Unit,
     ir: (LugarAviso) -> Unit,
 ) {
     TarjetaAviso(
         Aviso(Gravedad.INFORMACION, CategoriaAviso.SUGERENCIA, catalogo.tituloReferencia(sugerencia.referencia),
             sugerencia.mensaje, sugerencia.porque, sugerencia.comoSeArregla),
         listOf(
-            "Activar" to { activarReferencia(sugerencia.referencia) },
+            "Activar" to { activarReferencia(sugerencia.referencia, sugerencia.origen) },
             "Ir" to { ir(lugarReferencia(sugerencia.referencia)) },
             "Descartar" to { acciones.descartarSugerencia(sugerencia) },
         ),
@@ -161,17 +163,22 @@ internal fun requiereTexto(opcion: Opcion): Boolean =
     opcion.tipo == TipoOpcion.TEXTO && (opcion.porDefecto as? JsonPrimitive)?.contentOrNull.isNullOrBlank()
 
 @Composable
-internal fun DialogoActivarTexto(opcion: Opcion, onCerrar: () -> Unit, onActivar: (String) -> Unit) {
+internal fun DialogoActivarTexto(opcion: Opcion, origen: String, onCerrar: () -> Unit, onActivar: (String) -> Unit) {
     var texto by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onCerrar,
         title = { Text(opcion.titulo) },
         text = {
-            OutlinedTextField(
-                value = texto, onValueChange = { texto = it },
-                label = { Text("Valor") }, placeholder = { Text(opcion.ejemplo.orEmpty()) },
-                supportingText = { Text(opcion.ayuda) },
-            )
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
+                val motivo = if (opcion.id == "delicado.areas") "«$origen» necesita saber cuáles son tus áreas delicadas."
+                else "Completa «${opcion.titulo}» para usar esta opción junto con «$origen»."
+                Text(motivo, style = MaterialTheme.typography.bodyMedium)
+                CampoOpcionTexto(
+                    opcion.titulo, opcion.ayuda, texto, opcion.ejemplo.orEmpty(), opcion.sugerencias,
+                    onCambio = { texto = it },
+                    onAlternarSugerencia = { texto = alternarSugerenciaTexto(texto, it) },
+                )
+            }
         },
         confirmButton = {
             TextButton(onClick = { onActivar(texto.trim()) }, enabled = texto.isNotBlank()) { Text("Activar") }

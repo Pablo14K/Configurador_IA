@@ -185,7 +185,7 @@ class ExportadorTest {
         comprobarAviso(seccion, Gravedad.ADVERTENCIA, CategoriaAviso.CATALOGO, LugarAviso.Opcion("calidad.revisar"))
         comprobarAviso(variable, Gravedad.ADVERTENCIA, CategoriaAviso.VARIABLE, LugarAviso.Opcion("calidad.revisar"))
         assertTrue("Revisión final" in variable.porque && "{{pendiente}}" in variable.porque)
-        assertTrue("Variables" in variable.comoSeArregla)
+        assertTrue("Datos de tu proyecto" in variable.comoSeArregla)
         assertTrue("herramienta-antigua" !in herramienta.mensaje && "destino-antiguo" !in destino.mensaje)
     }
 

@@ -7,8 +7,6 @@ import android.content.Intent
 import android.os.Build
 import android.os.PersistableBundle
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -65,13 +63,16 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import ia.configurador.app.datos.guardarZip
 import ia.configurador.app.datos.motivoEscritura
 import ia.configurador.app.datos.prepararZipCompartido
 import ia.configurador.app.estado.EditorViewModel
 import ia.configurador.app.estado.EstadoEditor
 import ia.configurador.app.estado.nombreArchivoZip
+import ia.configurador.app.estado.tituloReferencia
+import ia.configurador.app.ui.DescargaNoDisponible
 import ia.configurador.app.ui.Interruptor
+import ia.configurador.app.ui.prepararDescarga
+import ia.configurador.app.ui.recordarDescargaZip
 import ia.configurador.app.ui.componentes.BannerAviso
 import ia.configurador.app.ui.componentes.BarraPasos
 import ia.configurador.app.ui.componentes.ChipContadorAvisos
@@ -85,13 +86,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @Composable
-fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
+fun PantallaEditor(viewModel: EditorViewModel, onIrAInicio: () -> Unit, onSalir: () -> Unit) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     val contexto = LocalContext.current
     val alcance = rememberCoroutineScope()
     var exportando by remember { mutableStateOf(false) }
     var errorEscrituraZip by remember { mutableStateOf<String?>(null) }
-    var eligiendoDestino by rememberSaveable { mutableStateOf(false) }
+    val mensajes = remember { SnackbarHostState() }
     var saliendo by remember { mutableStateOf(false) }
     var confirmarSalida by rememberSaveable { mutableStateOf(false) }
     var confirmarBorrado by rememberSaveable { mutableStateOf(false) }
@@ -112,32 +113,11 @@ fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
     BackHandler { salir() }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.guardarAhora() }
 
-    val crearDocumento = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
-        eligiendoDestino = false
-        if (uri == null) {
-            return@rememberLauncherForActivityResult
-        }
-        alcance.launch {
-            exportando = true
-            try {
-                val actual = viewModel.estado.first { !it.calculando }
-                val archivos = actual.exportacion?.archivos.orEmpty()
-                if (archivos.isNotEmpty()) {
-                    guardarZip(contexto.contentResolver, uri, archivos)
-                    viewModel.mostrarMensaje("ZIP guardado.")
-                } else if (actual.errorCalculo == null) {
-                    errorEscrituraZip = actual.exportacion?.avisos?.firstOrNull { it.gravedad == Gravedad.ERROR }?.let {
-                        "${it.mensaje} ${it.comoSeArregla}"
-                    } ?: "El ZIP quedó sin archivos. Incluye al menos uno en Exportar y vuelve a guardar."
-                }
-            } catch (cancelacion: CancellationException) {
-                throw cancelacion
-            } catch (error: Exception) {
-                errorEscrituraZip = motivoEscritura(error, compartiendo = false)
-            } finally {
-                exportando = false
-            }
-        }
+    val descarga = recordarDescargaZip(mensajes) {
+        val actual = viewModel.estado.first { !it.calculando }
+        val perfil = actual.perfil ?: throw DescargaNoDisponible("Vuelve a abrir la configuración y prueba otra vez.")
+        actual.errorCalculo?.let { throw DescargaNoDisponible(it) }
+        prepararDescarga(perfil, actual.exportacion)
     }
 
     ContenidoEditor(
@@ -149,6 +129,7 @@ fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
             cambiarDelegacion = viewModel::cambiarDelegacion, moverPrioridad = viewModel::moverPrioridad,
             moverFilaDelegacion = viewModel::moverFilaDelegacion, cargarPrioridadesCatalogo = viewModel::cargarPrioridadesCatalogo,
             cargarDelegacionSugerida = viewModel::cargarDelegacionSugerida, textoSeccion = viewModel::textoSeccion,
+            armarDelegacion = viewModel::armarDelegacion, alternarSugerenciaOpcion = viewModel::alternarSugerenciaOpcion,
             guardarEdicion = viewModel::guardarEdicion, volverAlGenerado = viewModel::volverAlGenerado,
             aplicarJson = viewModel::aplicarJson, limpiarAvisosJson = viewModel::limpiarAvisosJson,
             quitarOpcion = viewModel::quitarOpcion, cambiarPorque = viewModel::cambiarPorque, cambiarNotas = viewModel::cambiarNotas,
@@ -186,18 +167,18 @@ fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
                 viewModel.mostrarMensaje(mensaje)
             },
             guardarZip = {
-                val actual = viewModel.estado.value
-                val perfil = actual.perfil
-                if (perfil != null && perfil.nombre.isNotBlank() && !actual.calculando &&
-                    !actual.exportacion?.archivos.isNullOrEmpty() && !exportando && !eligiendoDestino
-                ) {
+                viewModel.estado.value.perfil?.let {
                     errorEscrituraZip = null
-                    try {
-                        eligiendoDestino = true
-                        crearDocumento.launch(perfil.nombreArchivoZip())
-                    } catch (_: Exception) {
-                        eligiendoDestino = false
-                        errorEscrituraZip = "Android no pudo abrir el selector de archivos. Puedes usar «Compartir» para enviar el ZIP."
+                    descarga.iniciar(it.id)
+                }
+            },
+            hacerloMasTarde = {
+                if (!saliendo) {
+                    saliendo = true
+                    alcance.launch {
+                        viewModel.guardarAhora()?.join()
+                        if (viewModel.estado.value.errorGuardado == null) onIrAInicio()
+                        else saliendo = false
                     }
                 }
             },
@@ -205,7 +186,7 @@ fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
                 val actual = viewModel.estado.value
                 val nombre = actual.perfil?.takeIf { it.nombre.isNotBlank() }?.nombreArchivoZip()
                 val archivos = actual.exportacion?.archivos.orEmpty()
-                if (nombre != null && archivos.isNotEmpty() && !actual.calculando && !exportando && !eligiendoDestino) {
+                if (nombre != null && archivos.isNotEmpty() && !actual.calculando && !exportando && !descarga.ocupada) {
                     errorEscrituraZip = null
                     exportando = true
                     alcance.launch {
@@ -223,7 +204,7 @@ fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
                         } catch (cancelacion: CancellationException) {
                             throw cancelacion
                         } catch (_: ActivityNotFoundException) {
-                            errorEscrituraZip = "No hay una app disponible para recibir el ZIP. Puedes guardarlo desde Exportar."
+                            errorEscrituraZip = "No hay una app disponible para recibir el ZIP. Puedes guardarlo con «Descargar .zip»."
                         } catch (error: Exception) {
                             errorEscrituraZip = motivoEscritura(error, compartiendo = true)
                         } finally {
@@ -234,7 +215,8 @@ fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
             },
             reintentarGuardado = { viewModel.guardarAhora() },
         ),
-        exportando = exportando || eligiendoDestino, errorEscrituraZip = errorEscrituraZip,
+        mensajes = mensajes, exportando = exportando || descarga.ocupada,
+        errorEscrituraZip = errorEscrituraZip, guardandoParaSalir = saliendo,
     )
     if (confirmarBorrado) {
         AlertDialog(
@@ -267,7 +249,9 @@ fun ContenidoEditor(
     mensajes: SnackbarHostState = remember { SnackbarHostState() },
     exportando: Boolean = false,
     errorEscrituraZip: String? = null,
+    guardandoParaSalir: Boolean = false,
 ) {
+    var cierre by rememberSaveable { mutableStateOf(false) }
     var hojaAvisos by rememberSaveable { mutableStateOf(false) }
     var listaSecciones by rememberSaveable { mutableStateOf(false) }
     var seccionEditada by rememberSaveable { mutableStateOf<String?>(null) }
@@ -299,6 +283,7 @@ fun ContenidoEditor(
         }
     }
     var referenciaPendiente by rememberSaveable { mutableStateOf<String?>(null) }
+    var origenPendiente by rememberSaveable { mutableStateOf("") }
     var revisionAvanzado by rememberSaveable { mutableIntStateOf(0) }
     val pasos = rememberSaveableStateHolder()
     val perfil = estado.perfil
@@ -314,6 +299,13 @@ fun ContenidoEditor(
         }
     }
     if (perfil != null) {
+        if (cierre) {
+            BackHandler { if (!guardandoParaSalir) cierre = false }
+            PantallaCierre(estado, perfil, acciones, mensajes, exportando, errorEscrituraZip, guardandoParaSalir) {
+                cierre = false
+            }
+            return
+        }
         if (jsonAbierto) {
             EditarJson(perfil, estado.avisosJson, acciones, mensajes) {
                 jsonAbierto = false
@@ -335,10 +327,12 @@ fun ContenidoEditor(
             return
         }
     }
-    val activarReferencia: (String) -> Unit = { referencia ->
+    val activarReferencia: (String, String) -> Unit = { referencia, origen ->
         val opcion = estado.catalogo.opcionDeReferencia(referencia)
-        if (opcion != null && requiereTexto(opcion)) referenciaPendiente = referencia
-        else acciones.activarReferencia(referencia, null)
+        if (opcion != null && requiereTexto(opcion)) {
+            referenciaPendiente = referencia
+            origenPendiente = estado.catalogo.tituloReferencia(origen.substringBefore('='))
+        } else acciones.activarReferencia(referencia, null)
     }
 
     Scaffold(
@@ -412,9 +406,10 @@ fun ContenidoEditor(
                         TextButton(onClick = {
                             if (estado.paso == 0) acciones.salir() else acciones.irAlPaso(estado.paso - 1)
                         }) { Text("Atrás") }
-                        Button(onClick = {
-                            if (estado.paso == 5) acciones.salir() else acciones.irAlPaso(estado.paso + 1)
-                        }) { Text(if (estado.paso == 5) "Listo" else "Siguiente") }
+                        Button(
+                            enabled = estado.paso != 5 || perfil.nombre.isNotBlank(),
+                            onClick = { if (estado.paso == 5) cierre = true else acciones.irAlPaso(estado.paso + 1) },
+                        ) { Text(if (estado.paso == 5) "Listo" else "Siguiente") }
                     }
                 }
             }
@@ -438,7 +433,7 @@ fun ContenidoEditor(
                         BannerAviso(it, Modifier.padding(Espacio.sm), titulo = "No se pudo aplicar el objetivo")
                     }
                     if (estado.paso >= 2) {
-                        val error = (if (estado.paso == 5) errorEscrituraZip else null) ?: estado.errorCalculo
+                        val error = estado.errorCalculo
                         if (error != null) BannerAviso(
                             error, Modifier.padding(Espacio.sm), titulo = "No se pudo exportar la configuración",
                         )
@@ -459,7 +454,7 @@ fun ContenidoEditor(
                                     1 -> PasoObjetivo(estado, perfil, acciones)
                                     2 -> PasoModulos(estado, perfil, acciones, revisionAvanzado, activarReferencia, enfoque, ir)
                                     3 -> PasoHerramientas(estado, perfil, acciones, revisionAvanzado, enfoque)
-                                    5 -> PasoExportar(estado, perfil, acciones, revisionAvanzado, exportando, enfoque)
+                                    5 -> PasoExportar(estado, perfil, acciones, revisionAvanzado, enfoque)
                                     else -> Unit
                                 }
                             }
@@ -470,9 +465,9 @@ fun ContenidoEditor(
         }
     }
     if (hojaAvisos) {
-        HojaAvisos(estado, acciones, activarReferencia = {
-            if (estado.catalogo.opcionDeReferencia(it)?.let(::requiereTexto) == true) hojaAvisos = false
-            activarReferencia(it)
+        HojaAvisos(estado, acciones, activarReferencia = { referencia, origen ->
+            if (estado.catalogo.opcionDeReferencia(referencia)?.let(::requiereTexto) == true) hojaAvisos = false
+            activarReferencia(referencia, origen)
         }, ir = ir, resolver = { conflicto, conservar ->
             hojaAvisos = false
             acciones.resolverConflicto(conflicto, conservar)
@@ -480,7 +475,7 @@ fun ContenidoEditor(
     }
     referenciaPendiente?.let { referencia ->
         estado.catalogo.opcionDeReferencia(referencia)?.let { opcion ->
-            DialogoActivarTexto(opcion, onCerrar = { referenciaPendiente = null }, onActivar = {
+            DialogoActivarTexto(opcion, origenPendiente, onCerrar = { referenciaPendiente = null }, onActivar = {
                 acciones.activarReferencia(referencia, it)
                 referenciaPendiente = null
             })
@@ -514,7 +509,8 @@ private val LugarAviso.pasoEditor: Int
         is LugarAviso.Herramienta -> 3
         is LugarAviso.Archivo -> 4
         is LugarAviso.Campo -> when (nombre) {
-            "nombre", "descripcion", "destinoPrincipal", "destinosExtra" -> 0
+            "nombre", "descripcion", "destinoPrincipal", "destinosExtra", "variables" -> 0
+            "delegacion" -> 3
             "nombreZip" -> 5
             else -> 2
         }

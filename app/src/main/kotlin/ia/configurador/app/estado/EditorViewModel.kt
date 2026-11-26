@@ -82,6 +82,15 @@ data class EstadoEditor(
 ) {
     val sugerencias: List<Sugerencia>
         get() = resuelta?.sugerencias.orEmpty().filterNot { it in sugerenciasDescartadas }
+
+    val datosFaltantes: Set<String>
+        get() = (exportacion?.avisos ?: resuelta?.avisos.orEmpty())
+            .filter { it.categoria == CategoriaAviso.VARIABLE }
+            .mapNotNullTo(linkedSetOf()) { it.variable }
+
+    fun reglasQueUsan(variable: String): Set<String> =
+        (exportacion?.resueltas?.values ?: listOfNotNull(resuelta))
+            .flatMapTo(linkedSetOf()) { it.reglasPorVariable[variable].orEmpty() }
 }
 
 data class AvisoAlMomento(val id: Long, val texto: String, val puedeDeshacer: Boolean = true)
@@ -216,7 +225,7 @@ class EditorViewModel(
     }
 
     fun cargarPrioridadesCatalogo() = editar { perfil ->
-        if (perfil.prioridades.isNotEmpty()) perfil
+        if (perfil.prioridades.any(String::isNotBlank)) perfil
         else {
             val seccion = Motor.resolver(catalogo, perfil, perfil.destinoPrincipal).secciones
                 .find { it.seccion.id == "prioridades" }
@@ -227,6 +236,10 @@ class EditorViewModel(
     fun cargarDelegacionSugerida() {
         val filas = estado.value.delegacionSugerida
         if (filas.isNotEmpty()) cambiarDelegacion(filas)
+    }
+
+    fun armarDelegacion() = editar { perfil ->
+        perfil.copy(delegacion = perfil.delegacion + Motor.delegacionSugerida(catalogo, perfil))
     }
 
     private fun mostrarDelegacionSugerida(plantillaId: String?) {
@@ -356,6 +369,13 @@ class EditorViewModel(
     }
 
     fun cambiarOpcion(id: String, valor: JsonElement) = editar { seleccionar(it, id, valor) }
+
+    fun alternarSugerenciaOpcion(id: String, sugerencia: String) = editar { perfil ->
+        val opcion = catalogo.modulos.firstNotNullOfOrNull { modulo -> modulo.opciones.find { it.id == id } }
+        if (opcion == null || sugerencia !in opcion.sugerencias) return@editar perfil
+        val texto = (perfil.selecciones[id] ?: opcion.porDefecto) as? JsonPrimitive
+        seleccionar(perfil, id, JsonPrimitive(alternarSugerenciaTexto(texto?.contentOrNull.orEmpty(), sugerencia)))
+    }
 
     fun subirSkills(resolver: ContentResolver, uris: List<Uri>) =
         procesarSubidas(uris) { leerSkills(resolver, it) }

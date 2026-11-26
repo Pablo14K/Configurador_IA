@@ -49,7 +49,7 @@ import java.time.format.DateTimeFormatter
 data class AccionesBiblioteca(
     val nuevo: () -> Unit = {},
     val abrir: (String) -> Unit = {},
-    val exportar: (String) -> Unit = {},
+    val descargar: (String) -> Unit = {},
     val duplicar: (String) -> Unit = {},
     val renombrar: (String, String) -> Unit = { _, _ -> },
     val borrar: (String) -> Unit = {},
@@ -217,7 +217,7 @@ internal fun TarjetaEnBiblioteca(resumen: ResumenPerfil, acciones: AccionesBibli
     TarjetaPerfil(
         nombre = nombre, iaPrincipal = resumen.iaPrincipal, fechaModificacion = fecha,
         cantidadReglas = resumen.cantidadReglas, onClick = { acciones.abrir(perfil.id) },
-        onDuplicar = { acciones.duplicar(perfil.id) }, onExportar = { acciones.exportar(perfil.id) },
+        onDuplicar = { acciones.duplicar(perfil.id) }, onDescargar = { acciones.descargar(perfil.id) },
         onRenombrar = { nuevoNombre = perfil.nombre; renombrando = true },
         onBorrar = { acciones.borrar(perfil.id) },
     )

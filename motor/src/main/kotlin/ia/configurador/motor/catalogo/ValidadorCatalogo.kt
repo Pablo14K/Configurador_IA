@@ -89,6 +89,15 @@ object ValidadorCatalogo {
                 exigir(opcion.id.startsWith("${modulo.id}."), "$ruta.id", "El id debe empezar con «${modulo.id}.».")
                 texto(opcion.titulo, "$ruta.titulo")
                 texto(opcion.ayuda, "$ruta.ayuda")
+                exigir(opcion.sugerencias.isEmpty() || opcion.tipo == TipoOpcion.TEXTO, "$ruta.sugerencias",
+                    "Solo las opciones de texto pueden tener sugerencias.")
+                val sugerenciasVistas = mutableSetOf<String>()
+                opcion.sugerencias.forEachIndexed { k, sugerencia ->
+                    val rutaSugerencia = "$ruta.sugerencias[$k]"
+                    texto(sugerencia, rutaSugerencia)
+                    exigir(sugerencia.codePointCount(0, sugerencia.length) <= 60, rutaSugerencia, "La sugerencia supera los 60 caracteres.")
+                    exigir(sugerenciasVistas.add(sugerencia.trim()), rutaSugerencia, "La sugerencia está repetida.")
+                }
                 opcion.seccion?.let { seccion(it, "$ruta.seccion") }
                 exigir(opcion.acepta(opcion.porDefecto), "$ruta.porDefecto", "Valor por defecto inválido para «${opcion.titulo}».")
                 if (opcion.tipo == TipoOpcion.NUMERO) {

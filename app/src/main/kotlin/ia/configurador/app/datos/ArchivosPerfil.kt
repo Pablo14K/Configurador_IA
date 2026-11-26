@@ -390,7 +390,7 @@ internal suspend fun prepararZipCompartido(
 }
 
 
-internal fun motivoEscritura(error: Exception, compartiendo: Boolean): String {
+internal fun motivoEscritura(error: Exception, compartiendo: Boolean, enDescargas: Boolean = false): String {
     val causas = generateSequence<Throwable>(error) { it.cause }.toList()
     val sinEspacio = causas.any {
         (it is ErrnoException && it.errno == OsConstants.ENOSPC) ||
@@ -399,6 +399,7 @@ internal fun motivoEscritura(error: Exception, compartiendo: Boolean): String {
     }
     if (sinEspacio) {
         return if (compartiendo) "Falta espacio para preparar el ZIP. Libera espacio y vuelve a compartirlo."
+        else if (enDescargas) "No hay espacio en Descargas. Libera espacio y vuelve a descargar."
         else "El destino se quedó sin espacio. Libera espacio o elige otra carpeta."
     }
     val sinPermiso = causas.any {
@@ -407,7 +408,11 @@ internal fun motivoEscritura(error: Exception, compartiendo: Boolean): String {
     }
     if (compartiendo) {
         return if (sinPermiso) "Android no permitió usar el archivo temporal. Guarda el ZIP y compártelo desde Archivos."
-        else "Android no pudo preparar o enviar el ZIP. Prueba con «Guardar .zip» y compártelo desde Archivos."
+        else "Android no pudo preparar o enviar el ZIP. Prueba con «Descargar .zip» y compártelo desde Archivos."
+    }
+    if (enDescargas) {
+        return if (sinPermiso) "Android no permitió escribir en Descargas. Usa «Compartir» desde el editor para obtener el ZIP."
+        else "Android interrumpió la escritura en Descargas. Vuelve a descargar o usa «Compartir» desde el editor."
     }
     return if (sinPermiso) "El destino elegido no permite escribir. Elige una carpeta con permiso para guardar archivos."
     else "El destino interrumpió el guardado y el ZIP puede haber quedado incompleto. Elige otra carpeta y vuelve a guardarlo."

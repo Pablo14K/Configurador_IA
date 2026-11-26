@@ -1,14 +1,10 @@
 package ia.configurador.app.ui.editor
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -96,14 +92,12 @@ internal fun PasoExportar(
     perfil: Perfil,
     acciones: AccionesEditor,
     revisionAvanzado: Int,
-    exportando: Boolean,
     enfoque: EnfoqueAviso?,
 ) {
     val opciones = perfil.exportacion
     val (expandida, cambiarExpansion) = recordarExpansionAvanzada(estado.modoAvanzado, revisionAvanzado)
     val nombreValido = perfil.nombre.isNotBlank()
     val hayArchivos = !estado.exportacion?.archivos.isNullOrEmpty()
-    val habilitado = nombreValido && hayArchivos && !estado.calculando && !exportando
 
     OutlinedTextField(
         value = opciones.nombreZip, onValueChange = acciones.cambiarNombreZip,
@@ -114,10 +108,6 @@ internal fun PasoExportar(
     if (!nombreValido) Text("Ponle un nombre a la configuración en el paso IA.", color = MaterialTheme.colorScheme.error)
     if (!hayArchivos && !estado.calculando && estado.errorCalculo == null) {
         Text("Incluye al menos un archivo en las opciones avanzadas para crear el ZIP.")
-    }
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Espacio.sm)) {
-        Button(onClick = acciones.guardarZip, enabled = habilitado) { Text("Guardar .zip") }
-        OutlinedButton(onClick = acciones.compartirZip, enabled = habilitado) { Text("Compartir") }
     }
     SeccionAvanzada(
         descripcion = "Elige el instalador y los archivos del ZIP.",
