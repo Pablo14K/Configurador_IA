@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import ia.configurador.app.datos.ArchivoImportado
 import ia.configurador.app.datos.ImportacionInvalida
 import ia.configurador.app.datos.RepositorioPerfiles
-import ia.configurador.app.datos.archivosCopia
 import ia.configurador.app.datos.avisoCopia
 import ia.configurador.app.datos.guardarZip
 import ia.configurador.app.datos.leerArchivo
@@ -55,7 +54,7 @@ data class EstadoBiblioteca(
 
 data class ResultadoCopia(val importadas: Int, val omisiones: List<Aviso>)
 
-data class MensajeBiblioteca(val texto: String, val perfilBorrado: Perfil? = null)
+internal data class MensajeBiblioteca(val texto: String, val perfilBorrado: ArchivoImportado.Configuracion? = null)
 
 class BibliotecaViewModel(
     val catalogo: Catalogo,
@@ -64,9 +63,9 @@ class BibliotecaViewModel(
     private val mutable = MutableStateFlow(EstadoBiblioteca())
     val estado = mutable.asStateFlow()
     private val canal = Channel<MensajeBiblioteca>(Channel.UNLIMITED)
-    val mensajes = canal.receiveAsFlow()
+    internal val mensajes = canal.receiveAsFlow()
     private val reintentos = MutableStateFlow(0)
-    private var importacionPendiente: Perfil? = null
+    private var importacionPendiente: ArchivoImportado.Configuracion? = null
 
     init {
         viewModelScope.launch {
@@ -118,12 +117,12 @@ class BibliotecaViewModel(
     }
 
     fun borrar(id: String) = ejecutar("No se pudo borrar la configuración.") {
-        val perfil = checkNotNull(repositorio.borrar(id))
+        val perfil = checkNotNull(repositorio.borrarConAdjuntos(id))
         canal.send(MensajeBiblioteca("Configuración borrada.", perfilBorrado = perfil))
     }
 
-    fun deshacerBorrado(perfil: Perfil) = ejecutar("No se pudo recuperar la configuración.") {
-        repositorio.importar(perfil)
+    internal fun deshacerBorrado(borrado: ArchivoImportado.Configuracion) = ejecutar("No se pudo recuperar la configuración.") {
+        repositorio.importar(borrado.perfil, borrado.adjuntos)
         canal.send(MensajeBiblioteca("Configuración recuperada."))
     }
 
@@ -139,20 +138,23 @@ class BibliotecaViewModel(
                     }
                     mutable.update { it.copy(guiaPendiente = guia) }
                 }
-                is ArchivoImportado.Configuracion -> revisarPerfilImportado(archivo.perfil)
+                is ArchivoImportado.Configuracion -> revisarPerfilImportado(archivo)
             }
         }
     }
 
-    private suspend fun revisarPerfilImportado(perfil: Perfil) {
+    private suspend fun revisarPerfilImportado(archivo: ArchivoImportado.Configuracion) {
+        val perfil = archivo.perfil
         val revision = withContext(Dispatchers.Default) { Motor.prepararImportacion(catalogo, perfil) }
         val problemas = buildList {
             if (perfil.nombre.isBlank()) add("El perfil no trae nombre. Se guardará como «Configuración importada» y puedes renombrarlo.")
             revision.problemas.forEach { add("${it.mensaje} ${it.comoSeArregla}") }
         }
-        if (problemas.isEmpty()) guardarImportado(perfil)
+        if (problemas.isEmpty()) guardarImportado(archivo)
         else {
-            importacionPendiente = revision.perfil.copy(nombre = perfil.nombre.ifBlank { "Configuración importada" })
+            importacionPendiente = archivo.copy(
+                perfil = revision.perfil.copy(nombre = perfil.nombre.ifBlank { "Configuración importada" }),
+            )
             mutable.update { it.copy(problemasImportacion = problemas, puedeImportarCompatible = true) }
         }
     }
@@ -162,11 +164,10 @@ class BibliotecaViewModel(
         mutable.update { it.copy(exportandoCopia = true, errorOperacion = null) }
         viewModelScope.launch {
             try {
-                val inventario = repositorio.inventario()
-                val archivos = withContext(Dispatchers.Default) { archivosCopia(inventario.perfiles) }
+                val (archivos, danados) = repositorio.archivosParaCopia()
                 guardarZip(resolver, uri, archivos)
-                val mensaje = if (inventario.danados.isEmpty()) "Copia de configuraciones guardada."
-                else "Copia guardada. Quedaron fuera ${inventario.danados.size} archivos guardados que la app no pudo leer."
+                val mensaje = if (danados == 0) "Copia de configuraciones guardada."
+                else "Copia guardada. Quedaron fuera $danados archivos guardados que la app no pudo leer."
                 canal.send(MensajeBiblioteca(mensaje))
             } catch (cancelacion: CancellationException) {
                 throw cancelacion
@@ -222,14 +223,15 @@ class BibliotecaViewModel(
 
     fun importarCompatible() {
         if (estado.value.importando) return
-        val perfil = estado.value.guiaPendiente?.perfil ?: importacionPendiente ?: return
+        val archivo = estado.value.guiaPendiente?.perfil?.let { ArchivoImportado.Configuracion(it) }
+            ?: importacionPendiente ?: return
         cerrarProblemasImportacion()
-        ejecutarImportacion(::informarProblemaImportacion) { guardarImportado(perfil) }
+        ejecutarImportacion(::informarProblemaImportacion) { guardarImportado(archivo) }
     }
 
-    private suspend fun guardarImportado(perfil: Perfil) {
+    private suspend fun guardarImportado(archivo: ArchivoImportado.Configuracion) {
         try {
-            val importado = repositorio.importar(perfil.copy(modificadoEl = LocalDate.now().toString()))
+            val importado = repositorio.importar(archivo.perfil.copy(modificadoEl = LocalDate.now().toString()), archivo.adjuntos)
             mutable.update { it.copy(importado = importado.id) }
             canal.send(MensajeBiblioteca("Configuración importada."))
         } catch (cancelacion: CancellationException) {

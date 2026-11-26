@@ -3,9 +3,10 @@ package ia.configurador.motor.generadores
 import ia.configurador.motor.modelo.Herramienta
 import ia.configurador.motor.modelo.Paso
 import ia.configurador.motor.modelo.Sistema
+import ia.configurador.motor.modelo.SkillTercero
 
 internal val ArchivoGenerado.seCopia: Boolean
-    get() = tipo in setOf(TipoArchivo.REGLAS, TipoArchivo.HERRAMIENTA, TipoArchivo.FRAGMENTO, TipoArchivo.CONTINUACION)
+    get() = tipo in setOf(TipoArchivo.REGLAS, TipoArchivo.HERRAMIENTA, TipoArchivo.FRAGMENTO, TipoArchivo.CONTINUACION, TipoArchivo.SKILL_TERCERO)
 
 internal data class FaseInstalacion(val titulo: String, val accion: String, val pasos: List<Paso>)
 
@@ -86,7 +87,7 @@ internal fun guiaInstalar(archivos: List<ArchivoGenerado>): String = buildString
     appendLine("Se copia cada archivo indicado a su ruta relativa a la raíz del proyecto. Si la ruta ya existe, se guarda " +
         "al lado como `<archivo>.nuevo` y se avisa. Si esa ruta también existe, se usa el primer sufijo libre (`.nuevo.2`, `.nuevo.3`, etc.).")
     appendLine()
-    for (archivo in archivos.filter { it.seCopia }) {
+    for (archivo in archivos.filter { it.seCopia && it.tipo != TipoArchivo.SKILL_TERCERO }) {
         if (archivo.ruta == "CLAUDE.md.fragmento" && archivo.tipo == TipoArchivo.FRAGMENTO) {
             appendLine("- `CLAUDE.md.fragmento`: se agrega su línea a `CLAUDE.md` sólo si aún no está. Si el archivo no existe, se crea.")
         } else {
@@ -94,6 +95,15 @@ internal fun guiaInstalar(archivos: List<ArchivoGenerado>): String = buildString
         }
     }
     appendLine()
+    val skills = archivos.filter { it.tipo == TipoArchivo.SKILL_TERCERO }
+    if (skills.isNotEmpty()) {
+        appendLine("### Skills de terceros incluidas")
+        appendLine()
+        appendLine("Revisa los scripts y hooks de estas skills antes de activarlas. El instalador sólo copia sus archivos.")
+        appendLine()
+        skills.forEach { appendLine("- `${it.ruta}`") }
+        appendLine()
+    }
     appendLine("## 2. Preparar las herramientas")
     appendLine()
     val guias = archivos.filter { it.tipo == TipoArchivo.INSTALADOR }
@@ -115,7 +125,9 @@ internal fun guiaInstalar(archivos: List<ArchivoGenerado>): String = buildString
     appendLine("No se guarda ninguna credencial en un archivo. Se consulta antes de cambiar la configuración global. Ante una duda, se pregunta.")
 }
 
-internal fun guiaLeeme(archivos: List<ArchivoGenerado>, comprobaciones: List<Comprobacion>): String = buildString {
+internal fun guiaLeeme(
+    archivos: List<ArchivoGenerado>, comprobaciones: List<Comprobacion>, skills: List<SkillTercero>,
+): String = buildString {
     appendLine("# Configurador IA")
     appendLine()
     appendLine("Este paquete contiene tus reglas de trabajo y las instrucciones para usarlas en tu proyecto.")
@@ -133,11 +145,21 @@ internal fun guiaLeeme(archivos: List<ArchivoGenerado>, comprobaciones: List<Com
             TipoArchivo.SCRIPT -> if (archivo.ruta.endsWith(".ps1")) "Instalador para Windows (PowerShell)." else "Instalador para Linux y macOS (bash)."
             TipoArchivo.FRAGMENTO -> "Línea para incorporar a `CLAUDE.md`."
             TipoArchivo.PERFIL -> "Perfil editable para volver a abrir en Configurador IA."
+            TipoArchivo.SKILL_TERCERO -> "Archivo de una skill de terceros."
             TipoArchivo.CONTINUACION -> "Plantilla para dejar por escrito cómo retomar el trabajo."
         }
         appendLine("- `${archivo.ruta}` · $descripcion")
     }
     appendLine()
+    if (skills.isNotEmpty()) {
+        appendLine("## Skills de terceros incluidas")
+        appendLine()
+        for (skill in skills) {
+            val descripcion = skill.descripcion.lineSequence().joinToString(" ").trim()
+            appendLine("- `${skill.nombre}`" + if (descripcion.isBlank()) "" else " · $descripcion")
+        }
+        appendLine()
+    }
     appendLine("## Instalación en tres pasos")
     appendLine()
     if (archivos.any { it.tipo == TipoArchivo.SCRIPT }) {

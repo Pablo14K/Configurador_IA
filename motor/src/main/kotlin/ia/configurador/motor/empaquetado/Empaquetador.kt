@@ -29,7 +29,7 @@ object Empaquetador {
         ZipOutputStream(flujo, Charsets.UTF_8).use { zip ->
             for (archivo in archivos.sortedWith(orden)) {
                 zip.putNextEntry(ZipEntry(archivo.ruta).apply { time = fecha })
-                zip.write(archivo.contenido.toByteArray(Charsets.UTF_8))
+                zip.write(archivo.bytes ?: archivo.contenido.toByteArray(Charsets.UTF_8))
                 zip.closeEntry()
             }
         }

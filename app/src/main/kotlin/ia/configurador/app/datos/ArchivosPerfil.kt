@@ -7,8 +7,15 @@ import android.system.ErrnoException
 import android.system.OsConstants
 import ia.configurador.motor.Motor
 import ia.configurador.motor.generadores.ArchivoGenerado
+import ia.configurador.motor.generadores.CARPETA_SKILLS_CLAUDE
+import ia.configurador.motor.generadores.CARPETA_SKILLS_TERCEROS
 import ia.configurador.motor.generadores.Slug
 import ia.configurador.motor.generadores.TipoArchivo
+import ia.configurador.motor.importacion.LecturaSkills
+import ia.configurador.motor.importacion.LimitesSkills
+import ia.configurador.motor.importacion.nombreSkillValido
+import ia.configurador.motor.importacion.rutaSkill
+import ia.configurador.motor.importacion.rutasSkillCompatibles
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.reglas.Aviso
 import ia.configurador.motor.reglas.CategoriaAviso
@@ -19,6 +26,7 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
+import java.net.URLEncoder
 import java.nio.file.AccessDeniedException
 import java.util.zip.ZipException
 import java.util.zip.ZipInputStream
@@ -33,11 +41,11 @@ private const val LIMITE_ZIP = 32 * 1024 * 1024
 internal class ImportacionInvalida(mensaje: String) : IOException(mensaje)
 
 internal sealed interface ArchivoImportado {
-    data class Configuracion(val perfil: Perfil) : ArchivoImportado
+    data class Configuracion(val perfil: Perfil, val adjuntos: AdjuntosTerceros = emptyMap()) : ArchivoImportado
     data class Guia(val texto: String, val nombreArchivo: String) : ArchivoImportado
 }
 
-internal data class PerfilEnCopia(val ruta: String, val perfil: Perfil)
+internal data class PerfilEnCopia(val ruta: String, val perfil: Perfil, val adjuntos: AdjuntosTerceros = emptyMap())
 internal data class CopiaLeida(val perfiles: List<PerfilEnCopia>, val omisiones: List<Aviso>)
 
 private const val EXTENSION_PERFIL = ".configia.json"
@@ -48,7 +56,7 @@ internal suspend fun leerArchivo(resolver: ContentResolver, uri: Uri): ArchivoIm
     withContext(Dispatchers.IO) {
         val entrada = resolver.openInputStream(uri) ?: throw FileNotFoundException()
         entrada.buffered().use { flujo ->
-            if (tieneFirmaZip(flujo)) return@withContext ArchivoImportado.Configuracion(leerPerfilZip(flujo))
+            if (tieneFirmaZip(flujo)) return@withContext leerPerfilZip(flujo)
             val nombre = nombreDocumento(resolver, uri)
             val extension = nombre.substringAfterLast('.').lowercase()
             when {
@@ -60,6 +68,26 @@ internal suspend fun leerArchivo(resolver: ContentResolver, uri: Uri): ArchivoIm
             }
         }
     }
+
+internal suspend fun leerSkills(resolver: ContentResolver, uri: Uri): LecturaSkills = withContext(Dispatchers.IO) {
+    val nombre = nombreDocumento(resolver, uri).substringAfterLast('/')
+    val limite = if (nombre.endsWith(".zip", ignoreCase = true)) LimitesSkills.ZIP else LimitesSkills.ARCHIVO
+    val entrada = resolver.openInputStream(uri) ?: throw FileNotFoundException()
+    val bytes = entrada.use { it.readHasta(limite) }
+        ?: throw ImportacionInvalida("«$nombre» supera el tamaño permitido de ${limite / (1024 * 1024)} MB.")
+    Motor.leerSkills(nombre, bytes)
+}
+
+internal fun InputStream.readHasta(limite: Int): ByteArray? {
+    val salida = ByteArrayOutputStream()
+    val buffer = ByteArray(8192)
+    while (true) {
+        val leidos = read(buffer)
+        if (leidos < 0) return salida.toByteArray()
+        if (salida.size() + leidos > limite) return null
+        salida.write(buffer, 0, leidos)
+    }
+}
 
 private fun nombreDocumento(resolver: ContentResolver, uri: Uri): String {
     val nombre = if (uri.scheme == ContentResolver.SCHEME_CONTENT) runCatching {
@@ -109,15 +137,80 @@ private fun leerTexto(flujo: InputStream): String {
     return bytes.toString(Charsets.UTF_8.name())
 }
 
-private fun leerPerfilZip(flujo: InputStream): Perfil {
-    var perfil: String? = null
-    recorrerZip(flujo, { it == PERFIL_EN_ZIP }) { _, texto ->
-        if (perfil != null) throw ImportacionInvalida("Hay más de un perfil en el ZIP. Extrae el que quieres y elige su archivo .configia.json.")
-        perfil = texto ?: throw ImportacionInvalida("El perfil supera el tamaño permitido. Prueba con una configuración más pequeña.")
+internal fun leerPerfilZip(flujo: InputStream): ArchivoImportado.Configuracion {
+    var textoPerfil: String? = null
+    val archivos = linkedMapOf<String, ByteArray?>()
+    recorrerZip(flujo, { ruta ->
+        when {
+            ruta == PERFIL_EN_ZIP -> LIMITE_PERFIL
+            ruta.startsWith("$CARPETA_SKILLS_CLAUDE/") || ruta.startsWith("$CARPETA_SKILLS_TERCEROS/") -> LimitesSkills.ARCHIVO
+            else -> null
+        }
+    }) { ruta, bytes ->
+        if (ruta == PERFIL_EN_ZIP) {
+            if (textoPerfil != null) throw ImportacionInvalida("Hay más de un perfil en el ZIP. Extrae el que quieres y elige su archivo .configia.json.")
+            textoPerfil = bytes?.decodeToString()
+                ?: throw ImportacionInvalida("El perfil supera el tamaño permitido. Prueba con una configuración más pequeña.")
+        } else agregarAdjunto(archivos, ruta, bytes)
     }
-    return deserializarPerfil(perfil ?: throw ImportacionInvalida(
+    val perfil = deserializarPerfil(textoPerfil ?: throw ImportacionInvalida(
         "El ZIP no trae un perfil editable. Vuelve a exportarlo con «Incluir perfil» activado o elige un archivo .configia.json.",
     ))
+    val adjuntos = recuperarAdjuntos(perfil, archivos, listOf(CARPETA_SKILLS_TERCEROS, CARPETA_SKILLS_CLAUDE)) { skill, carpeta ->
+        carpeta != CARPETA_SKILLS_CLAUDE || skill != Slug.de(perfil.nombre)
+    }
+    return ArchivoImportado.Configuracion(perfil, adjuntos)
+}
+
+private fun carpetaAdjuntos(id: String): String =
+    "$CARPETA_COPIA${URLEncoder.encode(id, Charsets.UTF_8.name())}_terceros"
+
+private fun esAdjuntoDeCopia(ruta: String): Boolean =
+    ruta.startsWith(CARPETA_COPIA) && ruta.removePrefix(CARPETA_COPIA).let {
+        '/' in it && it.substringBefore('/').endsWith("_terceros")
+    }
+
+private fun agregarAdjunto(archivos: MutableMap<String, ByteArray?>, ruta: String, bytes: ByteArray?) {
+    if (ruta in archivos) throw ImportacionInvalida("El ZIP contiene rutas repetidas de skills.")
+    archivos[ruta] = bytes
+}
+
+private fun recuperarAdjuntos(
+    perfil: Perfil,
+    archivos: Map<String, ByteArray?>,
+    carpetas: List<String>,
+    usarCarpeta: (String, String) -> Boolean = { _, _ -> true },
+): AdjuntosTerceros {
+    val adjuntos = linkedMapOf<String, Map<String, ByteArray>>()
+    var entradas = 0
+    for (skill in perfil.skillsTerceros.distinctBy { it.nombre }) {
+        if (!nombreSkillValido(skill.nombre)) continue
+        val elegidos = linkedMapOf<String, ByteArray>()
+        for (carpeta in carpetas) {
+            if (!usarCarpeta(skill.nombre, carpeta)) continue
+            val prefijo = "$carpeta/${skill.nombre}/"
+            val encontrados = archivos.filterKeys { it.startsWith(prefijo) }
+            entradas += encontrados.size
+            if (entradas > LimitesSkills.ENTRADAS) throw ImportacionInvalida("Se admiten hasta 2.000 entradas de skills.")
+            val rutas = skill.archivos.toSet()
+            for ((ruta, bytes) in encontrados) {
+                val relativa = ruta.removePrefix(prefijo)
+                if (rutaSkill(relativa) != relativa) throw ImportacionInvalida("La skill «${skill.nombre}» contiene una ruta inválida.")
+                if (rutas.isNotEmpty() && relativa !in rutas) continue
+                if (bytes == null) throw ImportacionInvalida("«$relativa» supera los 2 MB por archivo de skill.")
+                val anterior = elegidos.putIfAbsent(relativa, bytes)
+                if (anterior != null && !anterior.contentEquals(bytes)) {
+                    throw ImportacionInvalida("La skill «${skill.nombre}» contiene dos versiones distintas de «$relativa».")
+                }
+            }
+        }
+        if (!rutasSkillCompatibles(elegidos.keys)) {
+            throw ImportacionInvalida("La skill «${skill.nombre}» contiene rutas incompatibles entre sí.")
+        }
+        if (elegidos.isNotEmpty()) adjuntos[skill.nombre] = elegidos
+    }
+    validarLimitesSkills(adjuntos)
+    return adjuntos
 }
 
 internal suspend fun leerCopia(resolver: ContentResolver, uri: Uri): CopiaLeida = withContext(Dispatchers.IO) {
@@ -130,14 +223,25 @@ internal fun leerCopia(flujo: InputStream): CopiaLeida {
     if (!tieneFirmaZip(entrada)) throw ImportacionInvalida("El archivo no es un ZIP. Elige una copia de Guardadas.")
     val perfiles = mutableListOf<PerfilEnCopia>()
     val omisiones = mutableListOf<Aviso>()
-    recorrerZip(entrada, { it.endsWith(EXTENSION_PERFIL, ignoreCase = true) }) { ruta, texto ->
+    val archivos = linkedMapOf<String, ByteArray?>()
+    recorrerZip(entrada, { ruta ->
+        when {
+            esAdjuntoDeCopia(ruta) -> LimitesSkills.ARCHIVO
+            ruta.endsWith(EXTENSION_PERFIL, ignoreCase = true) -> LIMITE_PERFIL
+            else -> null
+        }
+    }) { ruta, bytes ->
+        if (esAdjuntoDeCopia(ruta)) {
+            agregarAdjunto(archivos, ruta, bytes)
+            return@recorrerZip
+        }
         val nombre = ruta.removePrefix(CARPETA_COPIA)
         val problema = when {
             !ruta.startsWith(CARPETA_COPIA) || nombre.any { it in "/\\:*?\"<>|" || it.isISOControl() } ->
                 "La ruta del perfil no tiene el formato de una copia de Guardadas."
-            texto == null -> "El perfil supera el tamaño permitido de 4 MiB."
+            bytes == null -> "El perfil supera el tamaño permitido de 4 MiB."
             else -> try {
-                perfiles.add(PerfilEnCopia(ruta, deserializarPerfil(texto)))
+                perfiles.add(PerfilEnCopia(ruta, deserializarPerfil(bytes.decodeToString())))
                 null
             } catch (error: ImportacionInvalida) {
                 error.message
@@ -148,7 +252,17 @@ internal fun leerCopia(flujo: InputStream): CopiaLeida {
     if (perfiles.isEmpty() && omisiones.isEmpty()) {
         throw ImportacionInvalida("El ZIP no contiene configuraciones. Elige una copia creada con «Exportar todas».")
     }
-    return CopiaLeida(perfiles, omisiones)
+    val recuperados = perfiles.mapNotNull { entradaPerfil ->
+        try {
+            entradaPerfil.copy(adjuntos = recuperarAdjuntos(
+                entradaPerfil.perfil, archivos, listOf(carpetaAdjuntos(entradaPerfil.perfil.id)),
+            ))
+        } catch (error: ImportacionInvalida) {
+            omisiones.add(avisoCopia(entradaPerfil.ruta, error.message.orEmpty()))
+            null
+        }
+    }
+    return CopiaLeida(recuperados, omisiones)
 }
 
 internal fun avisoCopia(
@@ -163,7 +277,9 @@ internal fun avisoCopia(
     )
 }
 
-internal fun archivosCopia(perfiles: List<Perfil>): List<ArchivoGenerado> = buildList {
+internal fun archivosCopia(
+    perfiles: List<Perfil>, adjuntosDe: (Perfil) -> AdjuntosTerceros = { emptyMap() },
+): List<ArchivoGenerado> = buildList {
     if (perfiles.size >= MAX_ENTRADAS_ZIP) {
         throw ImportacionInvalida("La copia supera el límite de archivos. Exporta configuraciones por separado.")
     }
@@ -172,6 +288,9 @@ internal fun archivosCopia(perfiles: List<Perfil>): List<ArchivoGenerado> = buil
     var restante = LIMITE_ZIP - ayuda.toByteArray(Charsets.UTF_8).size
     val nombres = mutableSetOf<String>()
     for (perfil in perfiles) {
+        if (size >= MAX_ENTRADAS_ZIP) {
+            throw ImportacionInvalida("La copia supera el límite de archivos. Exporta configuraciones por separado.")
+        }
         val base = Slug.de(perfil.nombre)
         var nombre = base
         var sufijo = 2
@@ -183,13 +302,24 @@ internal fun archivosCopia(perfiles: List<Perfil>): List<ArchivoGenerado> = buil
         }
         restante -= bytes
         add(ArchivoGenerado("$CARPETA_COPIA$nombre$EXTENSION_PERFIL", contenido, TipoArchivo.PERFIL))
+        val adjuntos = adjuntosDe(perfil)
+        validarLimitesSkills(adjuntos)
+        for ((skill, archivos) in adjuntos) {
+            for ((ruta, datos) in archivos) {
+                restante -= datos.size
+                if (restante < 0 || size >= MAX_ENTRADAS_ZIP) {
+                    throw ImportacionInvalida("La copia supera los límites de tamaño o cantidad. Exporta configuraciones por separado.")
+                }
+                add(ArchivoGenerado("${carpetaAdjuntos(perfil.id)}/$skill/$ruta", "", TipoArchivo.SKILL_TERCERO, bytes = datos))
+            }
+        }
     }
 }
 
 private fun recorrerZip(
     flujo: InputStream,
-    seleccionar: (String) -> Boolean,
-    recibir: (String, String?) -> Unit,
+    seleccionar: (String) -> Int?,
+    recibir: (String, ByteArray?) -> Unit,
 ) {
     try {
         ZipInputStream(flujo).use { zip ->
@@ -200,11 +330,12 @@ private fun recorrerZip(
                 if (++cantidad > MAX_ENTRADAS_ZIP) {
                     throw ImportacionInvalida("El ZIP contiene demasiados archivos. Elige una copia más pequeña.")
                 }
-                val guardar = !entrada.isDirectory && seleccionar(entrada.name)
-                val bytes = if (guardar) ByteArrayOutputStream() else null
-                val leidos = copiarEntrada(zip, restante, bytes)
+                val ruta = entrada.name.replace('\\', '/')
+                val maximo = if (entrada.isDirectory) null else seleccionar(ruta)
+                val bytes = maximo?.let { ByteArrayOutputStream() }
+                val leidos = copiarEntrada(zip, restante, bytes, maximo ?: 0)
                 restante -= leidos
-                if (bytes != null) recibir(entrada.name, if (leidos <= LIMITE_PERFIL) bytes.toString(Charsets.UTF_8.name()) else null)
+                if (maximo != null) recibir(ruta, bytes?.toByteArray()?.takeIf { leidos <= maximo })
             }
         }
     } catch (_: ZipException) {
@@ -214,7 +345,9 @@ private fun recorrerZip(
     }
 }
 
-private fun copiarEntrada(flujo: InputStream, limite: Int, destino: ByteArrayOutputStream? = null): Int {
+private fun copiarEntrada(
+    flujo: InputStream, limite: Int, destino: ByteArrayOutputStream? = null, limiteDestino: Int = LIMITE_PERFIL,
+): Int {
     val buffer = ByteArray(8192)
     var total = 0
     while (true) {
@@ -222,7 +355,7 @@ private fun copiarEntrada(flujo: InputStream, limite: Int, destino: ByteArrayOut
         if (leidos == -1) return total
         total += leidos
         if (total > limite) throw ImportacionInvalida("El archivo supera el tamaño permitido. Elige un archivo más pequeño.")
-        if (total <= LIMITE_PERFIL) destino?.write(buffer, 0, leidos)
+        if (total <= limiteDestino) destino?.write(buffer, 0, leidos)
     }
 }
 

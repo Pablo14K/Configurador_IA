@@ -6,6 +6,8 @@ import ia.configurador.motor.empaquetado.Empaquetador
 import ia.configurador.motor.generadores.ArchivoGenerado
 import ia.configurador.motor.generadores.Exportador
 import ia.configurador.motor.importacion.ImportadorGuia
+import ia.configurador.motor.importacion.LectorSkills
+import ia.configurador.motor.importacion.LecturaSkills
 import ia.configurador.motor.importacion.ResultadoImportacion
 import ia.configurador.motor.modelo.Catalogo
 import ia.configurador.motor.modelo.Perfil
@@ -62,7 +64,12 @@ object Motor {
                 it.categoria in setOf(CategoriaAviso.SEGURIDAD, CategoriaAviso.CATALOGO)
         }
 
-    fun exportar(c: Catalogo, p: Perfil, fecha: String) = Exportador.exportar(c, p, fecha)
+    fun leerSkills(nombreArchivo: String, bytes: ByteArray): LecturaSkills = LectorSkills.leer(nombreArchivo, bytes)
+
+    fun exportar(
+        c: Catalogo, p: Perfil, fecha: String,
+        archivosTerceros: Map<String, Map<String, ByteArray>> = emptyMap(),
+    ) = Exportador.exportar(c, p, fecha, archivosTerceros)
 
     fun empaquetar(archivos: List<ArchivoGenerado>, salida: OutputStream) = Empaquetador.zip(archivos, salida)
 

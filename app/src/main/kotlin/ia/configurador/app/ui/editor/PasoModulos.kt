@@ -1,5 +1,9 @@
 package ia.configurador.app.ui.editor
 
+import android.content.Context
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -9,7 +13,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -22,9 +28,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import ia.configurador.app.estado.EstadoEditor
 import ia.configurador.app.ui.Desplegable
+import ia.configurador.app.ui.Interruptor
 import ia.configurador.app.ui.componentes.Espacio
+import ia.configurador.app.ui.componentes.Formas
+import ia.configurador.app.ui.componentes.TarjetaAviso
 import ia.configurador.app.ui.componentes.FilaInterruptor
 import ia.configurador.app.ui.componentes.FilaMultiple
 import ia.configurador.app.ui.componentes.FilaNumero
@@ -112,7 +122,11 @@ internal fun PasoModulos(
                         onCambioExpandida = cambiarExpansionAvanzada,
                     ) {
                         avanzadas.forEach { opcion ->
-                            key(opcion.id) { OpcionConAviso(opcion, perfil, estado.modoAvanzado, acciones, enfoque) }
+                            key(opcion.id) {
+                                OpcionConAviso(opcion, perfil, estado.modoAvanzado, acciones, enfoque) {
+                                    if (opcion.id == "terceros.lista") SkillsSubidas(estado, perfil, acciones)
+                                }
+                            }
                         }
                     }
                 }
@@ -148,15 +162,54 @@ private fun opcionActiva(opcion: Opcion, valor: JsonElement): Boolean {
 @Composable
 private fun OpcionConAviso(
     opcion: Opcion, perfil: Perfil, modoAvanzado: Boolean, acciones: AccionesEditor, enfoque: EnfoqueAviso?,
+    debajo: @Composable () -> Unit = {},
 ) {
     val lugar = LugarAviso.Opcion(opcion.id)
     val mostrarPorque = perfil.porques.containsKey(opcion.id)
     Column(Modifier.enfocarAviso(enfoque, lugar)) {
         FilaOpcion(opcion, perfil, modoAvanzado || enfoque?.lugar == lugar, acciones)
+        debajo()
         if (mostrarPorque) OutlinedTextField(
             perfil.porques[opcion.id].orEmpty(), { acciones.cambiarPorque(opcion.id, it) },
             label = { Text("Porqué personalizado") }, modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+private object AbrirSkills : ActivityResultContracts.OpenMultipleDocuments() {
+    override fun createIntent(context: Context, input: Array<String>): Intent =
+        super.createIntent(context, input).putExtra(Intent.EXTRA_LOCAL_ONLY, true)
+}
+
+@Composable
+private fun SkillsSubidas(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor) {
+    val resolver = LocalContext.current.contentResolver
+    val selector = rememberLauncherForActivityResult(AbrirSkills) { archivos -> acciones.subirSkills(resolver, archivos) }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
+        OutlinedButton(
+            onClick = { selector.launch(arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream", "text/*")) },
+            enabled = !estado.subiendoSkills,
+        ) { Text(if (estado.subiendoSkills) "Leyendo archivos…" else "Subir skills (.zip, .md o .txt)") }
+        for (skill in perfil.skillsTerceros) {
+            key(skill.nombre) {
+                Surface(
+                    Modifier.fillMaxWidth(), shape = Formas.tarjeta,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                ) {
+                    Column(Modifier.padding(Espacio.md), verticalArrangement = Arrangement.spacedBy(Espacio.xs)) {
+                        Text(skill.nombre, style = MaterialTheme.typography.titleSmall)
+                        if (skill.descripcion.isNotBlank()) Text(skill.descripcion, style = MaterialTheme.typography.bodyMedium)
+                        Text(if (skill.archivos.size == 1) "1 archivo" else "${skill.archivos.size} archivos",
+                            style = MaterialTheme.typography.labelMedium)
+                        if (skill.traeScripts) Text("Trae scripts: revísalos", color = MaterialTheme.colorScheme.tertiary)
+                        Interruptor("Incluir en el zip", skill.incluirEnZip,
+                            { acciones.incluirSkill(skill.nombre, it) }, Modifier.fillMaxWidth())
+                        TextButton(onClick = { acciones.quitarSkill(skill.nombre) }) { Text("Quitar") }
+                    }
+                }
+            }
+        }
+        estado.avisosSkills.forEach { TarjetaAviso(it) }
     }
 }
 

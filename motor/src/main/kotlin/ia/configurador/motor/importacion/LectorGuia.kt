@@ -24,10 +24,8 @@ private val separadorCeldas = Regex("""(?<!\\)\|""")
 
 internal fun leerGuia(texto: String): GuiaLeida {
     val lineas = texto.removePrefix("\uFEFF").lineSequence().toList()
-    val finYaml = if (lineas.firstOrNull()?.trim() == "---") {
-        (1 until lineas.size).firstOrNull { lineas[it].trimEnd() in listOf("---", "...") }
-    } else null
-    val metadatos = leerMetadatos(if (finYaml != null) lineas.subList(1, finYaml) else emptyList())
+    val finYaml = finMetadatos(lineas)
+    val metadatos = metadatosGuia(lineas, finYaml)
     var nombre = metadatos["name"]
     var seccion = SeccionGuia(null)
     val secciones = mutableListOf(seccion)
@@ -105,6 +103,19 @@ internal fun leerGuia(texto: String): GuiaLeida {
 private fun celdas(linea: String): List<String> =
     linea.trim().removePrefix("|").removeSuffix("|").split(separadorCeldas)
         .map { it.trim().replace("\\|", "|") }
+
+internal fun metadatosGuia(texto: String): Map<String, String> {
+    val lineas = texto.removePrefix("\uFEFF").lines()
+    return metadatosGuia(lineas, finMetadatos(lineas))
+}
+
+private fun finMetadatos(lineas: List<String>): Int? =
+    if (lineas.firstOrNull()?.trim() == "---") {
+        (1 until lineas.size).firstOrNull { lineas[it].trimEnd() in listOf("---", "...") }
+    } else null
+
+private fun metadatosGuia(lineas: List<String>, fin: Int?): Map<String, String> =
+    if (fin == null) emptyMap() else leerMetadatos(lineas.subList(1, fin))
 
 private fun leerMetadatos(lineas: List<String>): Map<String, String> = buildMap {
     var indice = 0

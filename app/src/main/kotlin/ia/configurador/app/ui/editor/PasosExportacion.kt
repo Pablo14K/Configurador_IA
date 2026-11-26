@@ -52,7 +52,7 @@ internal fun PasoVistaPrevia(
     val exportacion = estado.exportacion
     val archivos = remember(exportacion) {
         exportacion?.archivos.orEmpty().map {
-            ArchivoVistaPrevia(it.ruta, it.contenido, exportacion?.tokensPorArchivo?.get(it.ruta) ?: 0)
+            ArchivoVistaPrevia(it.ruta, it.contenido, exportacion?.tokensPorArchivo?.get(it.ruta) ?: 0, binario = it.bytes != null)
         }
     }
     val indice = archivos.indexOfFirst { it.ruta == rutaSeleccionada }

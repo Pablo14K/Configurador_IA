@@ -18,7 +18,10 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
 object Exportador {
-    fun exportar(c: Catalogo, p: Perfil, fecha: String): Exportacion {
+    fun exportar(
+        c: Catalogo, p: Perfil, fecha: String,
+        archivosTerceros: Map<String, Map<String, ByteArray>> = emptyMap(),
+    ): Exportacion {
         val revision = revisarPerfil(c, p)
         val perfil = revision.perfil
         val slug = Slug.de(perfil.nombre)
@@ -79,8 +82,12 @@ object Exportador {
         }
 
         val destinos = c.destinos.associateBy { it.id }
+        val idsDestino = (listOf(perfil.destinoPrincipal) + perfil.destinosExtra).distinct()
+        fun carpetaSkills(id: String) = if (id == "claude-code") CARPETA_SKILLS_CLAUDE else CARPETA_SKILLS_TERCEROS
+        val carpetasSkills = idsDestino.filter { it in destinos }.map(::carpetaSkills).toSet()
+        val skills = skillsExportadas(perfil, slug, carpetasSkills, archivosTerceros, avisos)
         var preguntasLeeme = emptyList<Comprobacion>()
-        for (id in (listOf(perfil.destinoPrincipal) + perfil.destinosExtra).distinct()) {
+        for (id in idsDestino) {
             val destino = destinos[id]
             if (destino == null) {
                 val lugar = LugarAviso.Campo(if (id == perfil.destinoPrincipal) "destinoPrincipal" else "destinosExtra")
@@ -93,7 +100,8 @@ object Exportador {
                     ))
                 continue
             }
-            val resuelta = Resolutor.resolver(c, revision, id, fecha)
+            val incluidas = skills.values.filter { it.vaEn(carpetaSkills(id)) }.map { it.skill }
+            val resuelta = Resolutor.resolver(c, revision, id, fecha, incluidas)
             resueltas[id] = resuelta
             val ruta = destino.archivoReglas.replace("{{nombre}}", slug)
             val archivosHerramienta = if (id == "claude-code") elegidas.mapNotNull { h ->
@@ -131,6 +139,8 @@ object Exportador {
                 ))
             }
         }
+
+        skills.values.flatMap { it.archivos }.forEach(::agregar)
 
         val instalables = elegidas.filter { it.perfil.instalar }.map { it.catalogo }
         if (perfil.exportacion.instalador != FormatoInstalador.SCRIPTS) {
@@ -187,7 +197,8 @@ object Exportador {
         }
         val rutaPerfil = "perfil.configia.json"
         if (perfil.exportacion.incluirPerfil && rutaPerfil !in excluidos) {
-            val contenido = jsonMotor.encodeToString(perfil)
+            val perfilEnZip = perfil.copy(skillsTerceros = perfil.skillsTerceros.map { skills[it.nombre]?.skill ?: it })
+            val contenido = jsonMotor.encodeToString(perfilEnZip)
             val aviso = revisarCopiaPerfil(jsonMotor.parseToJsonElement(contenido), LugarAviso.Archivo(rutaPerfil))
             if (aviso != null) asociar(rutaPerfil, listOf(AvisoArchivo(aviso, 1)))
             else if (agregar(ArchivoGenerado(rutaPerfil, contenido, TipoArchivo.PERFIL))) {
@@ -195,7 +206,7 @@ object Exportador {
             }
         }
         agregar(ArchivoGenerado("INSTALAR.md", guiaInstalar(archivos.values.toList()), TipoArchivo.GUIA))
-        agregar(ArchivoGenerado("LEEME.md", guiaLeeme(archivos.values.toList(), preguntasLeeme), TipoArchivo.GUIA))
+        agregar(ArchivoGenerado("LEEME.md", guiaLeeme(archivos.values.toList(), preguntasLeeme, skills.values.map { it.skill }), TipoArchivo.GUIA))
 
         val tokens = archivos.mapValues { (_, archivo) -> EstimadorTokens.estimar(archivo.contenido) }
         for (archivo in archivos.values) {

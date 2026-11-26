@@ -49,6 +49,14 @@ android {
         compose = true
     }
 
+    // Lint revisa que ni la app ni el motor usen APIs que no existen en las versiones de Android que se admiten
+    // (minSdk 26): las pruebas corren sobre el Java de la computadora y no lo ven. ./gradlew :app:lintDebug
+    lint {
+        checkDependencies = true
+        error += "NewApi"
+        abortOnError = true
+    }
+
     // Capturas de pantalla en la JVM (Robolectric + Roborazzi): se ve la interfaz sin emulador.
     // ./gradlew :app:testDebugUnitTest  → app/build/outputs/roborazzi/*.png
     testOptions {

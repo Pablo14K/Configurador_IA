@@ -48,6 +48,7 @@ import ia.configurador.motor.modelo.Modelo
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.Obligacion
 import ia.configurador.motor.modelo.ReglaPropia
+import ia.configurador.motor.modelo.SkillTercero
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -187,6 +188,30 @@ class CapturasTest {
     }
 
     @Test
+    @Config(qualifiers = "w420dp-h1120dp-xhdpi")
+    fun tercerosSubidas() {
+        val adjuntos = mapOf(
+            "revision_editorial" to mapOf("SKILL.md" to "Revisa claridad y consistencia.".encodeToByteArray()),
+            "preparar_entrega" to mapOf(
+                "SKILL.md" to "Prepara los archivos de la entrega.".encodeToByteArray(),
+                "scripts/preparar.sh" to "printf 'Preparación'".encodeToByteArray(),
+            ),
+        )
+        val perfil = director.copy(skillsTerceros = listOf(
+            SkillTercero("revision_editorial", "Revisa claridad y consistencia.", archivos = adjuntos.getValue("revision_editorial").keys.toList()),
+            SkillTercero("preparar_entrega", "Prepara los archivos de la entrega.",
+                archivos = adjuntos.getValue("preparar_entrega").keys.toList(), traeScripts = true),
+        ))
+        paso("terceros_subidas", 2, perfil, adjuntos = adjuntos) {
+            abrirModulo("Skills y plugins de terceros")
+            abrirOpcionesAvanzadas()
+            compose.onNodeWithText("Trae scripts: revísalos").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("revision_editorial").assertIsDisplayed()
+            compose.onNodeWithText("Subir skills (.zip, .md o .txt)").assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun editorModulosAvanzado() = paso("editor_3_modulos_avanzado", 2, revisor, avanzado = true)
 
     @Test
@@ -259,9 +284,10 @@ class CapturasTest {
         perfil: Perfil = director,
         avanzado: Boolean = false,
         oscuro: Boolean = false,
+        adjuntos: Map<String, Map<String, ByteArray>> = emptyMap(),
         preparar: () -> Unit = {},
     ) {
-        val exportacion = Motor.exportar(catalogo, perfil, fecha)
+        val exportacion = Motor.exportar(catalogo, perfil, fecha, adjuntos)
         val estado = EstadoEditor(
             catalogo, perfil, paso, modoAvanzado = avanzado, resuelta = exportacion.resueltas[perfil.destinoPrincipal],
             exportacion = exportacion, rutasExportables = exportacion.archivos.map { it.ruta }, calculando = false,

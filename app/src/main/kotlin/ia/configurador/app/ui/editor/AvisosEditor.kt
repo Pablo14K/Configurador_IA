@@ -36,7 +36,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 
 internal val EstadoEditor.avisos: List<Aviso>
-    get() = exportacion?.avisos ?: resuelta?.avisos.orEmpty()
+    get() = ((exportacion?.avisos ?: resuelta?.avisos.orEmpty()) + avisosSkills).distinct()
 
 private fun lugarReferencia(referencia: String): LugarAviso =
     if (referencia.startsWith("herramienta:")) LugarAviso.Herramienta(referencia.substringAfter(':'))

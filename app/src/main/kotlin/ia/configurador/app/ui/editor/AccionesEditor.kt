@@ -1,5 +1,7 @@
 package ia.configurador.app.ui.editor
 
+import android.content.ContentResolver
+import android.net.Uri
 import ia.configurador.motor.modelo.FormatoInstalador
 import ia.configurador.motor.modelo.FilaDelegacion
 import ia.configurador.motor.modelo.ModoHerramienta
@@ -25,6 +27,9 @@ data class AccionesEditor(
     val alternarObjetivo: (String) -> Unit = {},
     val quitarOpcion: (String) -> Unit = {},
     val cambiarOpcion: (String, JsonElement) -> Unit = { _, _ -> },
+    val subirSkills: (ContentResolver, List<Uri>) -> Unit = { _, _ -> },
+    val incluirSkill: (String, Boolean) -> Unit = { _, _ -> },
+    val quitarSkill: (String) -> Unit = {},
     val cambiarObligacion: (String, Obligacion) -> Unit = { _, _ -> },
     val resolverConflicto: (Conflicto, Boolean) -> Unit = { _, _ -> },
     val activarReferencia: (String, String?) -> Unit = { _, _ -> },

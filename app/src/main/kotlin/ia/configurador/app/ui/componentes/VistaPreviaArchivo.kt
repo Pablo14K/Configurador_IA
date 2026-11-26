@@ -48,6 +48,7 @@ data class ArchivoVistaPrevia(
     val contenido: String,
     val tokensEstimados: Int,
     val etiqueta: String = ruta.substringAfterLast('/').ifBlank { ruta },
+    val binario: Boolean = false,
 )
 
 /**
@@ -128,7 +129,7 @@ fun VistaPreviaArchivo(
                         color = MaterialTheme.colorScheme.secondaryContainer,
                     ) {
                         Text(
-                            text = "~${archivoActual.tokensEstimados} tokens",
+                            text = if (archivoActual.binario) "Archivo binario" else "~${archivoActual.tokensEstimados} tokens",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Medium,
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -141,6 +142,7 @@ fun VistaPreviaArchivo(
 
                     FilledTonalButton(
                         onClick = { onCopiar(archivoActual) },
+                        enabled = !archivoActual.binario,
                         modifier = Modifier.heightIn(min = Espacio.toqueMinimo),
                     ) {
                         Icon(

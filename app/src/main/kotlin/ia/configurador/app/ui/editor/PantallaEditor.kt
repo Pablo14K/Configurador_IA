@@ -157,6 +157,7 @@ fun PantallaEditor(viewModel: EditorViewModel, onSalir: () -> Unit) {
             cambiarNombre = viewModel::cambiarNombre, cambiarDescripcion = viewModel::cambiarDescripcion,
             elegirIa = viewModel::elegirIa, alternarDestinoExtra = viewModel::alternarDestinoExtra,
             alternarObjetivo = viewModel::alternarObjetivo, cambiarOpcion = viewModel::cambiarOpcion,
+            subirSkills = viewModel::subirSkills, incluirSkill = viewModel::incluirSkill, quitarSkill = viewModel::quitarSkill,
             cambiarObligacion = viewModel::cambiarObligacion, resolverConflicto = viewModel::resolverConflicto,
             activarReferencia = viewModel::activarReferencia, descartarSugerencia = viewModel::descartarSugerencia,
             agregarRegla = viewModel::agregarRegla, editarRegla = viewModel::editarRegla, borrarRegla = viewModel::borrarRegla,

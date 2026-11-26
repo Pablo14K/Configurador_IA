@@ -350,6 +350,47 @@ class EditorViewModelTest {
         assertEquals(original, perfil())
     }
 
+    @Test
+    fun subirSkillsIncluirQuitaryDeshacerConservaLosArchivos() = runTest {
+        abrirEditor()
+        editor.elegirIa("codex")
+        editor.cambiarOpcion("terceros.lista", JsonPrimitive("existente"))
+        editor.subirSkills("lista.txt", "existente\nNueva\nnueva\nOtra".encodeToByteArray())
+        recalcular()
+        assertEquals(JsonPrimitive("existente\nNueva\nOtra"), perfil().selecciones["terceros.lista"])
+
+        val contenido = "---\nname: revisión\ndescription: Revisa el proyecto.\n---\nCuerpo de la skill"
+        editor.subirSkills("carga.md", contenido.encodeToByteArray())
+        recalcular()
+        val ruta = "skills_terceros/revision/SKILL.md"
+        fun exportados() = editor.estado.value.exportacion?.archivos.orEmpty()
+        assertEquals(contenido, exportados().single { it.ruta == ruta }.contenido)
+        editor.guardarAhora()?.join()
+        val guardado = checkNotNull(repositorio.obtener(perfil().id))
+        assertEquals("revision", guardado.skillsTerceros.single().nombre)
+
+        editor.incluirSkill("revision", false)
+        recalcular()
+        assertTrue(exportados().none { it.ruta == ruta })
+        editor.incluirSkill("revision", true)
+        recalcular()
+        assertTrue(exportados().any { it.ruta == ruta })
+
+        editor.quitarSkill("revision")
+        val quitar = checkNotNull(editor.estado.value.avisoAlMomento)
+        recalcular()
+        editor.guardarAhora()?.join()
+        assertTrue(perfil().skillsTerceros.isEmpty())
+        assertTrue(repositorio.leerTerceros(guardado).isEmpty())
+        assertTrue(exportados().none { it.ruta == ruta })
+
+        editor.deshacerAviso(quitar.id)
+        recalcular()
+        editor.guardarAhora()?.join()
+        assertEquals(contenido, exportados().single { it.ruta == ruta }.contenido)
+        assertEquals(contenido, repositorio.leerTerceros(perfil()).getValue("revision").getValue("SKILL.md").decodeToString())
+    }
+
     private fun TestScope.abrirEditor(plantillaId: String? = null) {
         editor = EditorViewModel(catalogo, repositorio, this, plantillaId = plantillaId, calculo = principal)
         runCurrent()

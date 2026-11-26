@@ -1,6 +1,14 @@
 package ia.configurador.app.estado
 
+import android.content.ContentResolver
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
+import ia.configurador.app.datos.AdjuntosTerceros
+import ia.configurador.app.datos.ImportacionInvalida
+import ia.configurador.app.datos.leerSkills
+import ia.configurador.motor.importacion.LecturaSkills
+import ia.configurador.motor.importacion.LimitesSkills
+import ia.configurador.motor.importacion.nombreSkillDisponible
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import ia.configurador.app.datos.OrigenPlantillas
@@ -45,6 +53,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.MissingFieldException
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 data class EstadoEditor(
     val catalogo: Catalogo,
@@ -67,6 +77,8 @@ data class EstadoEditor(
     val errorObjetivo: String? = null,
     val delegacionSugerida: List<FilaDelegacion> = emptyList(),
     val avisosJson: List<Aviso> = emptyList(),
+    val avisosSkills: List<Aviso> = emptyList(),
+    val subiendoSkills: Boolean = false,
 ) {
     val sugerencias: List<Sugerencia>
         get() = resuelta?.sugerencias.orEmpty().filterNot { it in sugerenciasDescartadas }
@@ -102,6 +114,9 @@ class EditorViewModel(
     private var tareaCalculo: Job? = null
     private var tareaAutoguardado: Job? = null
 
+    private val adjuntos = mutableMapOf<String, Map<String, ByteArray>>()
+    private val nombresOcupados = mutableSetOf<String>()
+
     init {
         viewModelScope.launch {
             try {
@@ -115,6 +130,8 @@ class EditorViewModel(
                     return@launch
                 }
                 if (existente != null) {
+                    adjuntos.putAll(repositorio.leerTerceros(existente))
+                    nombresOcupados.addAll(existente.skillsTerceros.map { it.nombre })
                     mostrarDelegacionSugerida(plantillaId ?: origenPlantillas?.obtener(existente.id))
                     presentar(existente, guardar = false, inmediato = true)
                     return@launch
@@ -220,6 +237,7 @@ class EditorViewModel(
     suspend fun textoSeccion(id: String): String {
         val perfil = estado.value.perfil ?: return ""
         perfil.ediciones[id]?.let { return it }
+        val archivos = if (id == "terceros") emptyMap() else archivosDel(perfil)
         return withContext(calculo) {
             val destino = perfil.destinoPrincipal
             val soloPrincipal = perfil.copy(destinosExtra = emptyList(), exportacion = perfil.exportacion.copy(
@@ -231,7 +249,7 @@ class EditorViewModel(
                 if (it.id == destino) it.copy(limiteCaracteres = null) else it
             })
             val fecha = hoy()
-            fun documento(p: Perfil) = Motor.exportar(sinRecortes, p, fecha).archivos
+            fun documento(p: Perfil) = Motor.exportar(sinRecortes, p, fecha, archivos).archivos
                 .first { it.tipo == TipoArchivo.REGLAS }.contenido
             val generado = documento(soloPrincipal)
             val marcado = documento(soloPrincipal.copy(ediciones = soloPrincipal.ediciones + (id to marca)))
@@ -338,6 +356,100 @@ class EditorViewModel(
     }
 
     fun cambiarOpcion(id: String, valor: JsonElement) = editar { seleccionar(it, id, valor) }
+
+    fun subirSkills(resolver: ContentResolver, uris: List<Uri>) =
+        procesarSubidas(uris) { leerSkills(resolver, it) }
+
+    internal fun subirSkills(nombreArchivo: String, bytes: ByteArray) =
+        procesarSubidas(listOf(nombreArchivo)) { withContext(calculo) { Motor.leerSkills(it, bytes) } }
+
+    private fun <T> procesarSubidas(origenes: List<T>, leer: suspend (T) -> LecturaSkills) {
+        if (estado.value.subiendoSkills || estado.value.perfil == null || origenes.isEmpty()) return
+        mutable.update { it.copy(subiendoSkills = true, avisosSkills = emptyList()) }
+        viewModelScope.launch {
+            try {
+                for (origen in origenes) {
+                    val avisos = try {
+                        incorporarSkills(leer(origen))
+                    } catch (cancelacion: CancellationException) {
+                        throw cancelacion
+                    } catch (problema: ImportacionInvalida) {
+                        listOf(avisoSubida("No se pudo subir el archivo", problema.message.orEmpty()))
+                    } catch (_: Exception) {
+                        listOf(avisoSubida("No se pudo abrir el archivo", "El dispositivo no pudo leer el archivo seleccionado."))
+                    }
+                    mutable.update { it.copy(avisosSkills = (it.avisosSkills + avisos).distinct()) }
+                }
+            } finally {
+                mutable.update { it.copy(subiendoSkills = false) }
+            }
+        }
+    }
+
+    private fun incorporarSkills(lectura: LecturaSkills): List<Aviso> {
+        val perfil = estado.value.perfil ?: return lectura.avisos
+        val avisos = mutableListOf<Aviso>()
+        val nombresAsignados = mutableMapOf<String, String?>()
+        val skills = perfil.skillsTerceros.toMutableList()
+        val vigentes = archivosDel(perfil).values
+        var cantidad = vigentes.sumOf { it.size }
+        var total = vigentes.sumOf { archivos -> archivos.values.sumOf { it.size.toLong() } }
+        nombresOcupados.addAll(skills.map { it.nombre })
+        for ((skill, archivos) in lectura.skills) {
+            val tamano = archivos.values.sumOf { it.size.toLong() }
+            val exceso = if (skills.size >= LimitesSkills.SKILLS) "El perfil admite hasta 20 skills."
+                else LimitesSkills.exceso(cantidad + archivos.size, total + tamano)
+            if (exceso != null) {
+                nombresAsignados[skill.nombre] = null
+                avisos.add(avisoSubida("No se agregó «${skill.nombre}»", exceso, CategoriaAviso.LIMITE))
+                continue
+            }
+            val nombre = nombreSkillDisponible(skill.nombre, nombresOcupados)
+            nombresAsignados[skill.nombre] = nombre
+            nombresOcupados.add(nombre)
+            adjuntos[nombre] = archivos
+            skills.add(skill.copy(nombre = nombre))
+            cantidad += archivos.size
+            total += tamano
+        }
+        editar { actual ->
+            val conSkills = actual.copy(skillsTerceros = skills)
+            val id = "terceros.lista"
+            val texto = (actual.selecciones[id] as? JsonPrimitive)?.contentOrNull.orEmpty()
+            val existentes = texto.lineSequence().map { it.trim().lowercase() }.toMutableSet()
+            val nuevos = lectura.nombresTexto.filter { existentes.add(it.lowercase()) }
+            if (nuevos.isEmpty()) conSkills else seleccionar(
+                conSkills, id, JsonPrimitive(listOf(texto, nuevos.joinToString("\n")).filter(String::isNotBlank).joinToString("\n")),
+            )
+        }
+        return lectura.avisos.mapNotNull { aviso ->
+            val nombreOriginal = aviso.titulo.takeIf { aviso.gravedad == Gravedad.INFORMACION && it.startsWith('"') }
+                ?.substringAfter('"')?.substringBefore('"')
+            if (nombreOriginal !in nombresAsignados) aviso
+            else nombresAsignados[nombreOriginal]?.let { nombre ->
+                aviso.copy(titulo = '"' + nombre + '"' + aviso.titulo.substringAfter('"').substringAfter('"'))
+            }
+        } + avisos
+    }
+
+    private fun avisoSubida(titulo: String, motivo: String, categoria: CategoriaAviso = CategoriaAviso.ARCHIVO) =
+        Aviso(Gravedad.ADVERTENCIA, categoria, titulo, "El archivo o la skill quedó sin agregar.", motivo,
+            if (categoria == CategoriaAviso.LIMITE) "Quita alguna skill antes de volver a subirla."
+            else "Elige un archivo .zip, .md o .txt que puedas abrir en Archivos.",
+            LugarAviso.Opcion("terceros.lista"))
+
+    fun incluirSkill(nombre: String, incluir: Boolean) = editar { perfil ->
+        perfil.copy(skillsTerceros = perfil.skillsTerceros.map {
+            if (it.nombre == nombre) it.copy(incluirEnZip = incluir) else it
+        })
+    }
+
+    fun quitarSkill(nombre: String) = editar(aviso = AvisoAlMomento(++avisoId, "Se quitó la skill «$nombre».")) { perfil ->
+        perfil.copy(skillsTerceros = perfil.skillsTerceros.filterNot { it.nombre == nombre })
+    }
+
+    private fun archivosDel(perfil: Perfil): AdjuntosTerceros =
+        perfil.skillsTerceros.mapNotNull { skill -> adjuntos[skill.nombre]?.let { skill.nombre to it } }.toMap()
 
     fun cambiarObligacion(id: String, obligacion: Obligacion) = editar {
         it.copy(obligaciones = it.obligaciones + (id to obligacion))
@@ -505,7 +617,7 @@ class EditorViewModel(
                 val perfil = estado.value.perfil ?: return@withLock
                 val version = revision
                 try {
-                    repositorio.guardar(perfil)
+                    repositorio.guardar(perfil, archivosDel(perfil))
                     guardada = version
                     mutable.update { it.copy(errorGuardado = null) }
                 } catch (cancelacion: CancellationException) {
@@ -551,16 +663,20 @@ class EditorViewModel(
                 puedeRehacer = siguientes.isNotEmpty(), errorCalculo = null, errorObjetivo = null, avisoAlMomento = aviso,
             )
         }
+        val enHistorial = (anteriores.asSequence() + siguientes.asSequence() + sequenceOf(perfil))
+            .flatMap { it.skillsTerceros.asSequence().map { skill -> skill.nombre } }.toSet()
+        adjuntos.keys.retainAll(enHistorial)
+        val archivos = archivosDel(perfil)
         tareaCalculo?.cancel()
         tareaCalculo = viewModelScope.launch {
             if (!inmediato) delay(180)
             try {
                 val fecha = hoy()
                 val (exportacion, rutas) = withContext(calculo) {
-                    val exportacion = Motor.exportar(catalogo, perfil, fecha)
+                    val exportacion = Motor.exportar(catalogo, perfil, fecha, archivos)
                     val disponibles = if (perfil.exportacion.excluidos.isEmpty()) exportacion else {
                         val completo = perfil.copy(exportacion = perfil.exportacion.copy(excluidos = emptyList()))
-                        Motor.exportar(catalogo, completo, fecha)
+                        Motor.exportar(catalogo, completo, fecha, archivos)
                     }
                     exportacion to disponibles.archivos.map { it.ruta }
                 }

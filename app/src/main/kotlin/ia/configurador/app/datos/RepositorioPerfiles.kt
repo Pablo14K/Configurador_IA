@@ -4,7 +4,6 @@ import ia.configurador.motor.Motor
 import ia.configurador.motor.modelo.Perfil
 import java.io.File
 import java.io.IOException
-import kotlinx.serialization.SerializationException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
@@ -16,18 +15,25 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
 
 internal class PerfilDanado : IOException()
 internal data class InventarioPerfiles(val perfiles: List<Perfil>, val danados: List<String>)
 
-class RepositorioPerfiles(private val carpeta: File) {
+class RepositorioPerfiles(
+    private val carpeta: File,
+    carpetaTerceros: File = File(carpeta, "terceros"),
+) {
+    private val terceros = ArchivosTerceros(carpetaTerceros)
     private val acceso = Mutex()
     private val revision = MutableStateFlow(0L)
     val cambios = revision.asStateFlow()
 
     suspend fun listar(): List<Perfil> = inventario().perfiles
 
-    internal suspend fun inventario(): InventarioPerfiles = enDisco {
+    internal suspend fun inventario(): InventarioPerfiles = enDisco(::leerInventario)
+
+    private fun leerInventario(): InventarioPerfiles {
         val orden = compareByDescending<Pair<Perfil, Long>> { it.first.modificadoEl }
             .thenByDescending { it.second }.thenBy { it.first.nombre }.thenBy { it.first.id }
         val danados = mutableListOf<String>()
@@ -35,7 +41,7 @@ class RepositorioPerfiles(private val carpeta: File) {
         else throw IOException("No se pudo leer la carpeta de configuraciones.")
         val validos = archivos.mapNotNull { archivo ->
             val id = archivo.name.takeIf { archivo.isFile && it.endsWith(EXTENSION) }
-                ?.removeSuffix(EXTENSION)?.takeIf(::idValido) ?: return@mapNotNull null
+                ?.removeSuffix(EXTENSION)?.takeIf(::idPerfilValido) ?: return@mapNotNull null
             try {
                 abrirArchivo(archivo, id)?.let { it to archivo.lastModified() }
             } catch (_: PerfilDanado) {
@@ -45,7 +51,7 @@ class RepositorioPerfiles(private val carpeta: File) {
                 null
             }
         }.sortedWith(orden).map { it.first }
-        InventarioPerfiles(validos, danados.sorted())
+        return InventarioPerfiles(validos, danados.sorted())
     }
 
     suspend fun obtener(id: String): Perfil? = enDisco { leer(archivo(id), id) }
@@ -57,17 +63,41 @@ class RepositorioPerfiles(private val carpeta: File) {
         try {
             check(abrirArchivo(archivo, id) == null)
         } catch (_: PerfilDanado) {
-            if (Files.deleteIfExists(archivo.toPath())) revision.value++
+            if (Files.deleteIfExists(archivo.toPath())) {
+                revision.value++
+                terceros.borrarPerfil(id)
+            }
         }
     }
 
-    suspend fun guardar(perfil: Perfil) = enDisco { escribir(perfil) }
+    suspend fun guardar(perfil: Perfil) = guardar(perfil, emptyMap())
 
-    suspend fun borrar(id: String): Perfil? = enDisco {
+    internal suspend fun guardar(perfil: Perfil, adjuntos: AdjuntosTerceros) = enDisco {
+        val anterior = abrirArchivo(archivo(perfil.id), perfil.id)
+        val nombresAnteriores = anterior?.skillsTerceros.orEmpty().map { it.nombre }.toSet()
+        val nuevos = adjuntos.filterKeys { it !in nombresAnteriores }
+        escribirConAdjuntos(perfil, nuevos)
+        val conservados = perfil.skillsTerceros.map { it.nombre }.toSet()
+        terceros.limpiar(perfil.id, conservados)
+    }
+
+    internal suspend fun leerTerceros(perfil: Perfil): AdjuntosTerceros = enDisco { terceros.leer(perfil) }
+
+    internal suspend fun archivosParaCopia() = enDisco {
+        val inventario = leerInventario()
+        archivosCopia(inventario.perfiles, terceros::leer) to inventario.danados.size
+    }
+
+    suspend fun borrar(id: String): Perfil? = borrarConAdjuntos(id)?.perfil
+
+    internal suspend fun borrarConAdjuntos(id: String): ArchivoImportado.Configuracion? = enDisco {
         val archivo = archivo(id)
-        val perfil = leer(archivo, id)
-        if (Files.deleteIfExists(archivo.toPath())) revision.value++
-        perfil
+        val perfil = leer(archivo, id) ?: return@enDisco null
+        val adjuntos = terceros.leer(perfil)
+        if (!Files.deleteIfExists(archivo.toPath())) return@enDisco null
+        revision.value++
+        terceros.borrarPerfil(id)
+        ArchivoImportado.Configuracion(perfil, adjuntos)
     }
 
     suspend fun renombrar(id: String, nombre: String): Perfil? = enDisco {
@@ -78,22 +108,32 @@ class RepositorioPerfiles(private val carpeta: File) {
     suspend fun duplicar(id: String): Perfil? = enDisco {
         val original = leer(archivo(id), id) ?: return@enDisco null
         val hoy = LocalDate.now().toString()
-        original.copy(
+        val duplicado = original.copy(
             id = UUID.randomUUID().toString(),
             nombre = "${original.nombre} (copia)",
             creadoEl = hoy,
             modificadoEl = hoy,
-        ).also(::escribir)
+        )
+        terceros.copiar(original, duplicado.id)
+        try {
+            escribir(duplicado)
+        } catch (error: Exception) {
+            terceros.borrarPerfil(duplicado.id)
+            throw error
+        }
+        duplicado
     }
 
-    suspend fun importar(perfil: Perfil): Perfil = enDisco {
-        guardarConIdDisponible(perfil)
+    suspend fun importar(perfil: Perfil): Perfil = importar(perfil, emptyMap())
+
+    internal suspend fun importar(perfil: Perfil, adjuntos: AdjuntosTerceros): Perfil = enDisco {
+        guardarConIdDisponible(perfil, adjuntos)
     }
 
     internal suspend fun importarCopia(perfiles: List<PerfilEnCopia>): List<PerfilEnCopia> = enDisco {
         perfiles.filter { entrada ->
             try {
-                guardarConIdDisponible(entrada.perfil)
+                guardarConIdDisponible(entrada.perfil, entrada.adjuntos)
                 false
             } catch (_: IOException) {
                 true
@@ -103,11 +143,28 @@ class RepositorioPerfiles(private val carpeta: File) {
         }
     }
 
-    private fun guardarConIdDisponible(perfil: Perfil): Perfil {
+    private fun guardarConIdDisponible(perfil: Perfil, adjuntos: AdjuntosTerceros): Perfil {
         // También se conserva un archivo ilegible si ocupa ese identificador.
-        val id = perfil.id.takeIf { idValido(it) && !archivo(it).exists() }
+        val id = perfil.id.takeIf { idPerfilValido(it) && !archivo(it).exists() }
             ?: generateSequence { UUID.randomUUID().toString() }.first { !archivo(it).exists() }
-        return perfil.copy(id = id).also(::escribir)
+        return perfil.copy(id = id).also { escribirConAdjuntos(it, adjuntos) }
+    }
+
+    private fun escribirConAdjuntos(perfil: Perfil, adjuntos: AdjuntosTerceros) {
+        val escritos = mutableListOf<String>()
+        try {
+            validarLimitesSkills(adjuntos)
+            for ((nombre, archivos) in adjuntos) {
+                // Puede quedar una carpeta sin metadata si se interrumpió un guardado anterior.
+                terceros.borrar(perfil.id, nombre)
+                terceros.guardar(perfil.id, nombre, archivos)
+                escritos.add(nombre)
+            }
+            escribir(perfil)
+        } catch (error: Exception) {
+            escritos.forEach { terceros.borrar(perfil.id, it) }
+            throw error
+        }
     }
 
     private suspend fun <T> enDisco(operacion: () -> T): T = withContext(Dispatchers.IO) {
@@ -147,14 +204,9 @@ class RepositorioPerfiles(private val carpeta: File) {
     }
 
     private fun archivo(id: String): File {
-        require(idValido(id)) { "Identificador de perfil inválido." }
+        require(idPerfilValido(id)) { "Identificador de perfil inválido." }
         return File(carpeta, "$id$EXTENSION")
     }
-
-    private fun idValido(id: String): Boolean =
-        id.isNotBlank() && id !in listOf(".", "..") &&
-            id.toByteArray(Charsets.UTF_8).size <= 200 &&
-            id.none { it == '/' || it == '\\' || it.isISOControl() }
 
     private companion object {
         const val EXTENSION = ".configia.json"

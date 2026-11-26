@@ -9,9 +9,10 @@ data class ArchivoGenerado(
     val contenido: String,
     val tipo: TipoArchivo,
     val ejecutable: Boolean = false,
+    val bytes: ByteArray? = null,
 )
 
-enum class TipoArchivo { REGLAS, HERRAMIENTA, INSTALADOR, GUIA, SCRIPT, FRAGMENTO, PERFIL, CONTINUACION }
+enum class TipoArchivo { REGLAS, HERRAMIENTA, INSTALADOR, GUIA, SCRIPT, FRAGMENTO, PERFIL, CONTINUACION, SKILL_TERCERO }
 
 data class Exportacion(
     val archivos: List<ArchivoGenerado>,

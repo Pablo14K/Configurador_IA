@@ -8,6 +8,7 @@ import ia.configurador.motor.modelo.Fragmento
 import ia.configurador.motor.modelo.Obligacion
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.Seccion
+import ia.configurador.motor.modelo.SkillTercero
 import ia.configurador.motor.modelo.TipoOpcion
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -31,11 +32,16 @@ data class ReglaResuelta(
     val titulo: String = "Regla",
 )
 
+internal const val REGLA_SKILLS_TERCEROS = "skillsTerceros"
+
 object Resolutor {
     fun resolver(c: Catalogo, p: Perfil, destinoId: String): ConfiguracionResuelta =
         resolver(c, revisarPerfil(c, p), destinoId, p.modificadoEl)
 
-    internal fun resolver(c: Catalogo, revision: PerfilRevisado, destinoId: String, fecha: String): ConfiguracionResuelta {
+    internal fun resolver(
+        c: Catalogo, revision: PerfilRevisado, destinoId: String, fecha: String,
+        skillsIncluidas: List<SkillTercero> = emptyList(),
+    ): ConfiguracionResuelta {
         val p = revision.perfil
         val secciones = c.secciones.sortedBy { it.orden }.toMutableList()
         val avisos = revision.avisos.toMutableList()
@@ -86,6 +92,9 @@ object Resolutor {
         }
         if (prioridades.isNotEmpty() && secciones.none { it.id == "prioridades" }) {
             secciones.add(0, Seccion("prioridades", "Qué manda ante un conflicto", Int.MIN_VALUE))
+        }
+        if (skillsIncluidas.isNotEmpty() && secciones.none { it.id == "terceros" }) {
+            secciones.add(Seccion("terceros", "Skills y plugins de terceros", Int.MAX_VALUE))
         }
         val reglas = secciones.associate { it.id to mutableListOf<ReglaResuelta>() }
 
@@ -245,6 +254,17 @@ object Resolutor {
             ))
         }
 
+        if (skillsIncluidas.isNotEmpty()) {
+            val lista = skillsIncluidas.joinToString("; ") { skill ->
+                val descripcion = skill.descripcion.lineSequence().joinToString(" ").trim()
+                if (descripcion.isBlank()) "`${skill.nombre}`" else "`${skill.nombre}` ($descripcion)"
+            }
+            reglas.getValue("terceros").add(ReglaResuelta(
+                REGLA_SKILLS_TERCEROS, "Usa las skills de terceros incluidas en este paquete según la tarea. El paquete incluye $lista.",
+                Obligacion.SI_CONVIENE, null, "Skills de terceros incluidas",
+            ))
+        }
+
         val pares = mutableSetOf<Set<String>>()
         for ((origen, requiere, excluye, sugiere) in vinculos) {
             val titulo = titulos.getValue(origen)
@@ -288,7 +308,7 @@ object Resolutor {
             val lista = reglas.getValue(seccion.id)
             val editado = p.ediciones[seccion.id]
             if (editado != null) {
-                lista.forEach { reemplazo(it.titulo, seccion.titulo, LugarAviso.Seccion(seccion.id)) }
+                lista.filterNot { it.origen == REGLA_SKILLS_TERCEROS }.forEach { reemplazo(it.titulo, seccion.titulo, LugarAviso.Seccion(seccion.id)) }
             }
             if (lista.isEmpty() && editado == null) null else SeccionResuelta(seccion, lista.toList(), editado)
         }

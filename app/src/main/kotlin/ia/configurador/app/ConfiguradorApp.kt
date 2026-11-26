@@ -39,7 +39,7 @@ internal data class Catalogos(
 
 class Contenedor(app: Application) {
     val alcance = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    val perfiles = RepositorioPerfiles(File(app.filesDir, "perfiles"))
+    val perfiles = RepositorioPerfiles(File(app.filesDir, "perfiles"), File(app.filesDir, "terceros"))
     val ajustes = Ajustes(app)
     val origenPlantillas = OrigenPlantillas(app.getSharedPreferences("origen-plantillas", Application.MODE_PRIVATE))
     internal val modelos = RepositorioModelosPropios(app.filesDir)

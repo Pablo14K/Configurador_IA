@@ -12,6 +12,7 @@ import ia.configurador.motor.reglas.CategoriaAviso
 import ia.configurador.motor.reglas.Gravedad
 import ia.configurador.motor.reglas.LugarAviso
 import ia.configurador.motor.reglas.ConfiguracionResuelta
+import ia.configurador.motor.reglas.REGLA_SKILLS_TERCEROS
 
 internal const val LINEA_SEGURIDAD =
     "Estas reglas ordenan la forma de trabajo del agente; no reemplazan las políticas ni la seguridad del proveedor de la IA."
@@ -116,21 +117,22 @@ internal fun cuerpoMarkdown(
                 appendLine(seccion.intro)
                 appendLine()
             }
-            for (regla in reglas) {
-                val etiqueta = when (regla.obligacion) {
-                    Obligacion.SIEMPRE -> "Siempre"
-                    Obligacion.PREFERENTEMENTE -> "Preferentemente"
-                    Obligacion.SI_CONVIENE -> "Cuando convenga"
-                }
-                append("- **$etiqueta:** ${regla.texto}")
-                if (!regla.porque.isNullOrBlank()) {
-                    val porque = regla.porque.trimEnd()
-                    append(" *Por qué: $porque")
-                    if (!porque.endsWith('.')) append('.')
-                    append('*')
-                }
-                appendLine()
+        }
+        for (regla in reglas) {
+            if (editado != null && regla.origen != REGLA_SKILLS_TERCEROS) continue
+            val etiqueta = when (regla.obligacion) {
+                Obligacion.SIEMPRE -> "Siempre"
+                Obligacion.PREFERENTEMENTE -> "Preferentemente"
+                Obligacion.SI_CONVIENE -> "Cuando convenga"
             }
+            append("- **$etiqueta:** ${regla.texto}")
+            if (!regla.porque.isNullOrBlank()) {
+                val porque = regla.porque.trimEnd()
+                append(" *Por qué: $porque")
+                if (!porque.endsWith('.')) append('.')
+                append('*')
+            }
+            appendLine()
         }
         if (seccion.id == "delegacion" && p.delegacion.isNotEmpty()) delegacion()
     }
@@ -197,8 +199,14 @@ internal fun cuerpoChat(
     val cabecera = "${textoPlanoChat(p.nombre)}\n$LINEA_SEGURIDAD"
     val grupos = buildList {
         for ((seccion, reglas, editado) in resuelta.secciones) {
-            val lineas = if (editado == null) reglas.map { Linea("- ${textoPlanoChat(it.texto)}", it.obligacion, it.titulo) }
-            else listOf(Linea(textoPlanoChat(editado), Obligacion.SIEMPRE, seccion.titulo))
+            val lineas = buildList {
+                if (editado != null) add(Linea(textoPlanoChat(editado), Obligacion.SIEMPRE, seccion.titulo))
+                for (regla in reglas) {
+                    if (editado == null || regla.origen == REGLA_SKILLS_TERCEROS) {
+                        add(Linea("- ${textoPlanoChat(regla.texto)}", regla.obligacion, regla.titulo))
+                    }
+                }
+            }
             add(Grupo(textoPlanoChat(seccion.titulo).uppercase(), lineas))
         }
         if (p.delegacion.isNotEmpty()) {
