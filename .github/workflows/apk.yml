@@ -19,12 +19,10 @@ jobs:
   compilar:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    env:
-      TIENE_FIRMA: ${{ secrets.FIRMA_ALMACEN_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
@@ -40,14 +38,14 @@ jobs:
       - name: APK de depuración
         run: ./gradlew --console=plain :app:assembleDebug
 
-      - name: APK de publicación firmado
-        if: env.TIENE_FIRMA == 'true'
+      - name: APK de publicación firmado (sólo si existen los secretos)
         env:
           FIRMA_ALMACEN_BASE64: ${{ secrets.FIRMA_ALMACEN_BASE64 }}
           FIRMA_CLAVE_ALMACEN: ${{ secrets.FIRMA_CLAVE_ALMACEN }}
           FIRMA_ALIAS: ${{ secrets.FIRMA_ALIAS }}
           FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
         run: |
+          if [ -z "$FIRMA_ALMACEN_BASE64" ]; then echo "Sin secretos de firma: sólo APK de depuración."; exit 0; fi
           echo "$FIRMA_ALMACEN_BASE64" | base64 -d > "$RUNNER_TEMP/firma.jks"
           FIRMA_ALMACEN="$RUNNER_TEMP/firma.jks" ./gradlew --console=plain :app:assembleRelease
           rm -f "$RUNNER_TEMP/firma.jks"
