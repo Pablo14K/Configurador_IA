@@ -2,6 +2,7 @@
 
 | Versión | Fecha | Qué cambió |
 |---|---|---|
+| 0.8.1 | 27/11/2026 | Pedido del usuario: el objetivo «Tesis en APA» pasa a «Formato APA» y sólo deja listas citas, referencias, tablas, figuras y página en APA (edición más reciente); el tipo de documento se elige en Módulos |
 | 0.8.0 | 27/11/2026 | Pedido del usuario: doce módulos más de documentos (detección de escritura de IA como indicios, parafraseo con integridad, originalidad y similitud, resumen y síntesis, traducción, argumentación, evaluación de fuentes, datos y estadística, ética de la investigación, accesibilidad, presentaciones, lenguaje claro); seis objetivos y las plantillas Revisión docente y Parafraseo con citas. 47 módulos, 272 opciones, 24 objetivos, 14 plantillas |
 | 0.7.0 | 26/11/2026 | Pedido del usuario: documentos y escritura. Diez módulos nuevos (tipo de documento, citas con norma y edición —la más reciente por defecto: APA 7.ª, MLA 9.ª, Chicago 18.ª, ISO 690:2021—, enfoque de investigación, estructura, tablas y figuras, tests y exámenes, redacción natural, integridad académica, revisión del texto, formato del archivo); objetivos de 6 a 18; plantillas Tesis en APA, Artículo científico, Informe técnico y Examen; objetivos y módulos agrupados por categoría (General, Programación, Documentos y escritura) en desplegables. 35 módulos y 204 opciones |
 | 0.6.2 | 26/11/2026 | Pedido del usuario: el botón «Subir skills» se diferencia de los chips de sugerencias (botón relleno de ancho completo con ícono, separado por una línea y una pregunta) |

@@ -6252,22 +6252,22 @@
     },
     {
       "id": "tesis_apa",
-      "titulo": "Tesis en APA",
-      "descripcion": "Prepara una tesis con estructura académica, citas APA y una revisión de la evidencia.",
-      "icono": "school",
+      "titulo": "Formato APA",
+      "descripcion": "Citas y referencias en APA, en su edición más reciente, con tablas, figuras y página según la norma. El tipo de documento se elige en Módulos.",
+      "icono": "format_quote",
       "categoria": "documentos",
       "selecciones": {
-        "integridad_academica.sin_inventar_fuentes": true,
-        "tipo_documento.tipos": [
-          "tesis"
-        ],
         "citas.norma": "apa",
         "citas.edicion": "ultima",
         "citas.correspondencia": true,
-        "enfoque_investigacion.pregunta_e_hipotesis": true,
-        "enfoque_investigacion.limitaciones": true,
-        "integridad_academica.citar_y_parafrasear": true,
-        "integridad_academica.aporte_propio": true
+        "citas.doi_o_enlace": true,
+        "citas.orden_y_sangria": true,
+        "tablas_figuras.numero_y_titulo": true,
+        "tablas_figuras.fuente_debajo": true,
+        "formato_documento.pagina_y_tipografia": true,
+        "formato_documento.interlineado_y_margenes": true,
+        "integridad_academica.sin_inventar_fuentes": true,
+        "integridad_academica.citar_y_parafrasear": true
       }
     },
     {
