@@ -12,7 +12,17 @@ import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material.icons.automirrored.outlined.FormatAlignLeft
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.outlined.Article
+import androidx.compose.material.icons.automirrored.outlined.ManageSearch
+import androidx.compose.material.icons.automirrored.outlined.ShortText
 import androidx.compose.material.icons.outlined.Badge
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.Summarize
+import androidx.compose.material.icons.outlined.Slideshow
+import androidx.compose.material.icons.outlined.Lightbulb
+import androidx.compose.material.icons.outlined.FactCheck
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.BarChart
+import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material.icons.outlined.Spellcheck
@@ -293,6 +303,16 @@ private fun HojaDetalleObjetivo(
 
 internal fun iconoCatalogo(icono: String): ImageVector = when (icono) {
     "accessibility" -> Icons.Outlined.Accessibility
+    "autorenew" -> Icons.Outlined.Autorenew
+    "bar_chart" -> Icons.Outlined.BarChart
+    "content_copy" -> Icons.Outlined.ContentCopy
+    "fact_check" -> Icons.Outlined.FactCheck
+    "lightbulb" -> Icons.Outlined.Lightbulb
+    "manage_search" -> Icons.AutoMirrored.Outlined.ManageSearch
+    "short_text" -> Icons.AutoMirrored.Outlined.ShortText
+    "slideshow" -> Icons.Outlined.Slideshow
+    "summarize" -> Icons.Outlined.Summarize
+    "verified_user" -> Icons.Outlined.VerifiedUser
     "article" -> Icons.AutoMirrored.Outlined.Article
     "description" -> Icons.Outlined.Description
     "draw" -> Icons.Outlined.Draw
