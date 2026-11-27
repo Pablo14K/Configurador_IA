@@ -170,9 +170,69 @@
       "orden": 340
     },
     {
+      "id": "deteccion_ia",
+      "titulo": "Detección de escritura de IA",
+      "orden": 350
+    },
+    {
+      "id": "parafraseo",
+      "titulo": "Parafraseo con integridad",
+      "orden": 360
+    },
+    {
+      "id": "originalidad",
+      "titulo": "Originalidad y similitud",
+      "orden": 370
+    },
+    {
+      "id": "resumen_sintesis",
+      "titulo": "Resumen y síntesis",
+      "orden": 380
+    },
+    {
+      "id": "traduccion",
+      "titulo": "Traducción y adaptación",
+      "orden": 390
+    },
+    {
+      "id": "argumentacion",
+      "titulo": "Argumentación y lógica",
+      "orden": 400
+    },
+    {
+      "id": "evaluacion_fuentes",
+      "titulo": "Evaluación de fuentes",
+      "orden": 410
+    },
+    {
+      "id": "datos_estadistica",
+      "titulo": "Datos y estadística",
+      "orden": 420
+    },
+    {
+      "id": "etica_investigacion",
+      "titulo": "Ética de la investigación",
+      "orden": 430
+    },
+    {
+      "id": "accesibilidad_documento",
+      "titulo": "Accesibilidad del documento",
+      "orden": 440
+    },
+    {
+      "id": "presentaciones",
+      "titulo": "Presentaciones y diapositivas",
+      "orden": 450
+    },
+    {
+      "id": "lenguaje_claro",
+      "titulo": "Lenguaje claro",
+      "orden": 460
+    },
+    {
       "id": "propias",
       "titulo": "Reglas propias",
-      "orden": 350
+      "orden": 470
     }
   ],
   "modulos": [
@@ -4601,12 +4661,1266 @@
       ]
     },
     {
+      "id": "deteccion_ia",
+      "titulo": "Detección de escritura de IA",
+      "descripcion": "Examina un texto y documenta patrones de escritura con citas de los pasajes observados.",
+      "icono": "manage_search",
+      "seccion": "deteccion_ia",
+      "orden": 350,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "deteccion_ia.patrones",
+          "titulo": "Familias de patrones",
+          "ayuda": "Elige qué patrones quieres revisar en el texto.",
+          "tipo": "multiple",
+          "valores": [
+            {
+              "id": "vocabulario_inflado",
+              "titulo": "Vocabulario inflado",
+              "ayuda": "Busca calificativos que exageren la importancia de una idea.",
+              "reglas": [
+                {
+                  "texto": "Se señalan los calificativos enfáticos que atribuyen importancia sin precisar qué la justifica."
+                }
+              ]
+            },
+            {
+              "id": "relleno_y_anuncios",
+              "titulo": "Relleno y anuncios",
+              "ayuda": "Localiza frases que anuncian el contenido o repiten lo que ya leíste.",
+              "reglas": [
+                {
+                  "texto": "Se señalan las frases que anuncian lo que se dirá y las que repiten el encabezado sin aportar información."
+                }
+              ]
+            },
+            {
+              "id": "regla_de_tres",
+              "titulo": "Regla de tres",
+              "ayuda": "Identifica enumeraciones de tres elementos que repiten ideas o tienen un elemento de relleno.",
+              "reglas": [
+                {
+                  "texto": "Se señalan las series de tres cuando el contexto muestra redundancia o un elemento añadido sin función clara."
+                }
+              ]
+            },
+            {
+              "id": "atribuciones_vagas",
+              "titulo": "Atribuciones vagas",
+              "ayuda": "Localiza afirmaciones atribuidas a personas o estudios que no puedes identificar.",
+              "reglas": [
+                {
+                  "texto": "Se señalan las afirmaciones atribuidas a un colectivo o a estudios sin indicar quién las hizo ni dónde constan."
+                }
+              ]
+            },
+            {
+              "id": "tono_servil_o_promocional",
+              "titulo": "Tono servil o promocional",
+              "ayuda": "Localiza elogios, respuestas complacientes y lemas ajenos al registro del documento.",
+              "reglas": [
+                {
+                  "texto": "Se señalan los elogios desproporcionados, los asentimientos propios de un diálogo y los reclamos promocionales ajenos al propósito."
+                }
+              ]
+            },
+            {
+              "id": "estructura_repetitiva",
+              "titulo": "Estructura repetitiva",
+              "ayuda": "Compara párrafos y secciones para ver si repiten la misma estructura.",
+              "reglas": [
+                {
+                  "texto": "Se señala la repetición de una misma secuencia de apertura, desarrollo y cierre y se comprueba si la explica la plantilla del documento."
+                }
+              ]
+            },
+            {
+              "id": "conclusiones_genericas",
+              "titulo": "Conclusiones genéricas",
+              "ayuda": "Busca cierres que podrían pertenecer a otro texto sin cambiar nada.",
+              "reglas": [
+                {
+                  "texto": "Se señalan los cierres que recurren a generalidades sin recuperar un resultado, límite o consecuencia del texto."
+                }
+              ]
+            },
+            {
+              "id": "formato_excesivo",
+              "titulo": "Formato excesivo",
+              "ayuda": "Busca negritas, encabezados y listas que dificulten la lectura.",
+              "reglas": [
+                {
+                  "texto": "Se señalan la acumulación de énfasis y las listas o subdivisiones que fragmentan una idea continua."
+                }
+              ]
+            }
+          ],
+          "sugiere": [
+            "deteccion_ia.informe_por_fragmento"
+          ]
+        },
+        {
+          "id": "deteccion_ia.informe_por_fragmento",
+          "titulo": "Informe por fragmento",
+          "ayuda": "Recibe una cita breve, su ubicación y la explicación del patrón en cada hallazgo.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "En cada hallazgo se cita literalmente el pasaje, se indica la página, sección o párrafo y se nombra el patrón observado. Se explica qué rasgo del pasaje justifica el hallazgo.",
+              "porque": "Las convenciones del género y las decisiones de edición pueden producir los mismos patrones."
+            }
+          ]
+        },
+        {
+          "id": "deteccion_ia.indicios_no_prueba",
+          "titulo": "Indicios, no prueba de autoría",
+          "ayuda": "Limita la revisión a observaciones que puedas comprobar en el texto.",
+          "tipo": "interruptor",
+          "porDefecto": true,
+          "reglas": [
+            {
+              "texto": "Las señales de escritura de IA son indicios y no constituyen prueba de autoría. Se prohíben los veredictos de autoría y los porcentajes inventados."
+            }
+          ]
+        },
+        {
+          "id": "deteccion_ia.revision_humana",
+          "titulo": "Conversación y revisión humana",
+          "ayuda": "Pide una revisión humana o una conversación con la persona que escribió el texto antes de tomar una decisión.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Antes de cualquier decisión sobre el trabajo se recomienda una revisión humana o una conversación con quien lo presentó. La conversación se centra en el proceso de elaboración y en las fuentes empleadas."
+            }
+          ]
+        },
+        {
+          "id": "deteccion_ia.estilo_y_contenido",
+          "titulo": "Estilo y contenido",
+          "ayuda": "Distingue los rasgos de redacción de los problemas que debes cotejar con fuentes.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "evaluacion_fuentes.trazabilidad"
+          ],
+          "reglas": [
+            {
+              "texto": "El informe distingue las observaciones de estilo de las afirmaciones, cifras o atribuciones que requieren comprobación. Los problemas de contenido se documentan con la fuente disponible o se marcan como pendientes."
+            }
+          ]
+        },
+        {
+          "id": "deteccion_ia.revision_propia",
+          "titulo": "Revisión del texto propio",
+          "ayuda": "Revisa tu borrador antes de entregarlo para mejorar su claridad y el respaldo de sus afirmaciones.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "deteccion_ia.informe_por_fragmento",
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Antes de entregar un borrador propio se señalan pasajes que conviene aclarar, precisar o respaldar con una fuente. Se declara el uso de IA cuando la institución, la cátedra o la publicación lo exijan."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "parafraseo",
+      "titulo": "Parafraseo con integridad",
+      "descripcion": "Reformula un pasaje, comprueba que conserve su sentido y mantiene la cita junto a la idea.",
+      "icono": "autorenew",
+      "seccion": "parafraseo",
+      "orden": 360,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "parafraseo.grado",
+          "titulo": "Grado de reformulación",
+          "ayuda": "Elige cuánto quieres cambiar la redacción y la estructura del pasaje.",
+          "tipo": "unica",
+          "valores": [
+            {
+              "id": "ligero",
+              "titulo": "Ligero",
+              "ayuda": "Aclara la redacción de tus propias frases y reformula las ideas ajenas como unidades completas.",
+              "reglas": [
+                {
+                  "texto": "Se simplifican las construcciones difíciles y se reformulan las ideas prestadas en oraciones completas, conservando el orden de exposición. Se conserva la cita junto a cada idea ajena y se solicita la referencia si falta."
+                }
+              ]
+            },
+            {
+              "id": "medio",
+              "titulo": "Medio",
+              "ayuda": "Reorganiza las oraciones dentro de cada párrafo sin cambiar la secuencia de los apartados.",
+              "reglas": [
+                {
+                  "texto": "Se combinan o dividen oraciones y se reorganizan las ideas dentro de cada párrafo, conservando la secuencia de los apartados. Se conserva la cita junto a cada idea ajena y se solicita la referencia si falta."
+                }
+              ]
+            },
+            {
+              "id": "profundo",
+              "titulo": "Profundo",
+              "ayuda": "Replantea la estructura del pasaje y agrupa las ideas en párrafos nuevos.",
+              "reglas": [
+                {
+                  "texto": "Se reorganizan los párrafos con un esquema propio y se preservan la tesis, las relaciones entre ideas y sus matices. Se conserva la cita junto a cada idea ajena y se solicita la referencia si falta."
+                }
+              ]
+            }
+          ],
+          "sugiere": [
+            "integridad_academica.citar_y_parafrasear",
+            "integridad_academica.declarar_uso_ia"
+          ]
+        },
+        {
+          "id": "parafraseo.comprobar_sentido",
+          "titulo": "Cotejo del sentido",
+          "ayuda": "Comprueba que la paráfrasis conserve las afirmaciones, los matices y los límites del original.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Se cotejan la paráfrasis y el original para comprobar que coincidan las afirmaciones, las relaciones causales, los matices y las condiciones. Se corrigen las omisiones y los cambios de sentido que aparezcan en el cotejo."
+            }
+          ]
+        },
+        {
+          "id": "parafraseo.conservar_cita",
+          "titulo": "Cita junto a la idea",
+          "ayuda": "Mantén siempre visible la cita de la fuente junto al pasaje reformulado.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.citar_y_parafrasear",
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Toda paráfrasis conserva la cita de la fuente junto a la idea reformulada y su entrada en la lista de referencias cuando corresponda. Si falta la fuente, se solicita la referencia y se marca el pasaje como pendiente de atribución."
+            }
+          ]
+        },
+        {
+          "id": "parafraseo.terminos_y_nombres",
+          "titulo": "Términos técnicos y nombres propios",
+          "ayuda": "Conserva los términos de tu disciplina y los nombres que identifican personas, lugares o entidades.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "En la paráfrasis se conservan los términos técnicos y los nombres propios del original. Se mantiene la grafía de las denominaciones oficiales."
+            }
+          ]
+        },
+        {
+          "id": "parafraseo.evitar_parcheo",
+          "titulo": "Reformulación de la idea completa",
+          "ayuda": "Reformula cada idea con una estructura propia para evitar el cambio de unas pocas palabras.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.citar_y_parafrasear",
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Se redacta cada idea a partir de su significado, con una estructura propia y con su cita. Cuando deban conservarse las palabras de la fuente, se delimitan como cita textual."
+            }
+          ]
+        },
+        {
+          "id": "parafraseo.original_y_parafrasis",
+          "titulo": "Original y paráfrasis lado a lado",
+          "ayuda": "Compara cada pasaje con su paráfrasis en dos columnas y conserva la ubicación de la fuente.",
+          "tipo": "interruptor",
+          "avanzada": true,
+          "sugiere": [
+            "parafraseo.comprobar_sentido"
+          ],
+          "reglas": [
+            {
+              "texto": "Se presenta una tabla de dos columnas con el fragmento original y su paráfrasis correspondiente. Se indica la ubicación y la cita de la fuente en cada fila."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "originalidad",
+      "titulo": "Originalidad y similitud",
+      "descripcion": "Compara un documento con las fuentes que aportes y localiza pasajes que requieren atribución.",
+      "icono": "content_copy",
+      "seccion": "originalidad",
+      "orden": 370,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "originalidad.fuentes_aportadas",
+          "titulo": "Comparación con las fuentes aportadas",
+          "ayuda": "Compara tu documento con los textos que entregues para la revisión.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "La comparación se limita a los textos de referencia aportados. El informe enumera las fuentes cotejadas e identifica las que no se pudieron consultar."
+            }
+          ]
+        },
+        {
+          "id": "originalidad.marcar_superposiciones",
+          "titulo": "Pasajes que se superponen",
+          "ayuda": "Localiza coincidencias literales y pasajes que siguen de cerca la secuencia de ideas de una fuente.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "originalidad.fuentes_aportadas",
+            "originalidad.distinguir_coincidencias"
+          ],
+          "reglas": [
+            {
+              "texto": "Se marcan los pasajes con coincidencias literales o con similitudes en el desarrollo de una idea respecto de las fuentes comparadas. Se ubican ambos fragmentos por página, sección o párrafo."
+            }
+          ]
+        },
+        {
+          "id": "originalidad.distinguir_coincidencias",
+          "titulo": "Coincidencias legítimas y atribución",
+          "ayuda": "Distingue las frases comunes, los términos técnicos y las referencias de los préstamos que debes atribuir.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se clasifican las coincidencias como expresiones comunes, términos técnicos, referencias compartidas, citas ya atribuidas o préstamos que requieren atribución. Se indica el motivo de la clasificación."
+            }
+          ]
+        },
+        {
+          "id": "originalidad.proponer_atribucion",
+          "titulo": "Propuesta de cita o paráfrasis",
+          "ayuda": "Recibe una propuesta de cita textual o de paráfrasis con su cita para cada préstamo sin atribuir.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.citar_y_parafrasear",
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Para cada pasaje que requiera atribución se propone una cita textual delimitada con su referencia o una paráfrasis que mantenga el sentido y cite la fuente. Se indica dónde debe aparecer la cita."
+            }
+          ]
+        },
+        {
+          "id": "originalidad.informe_de_pasajes",
+          "titulo": "Informe de pasajes y fuentes",
+          "ayuda": "Recibe una lista de coincidencias con sus pasajes, fuentes y acciones pendientes.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "originalidad.fuentes_aportadas"
+          ],
+          "reglas": [
+            {
+              "texto": "El informe registra el pasaje revisado, el pasaje de la fuente, la referencia, la ubicación y la acción sugerida. Cuando la coincidencia sea legítima se explica el motivo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resumen_sintesis",
+      "titulo": "Resumen y síntesis",
+      "descripcion": "Condensa un texto o integra varias fuentes y conserva el rastro de los hallazgos.",
+      "icono": "summarize",
+      "seccion": "resumen_sintesis",
+      "orden": 380,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "resumen_sintesis.tipo",
+          "titulo": "Tipo de síntesis",
+          "ayuda": "Elige cómo quieres presentar la información condensada.",
+          "tipo": "unica",
+          "valores": [
+            {
+              "id": "resumen",
+              "titulo": "Resumen",
+              "ayuda": "Recoge las ideas principales del texto y sus conclusiones.",
+              "reglas": [
+                {
+                  "texto": "Se condensan el propósito, las ideas principales y las conclusiones del texto en prosa breve."
+                }
+              ]
+            },
+            {
+              "id": "abstract",
+              "titulo": "Abstract",
+              "ayuda": "Presenta el propósito, el método, los resultados y la conclusión de tu trabajo.",
+              "reglas": [
+                {
+                  "texto": "Se presenta un abstract con propósito, método, resultados y conclusión cuando esos elementos consten en el original."
+                }
+              ]
+            },
+            {
+              "id": "resumen_ejecutivo",
+              "titulo": "Resumen ejecutivo",
+              "ayuda": "Presenta los hallazgos y las decisiones que el informe respalda.",
+              "reglas": [
+                {
+                  "texto": "Se presentan el propósito, los hallazgos y las recomendaciones del original pertinentes a la decisión que se debe tomar."
+                }
+              ]
+            },
+            {
+              "id": "varias_fuentes",
+              "titulo": "Síntesis de varias fuentes",
+              "ayuda": "Agrupa los hallazgos por tema y compara dónde coinciden o discrepan tus fuentes.",
+              "reglas": [
+                {
+                  "texto": "Se agrupan los hallazgos por tema y se atribuyen las coincidencias, las discrepancias y las limitaciones a las fuentes pertinentes."
+                }
+              ]
+            },
+            {
+              "id": "puntos_clave",
+              "titulo": "Puntos clave",
+              "ayuda": "Recibe una lista breve con una idea representativa por punto.",
+              "reglas": [
+                {
+                  "texto": "Se presenta una lista breve con una idea principal del original por punto y con el contexto necesario para entenderla."
+                }
+              ]
+            }
+          ],
+          "sugiere": [
+            "resumen_sintesis.sin_ideas_nuevas",
+            "integridad_academica.declarar_uso_ia"
+          ]
+        },
+        {
+          "id": "resumen_sintesis.extension_palabras",
+          "titulo": "Extensión en palabras",
+          "ayuda": "Indica el máximo de palabras que quieres para el resumen o la síntesis.",
+          "tipo": "numero",
+          "minimo": 25,
+          "maximo": 2000,
+          "paso": 25,
+          "reglas": [
+            {
+              "texto": "El resumen o la síntesis se revisa para que no supere {{valor}} palabras."
+            }
+          ]
+        },
+        {
+          "id": "resumen_sintesis.cifras_y_conclusiones",
+          "titulo": "Cifras y conclusiones con fuente",
+          "ayuda": "Conserva el valor, la unidad y el contexto de las cifras que incluyas, con su fuente.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Las cifras incluidas conservan su valor, unidad y población o período de referencia. Las cifras y conclusiones se vinculan al pasaje o a la fuente de donde proceden."
+            }
+          ]
+        },
+        {
+          "id": "resumen_sintesis.sin_ideas_nuevas",
+          "titulo": "Fidelidad al original",
+          "ayuda": "Comprueba que cada idea de tu resumen o síntesis pueda rastrearse al material de partida.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Cada idea incluida se coteja con el material de partida. Se excluyen las afirmaciones, inferencias y recomendaciones que no consten en él."
+            }
+          ]
+        },
+        {
+          "id": "resumen_sintesis.hechos_e_interpretaciones",
+          "titulo": "Hechos e interpretaciones",
+          "ayuda": "Distingue los hechos descritos de la interpretación que hace cada fuente.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se identifican por separado los hechos y resultados reportados y las interpretaciones de cada fuente. Las interpretaciones conservan su atribución."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "traduccion",
+      "titulo": "Traducción y adaptación",
+      "descripcion": "Traduce un documento, conserva sus referencias y registra las decisiones de adaptación.",
+      "icono": "translate",
+      "seccion": "traduccion",
+      "orden": 390,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "traduccion.idioma_destino",
+          "titulo": "Idioma de destino",
+          "ayuda": "Indica en qué idioma quieres recibir el documento traducido.",
+          "tipo": "texto",
+          "ejemplo": "Inglés",
+          "sugerencias": [
+            "Inglés",
+            "Español",
+            "Portugués",
+            "Francés",
+            "Alemán"
+          ],
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "La traducción se redacta en el idioma de destino indicado («{{valor}}»). Se conservan el sentido y el grado de certeza de las afirmaciones."
+            }
+          ]
+        },
+        {
+          "id": "traduccion.variante",
+          "titulo": "Variante regional",
+          "ayuda": "Indica la variante regional que quieres para el idioma de destino.",
+          "tipo": "texto",
+          "ejemplo": "Inglés británico",
+          "sugerencias": [
+            "Inglés británico",
+            "Inglés estadounidense",
+            "Español de México",
+            "Portugués de Brasil",
+            "Francés de Canadá"
+          ],
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Se emplea la variante indicada («{{valor}}») para la ortografía, el vocabulario y las convenciones de fecha y número. Se conservan los valores de las cifras y las fechas."
+            }
+          ]
+        },
+        {
+          "id": "traduccion.glosario",
+          "titulo": "Glosario de términos fijos",
+          "ayuda": "Escribe los términos del original y sus equivalentes aprobados para mantener la misma traducción en todo el documento.",
+          "tipo": "texto",
+          "avanzada": true,
+          "ejemplo": "sample size = tamaño de la muestra",
+          "sugerencias": [
+            "sample size = tamaño de la muestra",
+            "baseline = línea de base",
+            "informed consent = consentimiento informado"
+          ],
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Se aplican las equivalencias de «{{valor}}» de forma uniforme en el cuerpo, las tablas y las figuras. Cuando una equivalencia sea ambigua en contexto, se señala para revisión."
+            }
+          ]
+        },
+        {
+          "id": "traduccion.formato_y_citas",
+          "titulo": "Formato y citas",
+          "ayuda": "Conserva los títulos, las listas, las tablas y las referencias al traducir tu documento.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "La traducción conserva la jerarquía de títulos, las listas, las tablas, las notas y las citas. Se comprueba que cada cita siga vinculada a la misma fuente. Las citas textuales traducidas se identifican como traducciones cuando corresponda."
+            }
+          ]
+        },
+        {
+          "id": "traduccion.adaptacion_cultural",
+          "titulo": "Ejemplos culturales",
+          "ayuda": "Adapta los ejemplos culturales solo si lo pides para tu audiencia.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Los ejemplos culturales se adaptan únicamente por pedido expreso y se señala cada sustitución. Se preservan los ejemplos originales que formen parte de la evidencia."
+            }
+          ]
+        },
+        {
+          "id": "traduccion.notas_de_traduccion",
+          "titulo": "Notas de traducción",
+          "ayuda": "Recibe una nota breve cuando una expresión carezca de un equivalente adecuado.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Si una expresión carece de equivalente adecuado, se conserva el original y se añade una nota breve con su sentido en contexto."
+            }
+          ]
+        },
+        {
+          "id": "traduccion.confirmar_destino",
+          "titulo": "Confirmar el idioma de destino",
+          "ayuda": "Pide que se aclare el idioma de destino si todavía no lo has indicado.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "traduccion.idioma_destino",
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Antes de traducir se solicita el idioma de destino si falta. Cuando la entrega exige una variante regional, se confirma cuál corresponde."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "argumentacion",
+      "titulo": "Argumentación y lógica",
+      "descripcion": "Revisa la tesis, las pruebas que sostienen cada afirmación y la relación entre las ideas.",
+      "icono": "lightbulb",
+      "seccion": "argumentacion",
+      "orden": 400,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "argumentacion.tesis_explicita",
+          "titulo": "Tesis o idea central",
+          "ayuda": "Haz explícita la idea que quieres que el texto defienda y comprueba que se mantenga hasta el cierre.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se identifica la tesis o idea central al inicio y se comprueba que las secciones y el cierre respondan a ella. Si falta, se señala el pasaje donde conviene formularla."
+            }
+          ]
+        },
+        {
+          "id": "argumentacion.respaldo_de_afirmaciones",
+          "titulo": "Respaldo de afirmaciones",
+          "ayuda": "Comprueba si tus afirmaciones se apoyan en datos, fuentes, ejemplos o premisas identificables.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "evaluacion_fuentes.trazabilidad"
+          ],
+          "reglas": [
+            {
+              "texto": "Se vincula cada afirmación que sustenta la tesis con su evidencia o premisas. Se marcan las afirmaciones sin respaldo y se explica qué información permitiría evaluarlas."
+            }
+          ]
+        },
+        {
+          "id": "argumentacion.contraargumentos",
+          "titulo": "Contraargumentos",
+          "ayuda": "Revisa las objeciones que podrían cambiar tu conclusión y explica cómo responderlas.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se consideran las objeciones que podrían modificar la conclusión. Para cada una se señala la respuesta respaldada por la evidencia o el límite que deja abierto."
+            }
+          ]
+        },
+        {
+          "id": "argumentacion.detectar_falacias",
+          "titulo": "Detección de falacias",
+          "ayuda": "Localiza inferencias defectuosas y recibe una explicación de por qué la conclusión no se sigue.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se cita el pasaje, se identifican sus premisas y su conclusión y se explica el salto lógico. Se nombra la falacia cuando la clasificación se pueda justificar."
+            }
+          ]
+        },
+        {
+          "id": "argumentacion.transiciones_logicas",
+          "titulo": "Transiciones entre ideas",
+          "ayuda": "Aclara si cada párrafo añade evidencia, establece una causa, compara posiciones o concede un límite.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Se revisan las transiciones y se explicitan las relaciones de causa, contraste, apoyo o concesión entre ideas cuando queden ambiguas. Los conectores deben corresponder a la relación que el texto sostiene."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evaluacion_fuentes",
+      "titulo": "Evaluación de fuentes",
+      "descripcion": "Examina quién publica cada fuente, qué evidencia aporta y si puede verificarse.",
+      "icono": "fact_check",
+      "seccion": "evaluacion_fuentes",
+      "orden": 410,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "evaluacion_fuentes.priorizar_revisadas_y_oficiales",
+          "titulo": "Fuentes revisadas por pares y oficiales",
+          "ayuda": "Prioriza artículos revisados por pares para evidencia científica y documentos oficiales para datos institucionales.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "evaluacion_fuentes.trazabilidad"
+          ],
+          "reglas": [
+            {
+              "texto": "Para afirmaciones científicas se prefieren estudios pertinentes revisados por pares. Para cifras institucionales y disposiciones se prefieren los datos y documentos del organismo responsable. La evidencia se pondera según la pregunta, la calidad metodológica y la pertinencia de sus resultados."
+            }
+          ]
+        },
+        {
+          "id": "evaluacion_fuentes.fecha_y_vigencia",
+          "titulo": "Fecha y vigencia",
+          "ayuda": "Comprueba cuándo se publicó o actualizó una fuente y si aún sirve para tu pregunta.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se registra la fecha de publicación y, si consta, la última actualización. Se verifica si la versión fue sustituida, corregida o retirada y si corresponde al período examinado."
+            }
+          ]
+        },
+        {
+          "id": "evaluacion_fuentes.autoria_y_afiliacion",
+          "titulo": "Autoría y afiliación",
+          "ayuda": "Comprueba quién firma la fuente y qué entidad aparece como responsable de publicarla.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se identifica al autor personal o institucional, su afiliación cuando conste y la entidad editora. Se indica si falta alguno de estos datos."
+            }
+          ]
+        },
+        {
+          "id": "evaluacion_fuentes.sesgos_y_conflictos",
+          "titulo": "Sesgos y conflictos de interés",
+          "ayuda": "Examina si el financiamiento, los intereses declarados o el diseño pueden influir en los hallazgos.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se registran el financiamiento y los conflictos de interés que consten en la fuente. Se explican los límites de selección o medición que puedan afectar la interpretación de los resultados."
+            }
+          ]
+        },
+        {
+          "id": "evaluacion_fuentes.jerarquia_evidencia",
+          "titulo": "Jerarquía de evidencia",
+          "ayuda": "Elige qué tipos de evidencia quieres valorar según el diseño y la pregunta de tu investigación.",
+          "tipo": "multiple",
+          "valores": [
+            {
+              "id": "metaanalisis",
+              "titulo": "Metaanálisis",
+              "ayuda": "Evalúa la calidad, la comparabilidad y la diversidad de los estudios agrupados.",
+              "reglas": [
+                {
+                  "texto": "En un metaanálisis se comprueban los criterios de inclusión, el riesgo de sesgo y la heterogeneidad de los estudios combinados."
+                }
+              ]
+            },
+            {
+              "id": "ensayos",
+              "titulo": "Ensayos",
+              "ayuda": "Evalúa cómo se asignaron los grupos y cómo se midieron los resultados.",
+              "reglas": [
+                {
+                  "texto": "En un ensayo se comprueban la asignación de los grupos, el comparador, las pérdidas de seguimiento y los desenlaces medidos."
+                }
+              ]
+            },
+            {
+              "id": "observacionales",
+              "titulo": "Estudios observacionales",
+              "ayuda": "Evalúa cómo se seleccionó la muestra y qué factores pueden confundir la asociación.",
+              "reglas": [
+                {
+                  "texto": "En un estudio observacional se examinan la selección de participantes, la medición y el tratamiento de posibles factores de confusión."
+                }
+              ]
+            },
+            {
+              "id": "opinion",
+              "titulo": "Opinión",
+              "ayuda": "Identifica qué parte de un comentario se basa en experiencia o juicio y qué fuentes cita.",
+              "reglas": [
+                {
+                  "texto": "Las afirmaciones de opinión se identifican como juicio o interpretación. La evidencia empírica citada se valora por separado y desde su fuente."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "evaluacion_fuentes.trazabilidad",
+          "titulo": "Fuentes trazables",
+          "ayuda": "Descarta como respaldo las fuentes que no puedas identificar y localizar.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.sin_inventar_fuentes"
+          ],
+          "reglas": [
+            {
+              "texto": "Para usar una fuente como respaldo se comprueban su procedencia y un modo de localizarla, como un DOI, enlace estable o referencia bibliográfica. Se descartan las fuentes sin trazabilidad y se indica el motivo."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "datos_estadistica",
+      "titulo": "Datos y estadística",
+      "descripcion": "Comprueba que se puedan interpretar las cifras y que coincidan con las tablas y las fuentes.",
+      "icono": "bar_chart",
+      "seccion": "datos_estadistica",
+      "orden": 420,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "datos_estadistica.tamano_muestra",
+          "titulo": "Tamaño de muestra",
+          "ayuda": "Muestra cuántas observaciones sustentan cada resultado o grupo.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se informa el tamaño total de la muestra (n) y el de cada grupo o análisis cuando difieran. Los porcentajes se acompañan de su denominador cuando este conste."
+            }
+          ]
+        },
+        {
+          "id": "datos_estadistica.tendencia_y_dispersion",
+          "titulo": "Tendencia central y dispersión",
+          "ayuda": "Presenta la media o la mediana con una medida de dispersión adecuada.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Las variables cuantitativas se resumen con medidas de tendencia central y dispersión adecuadas a su distribución, como media y desviación estándar o mediana y rango intercuartílico. Se conservan las unidades."
+            }
+          ]
+        },
+        {
+          "id": "datos_estadistica.intervalos_y_efecto",
+          "titulo": "Intervalos de confianza y tamaño del efecto",
+          "ayuda": "Acompaña el valor p con el tamaño del efecto y su intervalo de confianza.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Cuando corresponda se informa el tamaño del efecto y su intervalo de confianza, con su nivel, junto al valor p. Si faltan estimaciones o datos para obtenerlas, se indica su ausencia.",
+              "porque": "El tamaño del efecto y su intervalo permiten apreciar la magnitud y la precisión de la estimación."
+            }
+          ]
+        },
+        {
+          "id": "datos_estadistica.formato_segun_norma",
+          "titulo": "Notación estadística según la norma",
+          "ayuda": "Aplica las convenciones de símbolos, decimales e intervalos de la norma que elegiste.",
+          "tipo": "interruptor",
+          "avanzada": true,
+          "sugiere": [
+            "citas.norma"
+          ],
+          "reglas": [
+            {
+              "texto": "Los símbolos, decimales, intervalos, valores p y unidades se presentan según el manual de la norma elegida. Si el manual delega la notación, se consulta la guía de la publicación. Si falta la norma, se solicita antes de ajustar el formato."
+            }
+          ]
+        },
+        {
+          "id": "datos_estadistica.datos_y_redondeo",
+          "titulo": "Datos verificables y redondeos explícitos",
+          "ayuda": "Conserva las cifras de origen y señala qué precisión aplicas al redondear.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.sin_inventar_fuentes"
+          ],
+          "reglas": [
+            {
+              "texto": "Cada cifra se coteja con los datos aportados o con su fuente. Se excluyen las cifras sin respaldo y se identifican los datos faltantes. Si se redondea una cifra, se declara el criterio aplicado."
+            }
+          ]
+        },
+        {
+          "id": "datos_estadistica.tablas_y_texto",
+          "titulo": "Coherencia entre tablas y texto",
+          "ayuda": "Compara los tamaños de muestra, las unidades y los resultados de tus tablas con los del texto.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "revision_texto.cifras_y_fechas"
+          ],
+          "reglas": [
+            {
+              "texto": "Se cotejan valores, denominadores, unidades y grupos entre las tablas y el texto. Las discrepancias se verifican contra la fuente antes de corregirse."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "etica_investigacion",
+      "titulo": "Ética de la investigación",
+      "descripcion": "Documenta el consentimiento, la revisión ética y el tratamiento de los datos de participantes.",
+      "icono": "verified_user",
+      "seccion": "etica_investigacion",
+      "orden": 430,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "etica_investigacion.consentimiento_informado",
+          "titulo": "Consentimiento informado",
+          "ayuda": "Explica cómo se informó a tus participantes y cómo quedó registrado su consentimiento.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Cuando corresponda, se documenta cómo se informó a los participantes sobre el estudio, el uso de los datos y el retiro. Se indica cómo se obtuvo y registró el consentimiento."
+            }
+          ]
+        },
+        {
+          "id": "etica_investigacion.anonimizar_participantes",
+          "titulo": "Anonimización de participantes",
+          "ayuda": "Revisa si las citas, tablas o anexos permiten identificar a quienes participaron.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "etica_investigacion.ejemplos_sin_datos_sensibles"
+          ],
+          "reglas": [
+            {
+              "texto": "Se eliminan los identificadores directos y se revisan las combinaciones de atributos, las citas y los grupos pequeños que podrían identificar a un participante. Los resultados se agregan o generalizan cuando haga falta."
+            }
+          ]
+        },
+        {
+          "id": "etica_investigacion.aprobacion_comite",
+          "titulo": "Aprobación del comité de ética",
+          "ayuda": "Registra qué comité aprobó el estudio y con qué constancia, cuando corresponda.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Si corresponde revisión ética, se verifica y documenta el comité, la fecha y el código de aprobación o exención según la constancia. Si falta la constancia, se indica que está pendiente de verificar."
+            }
+          ]
+        },
+        {
+          "id": "etica_investigacion.conflictos_y_financiamiento",
+          "titulo": "Conflictos de interés y financiamiento",
+          "ayuda": "Declara quién financió tu estudio, qué papel tuvo y qué intereses se informaron.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se declaran los conflictos de interés y el financiamiento, con el papel del financiador en el diseño, el análisis y la divulgación. Las declaraciones de ausencia se incluyen cuando se hayan confirmado."
+            }
+          ]
+        },
+        {
+          "id": "etica_investigacion.ejemplos_sin_datos_sensibles",
+          "titulo": "Ejemplos sin datos sensibles",
+          "ayuda": "Usa ejemplos ficticios identificados como tales para proteger a tus participantes.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "datos.anonimizar_ejemplos"
+          ],
+          "reglas": [
+            {
+              "texto": "Los ejemplos y demostraciones excluyen datos sensibles reales. Cuando se necesita ilustrar un caso, se usan datos ficticios identificados como tales."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accesibilidad_documento",
+      "titulo": "Accesibilidad del documento",
+      "descripcion": "Prepara documentos con estructura navegable y contenido legible en distintos formatos.",
+      "icono": "accessibility",
+      "seccion": "accesibilidad_documento",
+      "orden": 440,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "accesibilidad_documento.jerarquia_real",
+          "titulo": "Jerarquía de títulos",
+          "ayuda": "Usa estilos de título para que puedas navegar por las secciones con tecnologías de asistencia.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se usan estilos o etiquetas semánticas de encabezado y se verifica que los niveles sigan la jerarquía de secciones. La estructura se comprueba en el archivo final."
+            }
+          ]
+        },
+        {
+          "id": "accesibilidad_documento.texto_alternativo",
+          "titulo": "Texto alternativo",
+          "ayuda": "Describe el propósito de tus imágenes y el hallazgo que muestran los gráficos.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Cada imagen informativa recibe un texto alternativo que comunica su propósito o hallazgo. Las imágenes decorativas se identifican como tales cuando el formato lo admite."
+            }
+          ]
+        },
+        {
+          "id": "accesibilidad_documento.tablas_con_encabezados",
+          "titulo": "Tablas simples con encabezados",
+          "ayuda": "Da encabezados claros a tus tablas y facilita el seguimiento de filas y columnas.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se usan tablas de datos simples, con encabezados asociados a sus filas o columnas. Las celdas combinadas se evitan cuando dificultan la lectura secuencial."
+            }
+          ]
+        },
+        {
+          "id": "accesibilidad_documento.contraste_y_tipografia",
+          "titulo": "Contraste y tamaño de letra",
+          "ayuda": "Comprueba que puedas leer el texto, las notas y los rótulos en el formato de entrega.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "Se comprueba el contraste entre texto y fondo y se revisa la legibilidad de rótulos, notas y cuerpo a la escala de uso. Los estados y categorías se distinguen también mediante etiquetas, formas o tramas."
+            }
+          ]
+        },
+        {
+          "id": "accesibilidad_documento.enlaces_descriptivos",
+          "titulo": "Enlaces descriptivos",
+          "ayuda": "Nombra el destino de cada enlace para que puedas identificarlo fuera del párrafo.",
+          "tipo": "interruptor",
+          "reglas": [
+            {
+              "texto": "El texto de cada enlace identifica su destino o acción con palabras comprensibles fuera de contexto. Se verifica que el enlace lleve al recurso indicado."
+            }
+          ]
+        },
+        {
+          "id": "accesibilidad_documento.lenguaje_claro",
+          "titulo": "Lenguaje claro",
+          "ayuda": "Facilita la lectura de tus instrucciones con frases directas y términos explicados.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "lenguaje_claro.explicar_tecnicismos",
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Se revisan las instrucciones para que cada paso identifique la acción y el objeto. Se explican las siglas y los términos que la audiencia necesite en su primera aparición."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "presentaciones",
+      "titulo": "Presentaciones y diapositivas",
+      "descripcion": "Organiza diapositivas, notas del orador, gráficos y referencias para exponer un documento.",
+      "icono": "slideshow",
+      "seccion": "presentaciones",
+      "orden": 450,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "presentaciones.una_idea_por_diapositiva",
+          "titulo": "Una idea por diapositiva",
+          "ayuda": "Dedica cada diapositiva de contenido a una idea que puedas explicar con su título.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Cada diapositiva de contenido desarrolla una idea principal. El título identifica esa idea y el material visual o textual la respalda."
+            }
+          ]
+        },
+        {
+          "id": "presentaciones.poco_texto",
+          "titulo": "Texto breve en pantalla",
+          "ayuda": "Deja solo el texto necesario para seguir tu exposición y mueve los detalles a las notas.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "presentaciones.notas_del_orador",
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "En pantalla se mantienen las palabras, cifras y citas necesarias para entender la idea. Las explicaciones extensas se trasladan a las notas del orador."
+            }
+          ]
+        },
+        {
+          "id": "presentaciones.notas_del_orador",
+          "titulo": "Notas del orador",
+          "ayuda": "Añade a tus notas las explicaciones, las transiciones y las referencias que usarás al presentar.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Las notas de cada diapositiva de contenido incluyen la explicación oral, la referencia de los datos y la transición cuando corresponda. Se comprueba que la nota corresponda a la diapositiva."
+            }
+          ]
+        },
+        {
+          "id": "presentaciones.cantidad_diapositivas",
+          "titulo": "Cantidad de diapositivas",
+          "ayuda": "Indica cuántas diapositivas quieres, contando portada, cierre y referencias si se incluyen.",
+          "tipo": "numero",
+          "minimo": 4,
+          "maximo": 100,
+          "paso": 1,
+          "reglas": [
+            {
+              "texto": "La presentación se organiza en {{valor}} diapositivas en total, incluidas la portada, el cierre y las referencias cuando formen parte del archivo."
+            }
+          ]
+        },
+        {
+          "id": "presentaciones.graficos_legibles",
+          "titulo": "Gráficos legibles",
+          "ayuda": "Comprueba si puedes distinguir los ejes, las unidades y las series desde la audiencia.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "accesibilidad_documento.contraste_y_tipografia"
+          ],
+          "reglas": [
+            {
+              "texto": "Se comprueba a tamaño de proyección que los ejes, las unidades y las etiquetas sean legibles. Las series se distinguen con rótulos o formas además del color y se identifica la fuente de los datos."
+            }
+          ]
+        },
+        {
+          "id": "presentaciones.cierre_y_referencias",
+          "titulo": "Cierre y referencias",
+          "ayuda": "Cierra con las conclusiones de tu exposición y deja localizables las fuentes que usaste.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.citar_y_parafrasear",
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "El cierre recupera las conclusiones respaldadas por la presentación. Las fuentes se identifican donde se usan y se reúnen en las referencias finales cuando corresponda."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lenguaje_claro",
+      "titulo": "Lenguaje claro",
+      "descripcion": "Ajusta vocabulario, sintaxis y explicaciones al conocimiento de quien lee.",
+      "icono": "short_text",
+      "seccion": "lenguaje_claro",
+      "orden": 460,
+      "categoria": "documentos",
+      "opciones": [
+        {
+          "id": "lenguaje_claro.nivel_lectura",
+          "titulo": "Nivel de lectura",
+          "ayuda": "Elige el nivel que corresponde a las personas que van a leer tu documento.",
+          "tipo": "unica",
+          "valores": [
+            {
+              "id": "general",
+              "titulo": "General",
+              "ayuda": "Adapta el texto a lectores que todavía no conocen el tema.",
+              "reglas": [
+                {
+                  "texto": "Para público general se usa vocabulario cotidiano y se explican los conceptos necesarios con ejemplos breves."
+                }
+              ]
+            },
+            {
+              "id": "tecnico",
+              "titulo": "Técnico",
+              "ayuda": "Conserva los términos de la disciplina que necesita tu audiencia.",
+              "reglas": [
+                {
+                  "texto": "Para público técnico se conservan los términos de la disciplina y se definen los conceptos especializados que el texto introduce."
+                }
+              ]
+            },
+            {
+              "id": "academico",
+              "titulo": "Académico",
+              "ayuda": "Conserva las definiciones, los matices y las atribuciones que pide un texto académico.",
+              "reglas": [
+                {
+                  "texto": "Para público académico se mantienen las distinciones conceptuales y los matices de la evidencia. Se definen los términos que el documento usa con un sentido específico."
+                }
+              ]
+            }
+          ],
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ]
+        },
+        {
+          "id": "lenguaje_claro.oraciones_cortas",
+          "titulo": "Oraciones cortas",
+          "ayuda": "Divide las oraciones largas cuando incluyan varias ideas principales.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Se divide una oración cuando reúne varias ideas principales que pueden leerse por separado. Se conserva la relación lógica entre ellas."
+            }
+          ]
+        },
+        {
+          "id": "lenguaje_claro.palabras_comunes",
+          "titulo": "Palabras de uso común",
+          "ayuda": "Cambia los giros rebuscados por palabras que tu audiencia reconozca y que conserven el sentido.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Se prefieren palabras de uso común cuando expresan el mismo concepto con igual precisión. Los términos técnicos necesarios se mantienen."
+            }
+          ]
+        },
+        {
+          "id": "lenguaje_claro.explicar_tecnicismos",
+          "titulo": "Términos técnicos al primer uso",
+          "ayuda": "Explica cada tecnicismo que tus lectores necesiten para seguir el documento.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "En la primera aparición de un término técnico desconocido para la audiencia se incluye una definición breve o un ejemplo pertinente. Las apariciones siguientes conservan la misma denominación."
+            }
+          ]
+        },
+        {
+          "id": "lenguaje_claro.voz_activa",
+          "titulo": "Voz activa cuando ayuda",
+          "ayuda": "Usa la voz activa cuando facilite reconocer quién hace qué.",
+          "tipo": "interruptor",
+          "sugiere": [
+            "integridad_academica.declarar_uso_ia"
+          ],
+          "reglas": [
+            {
+              "texto": "Se emplea la voz activa cuando aclara quién realiza la acción. Se conserva la voz pasiva cuando interesa destacar el proceso o el resultado y el agente carece de relevancia."
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "propias",
       "titulo": "Reglas propias",
       "descripcion": "Da a las indicaciones que agregues el mismo lugar que a las del catálogo.",
       "icono": "edit_note",
       "seccion": "propias",
-      "orden": 350,
+      "orden": 470,
       "opciones": [
         {
           "id": "propias.nota",
@@ -5084,6 +6398,117 @@
         "revision_texto.coherencia_terminos": true,
         "revision_texto.lectura_completa": true
       }
+    },
+    {
+      "id": "revisar_texto_ia",
+      "titulo": "Revisar si un texto parece de IA",
+      "descripcion": "Examina patrones de escritura y documenta indicios por fragmento para una revisión humana.",
+      "icono": "manage_search",
+      "categoria": "documentos",
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "deteccion_ia.patrones": [
+          "vocabulario_inflado",
+          "relleno_y_anuncios",
+          "regla_de_tres",
+          "atribuciones_vagas",
+          "tono_servil_o_promocional",
+          "estructura_repetitiva",
+          "conclusiones_genericas",
+          "formato_excesivo"
+        ],
+        "deteccion_ia.informe_por_fragmento": true,
+        "deteccion_ia.indicios_no_prueba": true,
+        "deteccion_ia.revision_humana": true,
+        "deteccion_ia.estilo_y_contenido": true
+      }
+    },
+    {
+      "id": "parafrasear_con_citas",
+      "titulo": "Parafrasear con citas",
+      "descripcion": "Reformula un pasaje con grado medio, coteja su sentido y conserva la cita de la fuente.",
+      "icono": "autorenew",
+      "categoria": "documentos",
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "parafraseo.grado": "medio",
+        "parafraseo.comprobar_sentido": true,
+        "parafraseo.conservar_cita": true,
+        "parafraseo.terminos_y_nombres": true,
+        "parafraseo.evitar_parcheo": true,
+        "citas.edicion": "ultima",
+        "integridad_academica.citar_y_parafrasear": true,
+        "integridad_academica.declarar_uso_ia": true
+      }
+    },
+    {
+      "id": "resumir_articulo",
+      "titulo": "Resumir un artículo",
+      "descripcion": "Condensa las ideas principales del artículo y conserva la fuente de sus cifras y conclusiones.",
+      "icono": "summarize",
+      "categoria": "documentos",
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "resumen_sintesis.tipo": "resumen",
+        "resumen_sintesis.cifras_y_conclusiones": true,
+        "resumen_sintesis.sin_ideas_nuevas": true,
+        "resumen_sintesis.hechos_e_interpretaciones": true,
+        "integridad_academica.declarar_uso_ia": true
+      }
+    },
+    {
+      "id": "traducir_documento",
+      "titulo": "Traducir un documento",
+      "descripcion": "Confirma el idioma de destino y traduce con las referencias y el formato del original.",
+      "icono": "translate",
+      "categoria": "documentos",
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "traduccion.confirmar_destino": true,
+        "traduccion.formato_y_citas": true,
+        "traduccion.adaptacion_cultural": true,
+        "traduccion.notas_de_traduccion": true,
+        "integridad_academica.declarar_uso_ia": true
+      }
+    },
+    {
+      "id": "corregir_estilo_y_argumentacion",
+      "titulo": "Corregir estilo y argumentación",
+      "descripcion": "Revisa la prosa, la tesis, la evidencia y los pasos del razonamiento.",
+      "icono": "lightbulb",
+      "categoria": "documentos",
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "revision_texto.ortografia_y_gramatica": true,
+        "redaccion_natural.ir_al_contenido": true,
+        "redaccion_natural.vocabulario_preciso": true,
+        "argumentacion.tesis_explicita": true,
+        "argumentacion.respaldo_de_afirmaciones": true,
+        "argumentacion.contraargumentos": true,
+        "argumentacion.detectar_falacias": true,
+        "argumentacion.transiciones_logicas": true,
+        "integridad_academica.declarar_uso_ia": true
+      }
+    },
+    {
+      "id": "preparar_presentacion",
+      "titulo": "Preparar una presentación",
+      "descripcion": "Organiza una exposición con diapositivas concisas, notas, gráficos legibles y referencias.",
+      "icono": "slideshow",
+      "categoria": "documentos",
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "tipo_documento.tipos": [
+          "presentacion"
+        ],
+        "presentaciones.una_idea_por_diapositiva": true,
+        "presentaciones.poco_texto": true,
+        "presentaciones.notas_del_orador": true,
+        "presentaciones.graficos_legibles": true,
+        "presentaciones.cierre_y_referencias": true,
+        "integridad_academica.citar_y_parafrasear": true,
+        "integridad_academica.declarar_uso_ia": true
+      }
     }
   ],
   "plantillas": [
@@ -5245,89 +6670,89 @@
       ],
       "delegacion": [
         {
-          "situacion": "Buscar, mapear archivos, leer registros permitidos o listar usos",
+          "situacion": "Búsqueda, mapa de archivos, registros permitidos o lista de usos",
           "quien": "Agente de lectura",
           "modelo": "claude-haiku-5-5",
           "razonamiento": "low",
-          "nota": "Sólo lectura. Devuelve ubicaciones y evidencia."
+          "nota": "Solo lectura, con ubicaciones y evidencia."
         },
         {
-          "situacion": "Hacer la primera lectura de hallazgos y resultados de pruebas",
+          "situacion": "Primera lectura de hallazgos y pruebas",
           "quien": "Agente de lectura",
           "modelo": "claude-sonnet-5-5",
           "razonamiento": "medium",
-          "nota": "Cita `archivo:línea` y devuelve las pruebas que fallaron."
+          "nota": "Se cita `archivo:línea` y se listan las pruebas fallidas."
         },
         {
           "situacion": "Edición mecánica acotada",
           "quien": "Agente de apoyo",
           "modelo": "claude-sonnet-5-5",
           "razonamiento": "medium",
-          "nota": "Alternativa para edición amplia si Codex se queda sin cupo."
+          "nota": "También para edición amplia si Codex agota el cupo."
         },
         {
-          "situacion": "Edición mecánica amplia, cambios repetitivos o varias pruebas similares",
+          "situacion": "Edición mecánica amplia, cambios repetitivos o pruebas similares",
           "quien": "codex",
           "modelo": "gpt-6.2-sol",
           "razonamiento": "high",
-          "nota": "En segundo plano, con archivos separados."
+          "nota": "En segundo plano y en archivos separados."
         },
         {
-          "situacion": "Código chico o mediano con sus pruebas",
+          "situacion": "Código chico o mediano con pruebas",
           "quien": "codex",
           "modelo": "gpt-6.2-sol",
           "razonamiento": "high"
         },
         {
-          "situacion": "Cambio grande o importante con varios archivos acoplados",
+          "situacion": "Cambio grande o importante en archivos acoplados",
           "quien": "codex",
           "modelo": "gpt-6.2-sol",
           "razonamiento": "xhigh",
-          "nota": "El director diseña y puede ejecutar la parte central."
+          "nota": "El director diseña y puede ejecutar el núcleo."
         },
         {
-          "situacion": "Escribir documentación acotada",
+          "situacion": "Documentación acotada",
           "quien": "codex",
           "modelo": "gpt-6-luna",
           "razonamiento": "high"
         },
         {
-          "situacion": "Escribir un documento largo por capítulos",
+          "situacion": "Documento largo por capítulos",
           "quien": "codex",
           "modelo": "gpt-6.2-sol",
           "razonamiento": "high",
-          "nota": "Un archivo por capítulo con fuentes y criterios de aceptación."
+          "nota": "Un archivo por capítulo, con fuentes y criterios de aceptación."
         },
         {
-          "situacion": "Auditar prosa o documentación contra el código",
+          "situacion": "Auditoría de texto contra el código",
           "quien": "codex",
           "modelo": "gpt-6.2-sol",
           "razonamiento": "high",
-          "nota": "Sólo lectura, con referencias al texto y al código."
+          "nota": "Solo lectura, con citas de texto y código."
         },
         {
-          "situacion": "Proponer la apariencia de una interfaz",
+          "situacion": "Propuesta visual de interfaz",
           "quien": "gemini",
           "modelo": "gemini-4-hydrogen",
           "razonamiento": "xhigh",
-          "nota": "Modo plan. El director revisa y aplica la propuesta."
+          "nota": "Modo plan. El director revisa y aplica."
         },
         {
-          "situacion": "Investigar para un documento",
+          "situacion": "Investigación para un documento",
           "quien": "gemini",
           "modelo": "gemini-4-hydrogen",
           "razonamiento": "xhigh",
-          "nota": "Modo plan. Devuelve la URL de cada dato."
+          "nota": "Modo plan, con la URL de cada dato."
         },
         {
-          "situacion": "Memoria de archivos cuando se desconoce la ubicación",
+          "situacion": "Memoria de archivos de ubicación desconocida",
           "quien": "gemini",
           "modelo": "gemini-4-hydrogen",
           "razonamiento": "xhigh",
-          "nota": "Modo plan. Devuelve `ruta:línea`."
+          "nota": "Modo plan. Se cita `ruta:línea`."
         },
         {
-          "situacion": "Segunda opinión en un área delicada o sobre el diseño",
+          "situacion": "Segunda opinión sobre diseño o áreas delicadas",
           "quien": "codex",
           "modelo": "gpt-6.2-sol",
           "razonamiento": "xhigh",
@@ -5338,17 +6763,17 @@
           "quien": "director"
         },
         {
-          "situacion": "Implementación cuando el usuario elige el modo arquitecto",
+          "situacion": "Implementación en modo arquitecto",
           "quien": "Agente ejecutor",
           "modelo": "claude-opus-5-5",
-          "nota": "El arquitecto fija el nivel y da el visto bueno."
+          "nota": "El arquitecto fija el nivel y aprueba."
         },
         {
-          "situacion": "Tarea corta o más rápida de hacer que de encargar",
+          "situacion": "Tarea corta o más rápida que delegarla",
           "quien": "director"
         },
         {
-          "situacion": "Ejecutar la batería de pruebas o regenerar y renderizar un documento",
+          "situacion": "Batería de pruebas o regeneración y renderizado de documentos",
           "quien": "director"
         },
         {
@@ -5812,6 +7237,67 @@
         "revision_texto.ortografia_y_gramatica": true,
         "revision_texto.consistencia_formato": true,
         "formato_documento.salida": "docx"
+      }
+    },
+    {
+      "id": "revision_docente",
+      "titulo": "Revisión docente",
+      "descripcion": "Revisa trabajos ajenos con citas de los indicios observados, comparación con fuentes aportadas y evaluación de la evidencia.",
+      "destinoPrincipal": "generico",
+      "objetivos": [
+        "revisar_texto_ia"
+      ],
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "deteccion_ia.patrones": [
+          "vocabulario_inflado",
+          "relleno_y_anuncios",
+          "regla_de_tres",
+          "atribuciones_vagas",
+          "tono_servil_o_promocional",
+          "estructura_repetitiva",
+          "conclusiones_genericas",
+          "formato_excesivo"
+        ],
+        "deteccion_ia.informe_por_fragmento": true,
+        "deteccion_ia.indicios_no_prueba": true,
+        "deteccion_ia.revision_humana": true,
+        "deteccion_ia.estilo_y_contenido": true,
+        "originalidad.fuentes_aportadas": true,
+        "originalidad.marcar_superposiciones": true,
+        "originalidad.distinguir_coincidencias": true,
+        "originalidad.proponer_atribucion": true,
+        "originalidad.informe_de_pasajes": true,
+        "integridad_academica.citar_y_parafrasear": true,
+        "integridad_academica.aporte_propio": true,
+        "integridad_academica.declarar_uso_ia": true,
+        "evaluacion_fuentes.priorizar_revisadas_y_oficiales": true,
+        "evaluacion_fuentes.fecha_y_vigencia": true,
+        "evaluacion_fuentes.autoria_y_afiliacion": true,
+        "evaluacion_fuentes.sesgos_y_conflictos": true,
+        "evaluacion_fuentes.trazabilidad": true
+      }
+    },
+    {
+      "id": "parafraseo_con_citas",
+      "titulo": "Parafraseo con citas",
+      "descripcion": "Reformula pasajes atribuidos y compara cada paráfrasis con su original para comprobar el sentido y la cita.",
+      "destinoPrincipal": "generico",
+      "objetivos": [
+        "parafrasear_con_citas"
+      ],
+      "selecciones": {
+        "integridad_academica.sin_inventar_fuentes": true,
+        "parafraseo.grado": "medio",
+        "parafraseo.comprobar_sentido": true,
+        "parafraseo.conservar_cita": true,
+        "parafraseo.terminos_y_nombres": true,
+        "parafraseo.evitar_parcheo": true,
+        "citas.edicion": "ultima",
+        "integridad_academica.citar_y_parafrasear": true,
+        "integridad_academica.declarar_uso_ia": true,
+        "parafraseo.original_y_parafrasis": true,
+        "citas.correspondencia": true
       }
     }
   ],
