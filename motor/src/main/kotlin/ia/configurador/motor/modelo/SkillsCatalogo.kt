@@ -1,0 +1,69 @@
+package ia.configurador.motor.modelo
+
+import kotlinx.serialization.Serializable
+
+/*
+ * Catálogo de skills de terceros (pedido del usuario, 29/11/2026): skills públicas encontradas en GitHub, revisadas
+ * por seguridad y fijadas a un commit. Vive en `motor/src/main/resources/catalogo/skills_terceros.json`.
+ *
+ * Cada archivo se descarga de raw.githubusercontent.com en ESE commit y se comprueba su sha256 antes de guardarlo:
+ * lo que se instala es exactamente lo que se revisó. Si el autor cambia la skill después, no se descarga lo nuevo.
+ *
+ * URL de cada archivo: https://raw.githubusercontent.com/{repositorio}/{commit}/{ruta}/{archivo.ruta}
+ * (con `ruta` vacía, sin ese segmento; cada segmento codificado para URL).
+ */
+
+@Serializable
+data class CatalogoSkills(
+    val formato: Int,
+    /** AAAA-MM-DD de la última revisión del catálogo. */
+    val revisadoEl: String,
+    val categorias: List<CategoriaSkill>,
+    val skills: List<SkillCatalogada>,
+)
+
+@Serializable
+data class CategoriaSkill(
+    val id: String,
+    val titulo: String,
+    /** "programacion" o "documentos": la proporción pedida es al menos 60 % de programación (incluido diseño). */
+    val grupo: String,
+)
+
+@Serializable
+data class SkillCatalogada(
+    val id: String,
+    /** Título en español para mostrar («Humanizador»). */
+    val titulo: String,
+    /** "dueño/repositorio" en GitHub. */
+    val repositorio: String,
+    /** Nombre corto del repositorio para mostrar («humanizer»). */
+    val nombreRepositorio: String,
+    /** Carpeta de la skill dentro del repositorio ("" si está en la raíz). */
+    val ruta: String,
+    /** Commit revisado (40 caracteres hexadecimales). */
+    val commit: String,
+    /** Qué hace, en español, en dos o tres oraciones. */
+    val descripcion: String,
+    /** Id de una `CategoriaSkill`. */
+    val categoria: String,
+    /** Para qué IA está pensada: "general" o el id de un destino del catálogo ("claude-code", "codex"…). */
+    val ia: String = "general",
+    /** Licencia SPDX o similar («MIT», «Apache-2.0», «CC-BY-4.0»). */
+    val licencia: String,
+    /** Página de la skill en GitHub, en el commit revisado. */
+    val enlace: String,
+    val archivos: List<ArchivoCatalogado>,
+    /** Trae scripts o hooks: hay que revisarlos antes de activarla. */
+    val traeScripts: Boolean = false,
+    /** AAAA-MM-DD de la revisión de seguridad de esta skill. */
+    val revisadoEl: String,
+)
+
+@Serializable
+data class ArchivoCatalogado(
+    /** Ruta relativa dentro de la carpeta de la skill. */
+    val ruta: String,
+    val tam: Long,
+    val sha256: String,
+)

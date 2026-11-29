@@ -18,7 +18,9 @@ copias del SGP y Facturacion_API: **lo que iba con GPT 6.2 Astra va con GPT 6.2 
   empezar y antes de commitear; mensaje desde archivo (`git commit -F`); el push lo hace el director al commitear.
 - **Estructura** (a medida que exista): `motor/` (Kotlin puro: catálogo, reglas, generadores, zip; se prueba en la JVM),
   `app/` (interfaz Compose), `docs/`.
-- **Lo delicado**: que nada de lo que genera la app rodee la seguridad de la IA; los permisos de Android (la v1 no pide
-  Internet sin decisión del usuario); la firma del APK y sus claves (nunca en el repositorio); la privacidad de los perfiles.
+- **Lo delicado**: que nada de lo que genera la app rodee la seguridad de la IA; los permisos de Android (Internet **sólo**
+  para descargar skills del catálogo de terceros desde raw.githubusercontent.com, decisión del usuario del 29/11/2026;
+  ningún otro uso de red sin su decisión); las skills del catálogo, fijadas a un commit revisado y verificadas por sha256;
+  la firma del APK y sus claves (nunca en el repositorio); la privacidad de los perfiles.
 - **Versión**: `versionName` semántico en `app/build.gradle.kts`; una fila por entrega en `HISTORIAL.md`.
 - **Entrega**: qué se hizo, qué se delegó, hallazgos de la revisión y, cuando hay APK nuevo, dónde descargarlo.

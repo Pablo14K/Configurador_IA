@@ -1,0 +1,179 @@
+{
+  "formato": 1,
+  "revisadoEl": "2026-11-29",
+  "categorias": [
+    {
+      "id": "programacion",
+      "titulo": "Programación",
+      "grupo": "programacion"
+    },
+    {
+      "id": "diseno",
+      "titulo": "Diseño",
+      "grupo": "programacion"
+    },
+    {
+      "id": "documentos",
+      "titulo": "Documentos",
+      "grupo": "documentos"
+    },
+    {
+      "id": "escritura",
+      "titulo": "Escritura",
+      "grupo": "documentos"
+    },
+    {
+      "id": "diversion",
+      "titulo": "Diversión",
+      "grupo": "documentos"
+    }
+  ],
+  "skills": [
+    {
+      "id": "humanizador",
+      "titulo": "Humanizador",
+      "repositorio": "blader/humanizer",
+      "nombreRepositorio": "humanizer",
+      "ruta": "",
+      "commit": "a32f24407364c74c812b43c15926d638bee1e072",
+      "descripcion": "Detecta y corrige los patrones típicos de la escritura de IA (relleno, vocabulario inflado, regla de tres, tono servil) para que el texto suene natural, conservando el sentido. Puede calibrar la voz con una muestra de quien escribe.",
+      "categoria": "escritura",
+      "ia": "claude-code",
+      "licencia": "MIT",
+      "enlace": "https://github.com/blader/humanizer/tree/a32f24407364c74c812b43c15926d638bee1e072",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 33628,
+          "sha256": "3013910ef5433dab12f0d2b86d9cf9e3421a253ef986518a68ef07aa29629bdc"
+        },
+        {
+          "ruta": "README.md",
+          "tam": 13801,
+          "sha256": "21b8a7319c3b3180c410361a852a54aef641d630b962fe29807e6e98e1b27707"
+        },
+        {
+          "ruta": "LICENSE",
+          "tam": 1066,
+          "sha256": "4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96"
+        },
+        {
+          "ruta": "package.json",
+          "tam": 278,
+          "sha256": "5f410311d1b23d8d0d209de6cc4bd5a9b142333253d660fc1214c6ca17366336"
+        },
+        {
+          "ruta": "AGENTS.md",
+          "tam": 3616,
+          "sha256": "0f60ef3dc762eb5eceb7dcc1393e30053d136c2eb3db0e8df857b1465acfd344"
+        },
+        {
+          "ruta": "CHANGELOG.md",
+          "tam": 8780,
+          "sha256": "553a2873a5b888f2224cae57eade8062434f2434ab925c8be6352286572d8173"
+        },
+        {
+          "ruta": "agents/openai.yaml",
+          "tam": 201,
+          "sha256": "9d87ff83149a04f86a372948b8ee35fa249de20923867bbc2a49304290aad736"
+        },
+        {
+          "ruta": ".claude-plugin/marketplace.json",
+          "tam": 521,
+          "sha256": "e539740285b660d2288a38b6d9b237396c6769828c671c46b9f91e760db6cc29"
+        },
+        {
+          "ruta": ".claude-plugin/plugin.json",
+          "tam": 448,
+          "sha256": "6e5986d4b59eaf4fe1b3e2a222d21b30416c074c9a203dde6dfede161313af37"
+        },
+        {
+          "ruta": ".github/ISSUE_TEMPLATE/config.yml",
+          "tam": 393,
+          "sha256": "cb7e95de7606d07654024c8d47916796b307033e23ddb2b0a821a9bf89e999ef"
+        },
+        {
+          "ruta": ".github/ISSUE_TEMPLATE/new-pattern.yml",
+          "tam": 681,
+          "sha256": "7436d578fa0056a09da5da6da950a03cb49f3ce27cf268ae295eb3d7ca19f604"
+        },
+        {
+          "ruta": ".github/ISSUE_TEMPLATE/rewrite-problem.yml",
+          "tam": 1286,
+          "sha256": "ecfe5e82c5b6d44683e0cb63cfad117dfdd16e30cc6f03510ef335414eea4947"
+        },
+        {
+          "ruta": ".github/workflows/validate.yml",
+          "tam": 815,
+          "sha256": "f2d6a8780fb0b3cf6fa7d2ffccd72d0fc8bee29b4e63ea0fd65924712c9055fd"
+        },
+        {
+          "ruta": ".cursor-plugin/plugin.json",
+          "tam": 388,
+          "sha256": "e46f08aff6131bb895f3c8e9da0ab8a57dacade01864bb16f0b816831e425468"
+        },
+        {
+          "ruta": "scripts/validate-package.py",
+          "tam": 5851,
+          "sha256": "5505ad366c8185616e1a6c3989e633d918b55d4bd2030e98123a2423991e8069"
+        }
+      ],
+      "traeScripts": true,
+      "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "tdd_superpowers",
+      "titulo": "Desarrollo guiado por pruebas",
+      "repositorio": "obra/superpowers",
+      "nombreRepositorio": "superpowers",
+      "ruta": "skills/test-driven-development",
+      "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "descripcion": "Obliga a escribir primero la prueba que falla, después el código mínimo que la hace pasar y por último a refactorizar. Evita dar por terminado un cambio sin una prueba que lo demuestre.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://github.com/obra/superpowers/tree/22f0b463e7a5e579904dd6211a520321035526f7/skills/test-driven-development",
+      "archivos": [
+        {
+          "ruta": "writing-good-tests.md",
+          "tam": 8268,
+          "sha256": "51471c853306ff92ca8bb41dcaea05f31c0e46b03651f8f3c99754b7172f4ae1"
+        },
+        {
+          "ruta": "SKILL.md",
+          "tam": 9578,
+          "sha256": "64b03fce4aee5a97a93160cea8111f3ba13a17b7c001db4bd5836d67fd10705d"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "diseno_frontend",
+      "titulo": "Diseño de interfaces web",
+      "repositorio": "anthropics/skills",
+      "nombreRepositorio": "skills",
+      "ruta": "skills/frontend-design",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "descripcion": "Guía para crear interfaces web cuidadas y con identidad propia: tipografía, color, espaciado y composición, evitando el aspecto genérico. Pensada para páginas y componentes de frontend.",
+      "categoria": "diseno",
+      "ia": "general",
+      "licencia": "Apache-2.0",
+      "enlace": "https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/frontend-design",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 9390,
+          "sha256": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3"
+        },
+        {
+          "ruta": "LICENSE.txt",
+          "tam": 10174,
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-11-29"
+    }
+  ]
+}
