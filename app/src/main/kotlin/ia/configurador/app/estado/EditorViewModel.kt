@@ -5,7 +5,9 @@ import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import ia.configurador.app.datos.AdjuntosTerceros
 import ia.configurador.app.datos.ImportacionInvalida
+import ia.configurador.app.datos.estaAgregada
 import ia.configurador.app.datos.leerSkills
+import ia.configurador.app.datos.nombreSkillCatalogoDisponible
 import ia.configurador.motor.importacion.LecturaSkills
 import ia.configurador.motor.importacion.LimitesSkills
 import ia.configurador.motor.importacion.nombreSkillDisponible
@@ -26,6 +28,7 @@ import ia.configurador.motor.modelo.ModoHerramienta
 import ia.configurador.motor.modelo.Obligacion
 import ia.configurador.motor.modelo.OpcionesExportacion
 import ia.configurador.motor.modelo.Perfil
+import ia.configurador.motor.modelo.SkillCatalogada
 import ia.configurador.motor.modelo.ReglaPropia
 import ia.configurador.motor.modelo.UsoModelo
 import ia.configurador.motor.reglas.Aviso
@@ -417,7 +420,17 @@ class EditorViewModel(
         }
     }
 
-    private fun incorporarSkills(lectura: LecturaSkills): List<Aviso> {
+    internal fun agregarSkillCatalogo(catalogada: SkillCatalogada, lectura: LecturaSkills): String {
+        val perfil = estado.value.perfil ?: return "La configuración no está abierta. Vuelve a abrirla."
+        if (catalogada.estaAgregada(perfil)) return "La skill ya está agregada."
+        val avisos = incorporarSkills(lectura, delCatalogo = true)
+        mutable.update { it.copy(avisosSkills = avisos) }
+        val rechazo = avisos.firstOrNull { it.gravedad != Gravedad.INFORMACION }
+        return if (rechazo == null) "Se agregó «${catalogada.titulo}»."
+        else "${rechazo.mensaje} Quita alguna skill y vuelve a intentarlo."
+    }
+
+    private fun incorporarSkills(lectura: LecturaSkills, delCatalogo: Boolean = false): List<Aviso> {
         val perfil = estado.value.perfil ?: return lectura.avisos
         val avisos = mutableListOf<Aviso>()
         val nombresAsignados = mutableMapOf<String, String?>()
@@ -435,7 +448,8 @@ class EditorViewModel(
                 avisos.add(avisoSubida("No se agregó «${skill.nombre}»", exceso, CategoriaAviso.LIMITE))
                 continue
             }
-            val nombre = nombreSkillDisponible(skill.nombre, nombresOcupados)
+            val nombre = if (delCatalogo) nombreSkillCatalogoDisponible(skill.nombre, nombresOcupados)
+                else nombreSkillDisponible(skill.nombre, nombresOcupados)
             nombresAsignados[skill.nombre] = nombre
             nombresOcupados.add(nombre)
             adjuntos[nombre] = archivos

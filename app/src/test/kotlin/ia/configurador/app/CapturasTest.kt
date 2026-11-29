@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -19,6 +21,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onAllNodesWithText
@@ -26,7 +29,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -48,11 +53,13 @@ import ia.configurador.app.ui.ContenidoBiblioteca
 import ia.configurador.app.ui.ContenidoInicio
 import ia.configurador.app.ui.ContenidoPlantillas
 import ia.configurador.app.ui.PantallaModelosPropios
+import ia.configurador.app.ui.PantallaSkills
 import ia.configurador.app.ui.SeccionPrincipal
 import ia.configurador.app.ui.editor.AccionesEditor
 import ia.configurador.app.ui.editor.ContenidoEditor
 import ia.configurador.app.ui.tema.TemaConfigurador
 import ia.configurador.motor.Motor
+import ia.configurador.motor.catalogo.CargadorSkills
 import ia.configurador.motor.modelo.Catalogo
 import ia.configurador.motor.modelo.Categoria
 import ia.configurador.motor.modelo.Modelo
@@ -117,6 +124,49 @@ class CapturasTest {
     @Test
     fun plantillas() = capturar("plantillas", SeccionPrincipal.PLANTILLAS) {
         ContenidoPlantillas(catalogo) {}
+    }
+
+    @Test
+    fun skillsTerceros() = capturaCatalogo("skills_terceros")
+
+    @Test
+    fun skillsTercerosBusqueda() = capturaCatalogo("skills_terceros_busqueda", filtrar = true)
+
+    @Test
+    @OptIn(ExperimentalRoborazziApi::class)
+    fun skillsCatalogoPaso3() {
+        val estado = EstadoEditor(catalogo, director, paso = 2, calculando = false)
+        compose.setContent { TemaConfigurador(colorDinamico = false) { ContenidoEditor(estado, AccionesEditor()) } }
+        abrirModulo("Skills y plugins de terceros")
+        abrirOpcionesAvanzadas()
+        compose.onNodeWithText("Buscar en el catálogo").performScrollTo().performClick()
+        esperarBuscadorSkills()
+        compose.onNodeWithText("Catálogo de skills").assertIsDisplayed()
+        captureScreenRoboImage("build/outputs/roborazzi/skills_catalogo_paso3.png")
+    }
+
+    private fun capturaCatalogo(nombre: String, filtrar: Boolean = false) =
+        capturar(nombre, SeccionPrincipal.SKILLS, preparar = {
+            esperarBuscadorSkills()
+            val datos = CargadorSkills.incluido()
+            compose.onNodeWithText("Todas (${datos.skills.size})").assertIsDisplayed()
+            if (filtrar) {
+                val skill = datos.skills.firstOrNull { it.id == "diseno_frontend" } ?: datos.skills.first()
+                compose.onNode(hasSetTextAction()).performTextInput(skill.titulo)
+                compose.onNode(hasSetTextAction()).performImeAction()
+                compose.onNode(hasText(skill.titulo) and !hasSetTextAction()).assertIsDisplayed()
+            }
+        }) {
+            val repositorio = remember { RepositorioPerfiles(temporal.root) }
+            PantallaSkills(repositorio, catalogo.ias.associate { it.destino to it.nombre },
+                remember { SnackbarHostState() }, red = remember { RedSkillsFalsa() })
+        }
+
+    private fun esperarBuscadorSkills() {
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("Buscar skills").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("Buscar skills").assertIsDisplayed()
     }
 
     @Test

@@ -37,7 +37,7 @@ object LimitesSkills {
     }
 }
 
-private val ubicacionSkills = LugarAviso.Opcion("terceros.lista")
+internal val ubicacionSkills = LugarAviso.Opcion("terceros.lista")
 private val extensionesTexto = setOf("md", "txt", "json", "yaml", "yml")
 private val extensionesScript = setOf("sh", "bash", "zsh", "ps1", "bat", "cmd", "py", "js", "mjs", "ts", "rb", "pl", "exe", "com", "msi")
 private val reservadosWindows = setOf("con", "prn", "aux", "nul", "conin$", "conout$") +
@@ -61,9 +61,9 @@ fun nombreSkillValido(nombre: String): Boolean =
     nombre.length in 1..64 && nombre.first() != '_' && nombre.last() != '_' &&
         nombre.all { it in 'a'..'z' || it in '0'..'9' || it == '_' } && rutaSkill(nombre) == nombre
 
-fun nombreSkillDisponible(base: String, ocupados: Set<String>): String =
+fun nombreSkillDisponible(base: String, ocupados: Set<String>, separador: String = "_"): String =
     if (base !in ocupados && nombreSkillValido(base)) base
-    else generateSequence(2) { it + 1 }.map { "${base.take(40).trimEnd('_')}_$it" }.first { it !in ocupados }
+    else generateSequence(2) { it + 1 }.map { "${base.take(40).trimEnd('_')}$separador$it" }.first { it !in ocupados }
 
 internal fun textoUtf8(bytes: ByteArray): String? = try {
     bytes.decodeToString(throwOnInvalidSequence = true)
@@ -230,15 +230,8 @@ internal object LectorSkills {
                 avisos.add(aviso)
                 continue
             }
-            val scripts = archivos.count { (ruta, contenido) ->
-                ruta in ejecutables || ruta.extension() in extensionesScript || esEjecutable(contenido) ||
-                    ruta.split('/').dropLast(1).any { it.equals("hooks", true) }
-            }
-            if (scripts > 0) avisos.add(Aviso(
-                Gravedad.INFORMACION, CategoriaAviso.ARCHIVO, "\"$nombre\" trae $scripts scripts o hooks: revísalos antes de activarla",
-                "La skill incluye archivos que pueden ejecutarse.", "Su contenido puede realizar acciones en el proyecto.",
-                "Lee los scripts y hooks antes de activar la skill.", ubicacionSkills,
-            ))
+            val scripts = contarScriptsSkill(archivos, ejecutables)
+            if (scripts > 0) avisos.add(avisoScriptsSkill(nombre, scripts))
             ocupados.add(nombre)
             skills.add(SkillLeida(SkillTercero(nombre, descripcion, origen, archivos.keys.toList(), traeScripts = scripts > 0), archivos))
         }
@@ -251,6 +244,21 @@ internal object LectorSkills {
 private fun String.carpeta() = substringBeforeLast('/', "")
 private fun String.extension() = substringAfterLast('.', "").lowercase()
 private fun String.sinExtension() = substringBeforeLast('.')
+
+internal fun contarScriptsSkill(archivos: Map<String, ByteArray>, ejecutables: Set<String> = emptySet()): Int =
+    archivos.count { (ruta, contenido) ->
+        ruta in ejecutables || ruta.extension() in extensionesScript || esEjecutable(contenido) ||
+            ruta.split('/').dropLast(1).any { it.equals("hooks", true) }
+    }
+
+internal fun avisoScriptsSkill(nombre: String, scripts: Int): Aviso {
+    val detalle = if (scripts > 0) "$scripts scripts o hooks" else "scripts o hooks"
+    return Aviso(
+        Gravedad.INFORMACION, CategoriaAviso.ARCHIVO, "\"$nombre\" trae $detalle: revísalos antes de activarla",
+        "La skill incluye archivos que pueden ejecutarse.", "Su contenido puede realizar acciones en el proyecto.",
+        "Lee los scripts y hooks antes de activar la skill.", ubicacionSkills,
+    )
+}
 
 private fun esEjecutable(bytes: ByteArray): Boolean {
     if (bytes.size < 2) return false

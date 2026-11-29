@@ -68,6 +68,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.UploadFile
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
@@ -249,6 +250,7 @@ private object AbrirSkills : ActivityResultContracts.OpenMultipleDocuments() {
 @Composable
 private fun SkillsSubidas(estado: EstadoEditor, perfil: Perfil, acciones: AccionesEditor) {
     val resolver = LocalContext.current.contentResolver
+    var verCatalogo by rememberSaveable { mutableStateOf(false) }
     val selector = rememberLauncherForActivityResult(AbrirSkills) { archivos -> acciones.subirSkills(resolver, archivos) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
         // Pedido del usuario: el botón de subir tiene que diferenciarse de los chips de sugerencias de arriba.
@@ -266,6 +268,15 @@ private fun SkillsSubidas(estado: EstadoEditor, perfil: Perfil, acciones: Accion
             Icon(Icons.Outlined.UploadFile, contentDescription = null)
             Spacer(Modifier.width(Espacio.sm))
             Text(if (estado.subiendoSkills) "Leyendo archivos…" else "Subir skills (.zip, .md o .txt)")
+        }
+        FilledTonalButton(
+            onClick = { verCatalogo = true },
+            enabled = !estado.subiendoSkills,
+            modifier = Modifier.fillMaxWidth().heightIn(min = Espacio.toqueMinimo),
+        ) {
+            Icon(Icons.Outlined.Search, contentDescription = null)
+            Spacer(Modifier.width(Espacio.sm))
+            Text("Buscar en el catálogo")
         }
         for (skill in perfil.skillsTerceros) {
             key(skill.nombre) {
@@ -287,6 +298,10 @@ private fun SkillsSubidas(estado: EstadoEditor, perfil: Perfil, acciones: Accion
             }
         }
         estado.avisosSkills.forEach { TarjetaAviso(it) }
+    }
+    if (verCatalogo) {
+        val nombresIa = remember(estado.catalogo) { estado.catalogo.ias.associate { it.destino to it.nombre } }
+        HojaCatalogoSkills(perfil, nombresIa, acciones.agregarSkillCatalogo, cerrar = { verCatalogo = false })
     }
 }
 

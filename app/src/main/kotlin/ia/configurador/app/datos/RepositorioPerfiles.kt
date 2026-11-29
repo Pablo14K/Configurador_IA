@@ -1,7 +1,10 @@
 package ia.configurador.app.datos
 
 import ia.configurador.motor.Motor
+import ia.configurador.motor.importacion.LimitesSkills
+import ia.configurador.motor.importacion.SkillLeida
 import ia.configurador.motor.modelo.Perfil
+import ia.configurador.motor.modelo.SkillCatalogada
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -79,6 +82,22 @@ class RepositorioPerfiles(
         escribirConAdjuntos(perfil, nuevos)
         val conservados = perfil.skillsTerceros.map { it.nombre }.toSet()
         terceros.limpiar(perfil.id, conservados)
+    }
+
+    internal suspend fun agregarSkillCatalogo(id: String, catalogada: SkillCatalogada, leida: SkillLeida): String = enDisco {
+        val perfil = abrirArchivo(archivo(id), id) ?: return@enDisco "La configuración ya no está disponible. Elige otra de Guardadas."
+        if (catalogada.estaAgregada(perfil)) return@enDisco "La skill ya está agregada a «${perfil.nombre}»."
+        if (perfil.skillsTerceros.size >= LimitesSkills.SKILLS)
+            throw ImportacionInvalida("El perfil admite hasta 20 skills.")
+        val ocupados = perfil.skillsTerceros.mapTo(mutableSetOf()) { it.nombre }
+        val nombre = nombreSkillCatalogoDisponible(leida.skill.nombre, ocupados)
+        val nuevos = mapOf(nombre to leida.archivos)
+        validarLimitesSkills(terceros.leer(perfil) + nuevos)
+        escribirConAdjuntos(perfil.copy(
+            skillsTerceros = perfil.skillsTerceros + leida.skill.copy(nombre = nombre),
+            modificadoEl = LocalDate.now().toString(),
+        ), nuevos)
+        "Se agregó «${catalogada.titulo}» a «${perfil.nombre}»."
     }
 
     internal suspend fun leerTerceros(perfil: Perfil): AdjuntosTerceros = enDisco { terceros.leer(perfil) }

@@ -2,11 +2,13 @@ package ia.configurador.app.ui.editor
 
 import android.content.ContentResolver
 import android.net.Uri
+import ia.configurador.motor.importacion.LecturaSkills
 import ia.configurador.motor.modelo.FormatoInstalador
 import ia.configurador.motor.modelo.FilaDelegacion
 import ia.configurador.motor.modelo.ModoHerramienta
 import ia.configurador.motor.modelo.Obligacion
 import ia.configurador.motor.modelo.ReglaPropia
+import ia.configurador.motor.modelo.SkillCatalogada
 import ia.configurador.motor.reglas.Aviso
 import ia.configurador.motor.reglas.Conflicto
 import ia.configurador.motor.reglas.Sugerencia
@@ -29,6 +31,7 @@ data class AccionesEditor(
     val cambiarOpcion: (String, JsonElement) -> Unit = { _, _ -> },
     val alternarSugerenciaOpcion: (String, String) -> Unit = { _, _ -> },
     val subirSkills: (ContentResolver, List<Uri>) -> Unit = { _, _ -> },
+    val agregarSkillCatalogo: (SkillCatalogada, LecturaSkills) -> String = { _, _ -> "La configuración no está abierta." },
     val incluirSkill: (String, Boolean) -> Unit = { _, _ -> },
     val quitarSkill: (String) -> Unit = {},
     val cambiarObligacion: (String, Obligacion) -> Unit = { _, _ -> },

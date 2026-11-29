@@ -47,7 +47,7 @@ import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.WifiOff
+import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -126,9 +126,9 @@ private val PASOS_RESUMEN = listOf(
 
 private val PUNTOS_PRIVACIDAD = listOf(
     PuntoPrivacidad(
-        titulo = "Sin Internet",
-        prefijo = "La app no usa Internet ni envía nada fuera.",
-        icono = Icons.Outlined.WifiOff,
+        titulo = "Conexión solo para descargar skills",
+        prefijo = "La app solo se conecta a GitHub cuando descargas una skill del catálogo.",
+        icono = Icons.Outlined.Wifi,
     ),
     PuntoPrivacidad(
         titulo = "Solo en tu teléfono",
@@ -611,9 +611,9 @@ private fun PaginaPrivacidad() {
         ilustracion = {
             IlustracionBienvenida(
                 iconoPrincipal = Icons.Outlined.Shield,
-                iconoSuperiorIzq = Icons.Outlined.WifiOff,
+                iconoSuperiorIzq = Icons.Outlined.Wifi,
                 iconoInferiorDer = Icons.Outlined.Lock,
-                descripcion = "Ilustración: privacidad sin Internet, datos guardados en el teléfono y respeto a la seguridad de la IA",
+                descripcion = "Ilustración de privacidad: los datos quedan en el teléfono",
                 colorFondoPrincipal = MaterialTheme.colorScheme.tertiaryContainer,
                 colorIconoPrincipal = MaterialTheme.colorScheme.onTertiaryContainer,
             )

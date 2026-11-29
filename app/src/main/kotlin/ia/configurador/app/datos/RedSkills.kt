@@ -1,0 +1,75 @@
+package ia.configurador.app.datos
+
+import ia.configurador.motor.importacion.UrlsSkills
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.NoRouteToHostException
+import java.net.URI
+import java.net.UnknownHostException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.runInterruptible
+
+internal fun interface RedSkills {
+    suspend fun bajar(url: String, limiteBytes: Int): ByteArray
+}
+
+internal class FalloDescargaSkill(mensaje: String) : IOException(mensaje)
+
+internal const val SKILL_CAMBIADA = "El archivo cambió desde la revisión: no se instala"
+internal const val SKILL_SIN_CONEXION =
+    "No se pudo descargar la skill. No hay conexión con GitHub. Comprueba tu conexión a Internet y vuelve a intentarlo."
+internal const val SKILL_SERVIDOR =
+    "No se pudo descargar la skill. El servidor de GitHub no respondió con el archivo. Vuelve a intentarlo más tarde."
+internal const val SKILL_ARCHIVO_GRANDE =
+    "No se pudo descargar la skill. El archivo supera el límite de 2 MB. Elige otra skill del catálogo."
+
+internal object RedSkillsGitHub : RedSkills {
+    override suspend fun bajar(url: String, limiteBytes: Int): ByteArray {
+        val uri = URI(url)
+        require(uri.scheme == "https" && uri.rawAuthority == UrlsSkills.HOST &&
+            uri.rawQuery == null && uri.rawFragment == null)
+        val contexto = currentCoroutineContext()
+        return runInterruptible(Dispatchers.IO) {
+            val conexion = uri.toURL().openConnection() as HttpURLConnection
+            try {
+                conexion.connectTimeout = 15_000
+                conexion.readTimeout = 15_000
+                conexion.instanceFollowRedirects = false
+                conexion.useCaches = false
+                when (conexion.responseCode) {
+                    HttpURLConnection.HTTP_OK -> Unit
+                    HttpURLConnection.HTTP_NOT_FOUND, HttpURLConnection.HTTP_GONE ->
+                        throw FalloDescargaSkill(
+                            "$SKILL_CAMBIADA. GitHub ya no ofrece el archivo revisado. Espera una actualización del catálogo.",
+                        )
+                    else -> throw FalloDescargaSkill(SKILL_SERVIDOR)
+                }
+                if ((conexion.getHeaderField("Content-Length")?.toLongOrNull() ?: 0L) > limiteBytes)
+                    throw FalloDescargaSkill(SKILL_ARCHIVO_GRANDE)
+                conexion.inputStream.use { entrada ->
+                    val salida = ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    while (true) {
+                        contexto.ensureActive()
+                        val leidos = entrada.read(buffer)
+                        if (leidos == -1) break
+                        if (leidos > limiteBytes - salida.size()) throw FalloDescargaSkill(SKILL_ARCHIVO_GRANDE)
+                        salida.write(buffer, 0, leidos)
+                    }
+                    salida.toByteArray()
+                }
+            } finally {
+                conexion.disconnect()
+            }
+        }
+    }
+}
+
+internal fun IOException.mensajeDescargaSkill(): String = when (this) {
+    is FalloDescargaSkill -> message.orEmpty()
+    is UnknownHostException, is NoRouteToHostException -> SKILL_SIN_CONEXION
+    else -> SKILL_SERVIDOR
+}

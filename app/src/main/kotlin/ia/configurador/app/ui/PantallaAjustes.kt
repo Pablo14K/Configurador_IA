@@ -60,7 +60,7 @@ fun ContenidoAjustes(estado: ValoresAjustes, version: String, acciones: Acciones
         HorizontalDivider()
         Text("Acerca de", style = MaterialTheme.typography.titleMedium)
         Text("Versión $version")
-        Text("La app no usa Internet. Lo que escribes queda en el teléfono.")
+        Text("La app solo se conecta a GitHub cuando descargas una skill del catálogo. Lo que escribes queda en el teléfono.")
         TextButton(
             onClick = acciones.verBienvenida, modifier = Modifier.heightIn(min = Espacio.toqueMinimo),
         ) { Text("Ver la bienvenida otra vez") }

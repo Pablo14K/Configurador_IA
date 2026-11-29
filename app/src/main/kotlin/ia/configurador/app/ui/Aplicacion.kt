@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Dashboard
+import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
@@ -63,6 +64,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable data object Inicio
 @Serializable data object Biblioteca
+@Serializable data object Skills
 @Serializable data object Plantillas
 @Serializable data object Ajustes
 @Serializable data object ModelosPropios
@@ -190,6 +192,10 @@ private fun Navegacion(
         ) {
             composable<Inicio> { PantallaInicio(bibliotecaActual, accionesActuales) { cambiarSeccion(SeccionPrincipal.PLANTILLAS) } }
             composable<Biblioteca> { PantallaBiblioteca(bibliotecaActual, accionesActuales) }
+            composable<Skills> {
+                val nombresIa = catalogosActuales.combinado.ias.associate { it.destino to it.nombre }
+                PantallaSkills(contenedor.perfiles, nombresIa, mensajes)
+            }
             composable<Plantillas> { PantallaPlantillas(bibliotecaActual) { navegacion.navigate(Editor(plantillaId = it)) } }
             composable<Ajustes> { PantallaAjustes(ajustes) { navegacion.navigate(ModelosPropios) } }
             composable<ModelosPropios> {
@@ -235,6 +241,7 @@ private class AlmacenBiblioteca : ViewModel(), ViewModelStoreOwner {
 internal enum class SeccionPrincipal(val ruta: Any, val titulo: String, val icono: ImageVector) {
     INICIO(Inicio, "Inicio", Icons.Outlined.Home),
     BIBLIOTECA(Biblioteca, "Guardadas", Icons.Outlined.FolderOpen),
+    SKILLS(Skills, "Skills", Icons.Outlined.Extension),
     PLANTILLAS(Plantillas, "Plantillas", Icons.Outlined.Dashboard),
     AJUSTES(Ajustes, "Ajustes", Icons.Outlined.Settings),
 }

@@ -9,10 +9,12 @@ import ia.configurador.motor.importacion.ImportadorGuia
 import ia.configurador.motor.importacion.LectorSkills
 import ia.configurador.motor.importacion.LecturaSkills
 import ia.configurador.motor.importacion.ResultadoImportacion
+import ia.configurador.motor.importacion.leerSkillDescargada
 import ia.configurador.motor.modelo.Catalogo
 import ia.configurador.motor.modelo.FilaDelegacion
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.ReglaPropia
+import ia.configurador.motor.modelo.SkillCatalogada
 import ia.configurador.motor.reglas.CategoriaAviso
 import ia.configurador.motor.reglas.LugarAviso
 import ia.configurador.motor.reglas.Combinador
@@ -69,6 +71,9 @@ object Motor {
         }
 
     fun leerSkills(nombreArchivo: String, bytes: ByteArray): LecturaSkills = LectorSkills.leer(nombreArchivo, bytes)
+
+    fun skillDesdeDescarga(skill: SkillCatalogada, archivos: Map<String, ByteArray>): LecturaSkills =
+        leerSkillDescargada(skill, archivos)
 
     fun exportar(
         c: Catalogo, p: Perfil, fecha: String,

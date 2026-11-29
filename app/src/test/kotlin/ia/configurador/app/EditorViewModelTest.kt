@@ -2,9 +2,12 @@ package ia.configurador.app
 
 import androidx.lifecycle.viewModelScope
 import ia.configurador.app.datos.RepositorioPerfiles
+import ia.configurador.app.datos.descargarSkill
+import ia.configurador.app.datos.estaAgregada
 import ia.configurador.app.estado.EditorViewModel
 import ia.configurador.app.estado.nombreArchivoZip
 import ia.configurador.motor.Motor
+import ia.configurador.motor.importacion.UrlsSkills
 import ia.configurador.motor.modelo.FilaDelegacion
 import ia.configurador.motor.modelo.Obligacion
 import ia.configurador.motor.reglas.CategoriaAviso
@@ -463,6 +466,25 @@ class EditorViewModelTest {
         editor.guardarAhora()?.join()
         assertEquals(contenido, exportados().single { it.ruta == ruta }.contenido)
         assertEquals(contenido, repositorio.leerTerceros(perfil()).getValue("revision").getValue("SKILL.md").decodeToString())
+    }
+
+    @Test
+    fun agregaUnaSkillDescargadaEnElEditorYGuardaSusAdjuntos() = runTest {
+        abrirEditor()
+        editor.cambiarNombre("Configuración del equipo")
+        val contenido = "Revisa el diseño.".encodeToByteArray()
+        val skill = skillDePrueba(contenido)
+        val url = UrlsSkills.archivo(skill, skill.archivos.single())
+        val lectura = descargarSkill(RedSkillsFalsa(mapOf(url to contenido)), skill)
+        assertTrue(editor.agregarSkillCatalogo(skill, lectura).startsWith("Se agregó"))
+        assertTrue(skill.estaAgregada(perfil()))
+        assertEquals("La skill ya está agregada.", editor.agregarSkillCatalogo(skill, lectura))
+        assertEquals(1, perfil().skillsTerceros.size)
+        editor.guardarAhora()?.join()
+        val guardado = checkNotNull(repositorio.obtener(perfil().id))
+        assertTrue(skill.estaAgregada(guardado))
+        assertEquals("Revisa el diseño.", repositorio.leerTerceros(guardado)
+            .getValue(skill.id).getValue("SKILL.md").decodeToString())
     }
 
     private fun TestScope.abrirEditor(plantillaId: String? = null) {

@@ -58,6 +58,7 @@ internal data class DescargaZip(val ocupada: Boolean, val iniciar: (String) -> U
 @Composable
 internal fun recordarDescargaZip(
     mensajes: SnackbarHostState,
+    errorSelector: String = "Android no pudo abrir el selector. Usa «Compartir» desde el editor para obtener el ZIP.",
     cargar: suspend (String) -> ZipParaDescargar,
 ): DescargaZip {
     val contexto = LocalContext.current
@@ -122,7 +123,7 @@ internal fun recordarDescargaZip(
                 } catch (_: Exception) {
                     pendiente = null
                     zipPendiente = null
-                    throw DescargaNoDisponible("Android no pudo abrir el selector. Usa «Compartir» desde el editor para obtener el ZIP.")
+                    throw DescargaNoDisponible(errorSelector)
                 }
             }
         }
