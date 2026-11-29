@@ -42,6 +42,7 @@ LC_ALL=C.UTF-8 ./gradlew :motor:test :app:testDebugUnitTest :app:lintDebug :app:
 | 26/11/2026 | Gemini con 4 Hydrogen en `xhigh` (`gemini-4-hydrogen-xhigh`) |
 | 26/11/2026 | La guía Configuracion_IA vive adaptada en `.claude/skills/Configuracion_IA/` |
 | 26/11/2026 | V1 sin Internet; nombre «Configurador IA»; sólo APK (sin Google Play); sin skills de terceros |
+| 29/11/2026 | Internet sólo para descargar skills del catálogo de terceros desde raw.githubusercontent.com (commit fijo y sha256) |
 | 26/11/2026 | Lo avanzado va en desplegables siempre disponibles; avanzado = sólo lo técnico (umbrales, archivos, comandos, git, niveles de razonamiento); las opciones de elección son básicas salvo que sus valores sean técnicos |
 
 ## Estado de las fases
@@ -56,6 +57,7 @@ LC_ALL=C.UTF-8 ./gradlew :motor:test :app:testDebugUnitTest :app:lintDebug :app:
 | 4. Avanzado | terminada (0.5.0, `docs/encargos/fase4_avanzado.md`) |
 | 5. Importar y extras | terminada (0.5.0, `docs/encargos/fase5_importar_y_extras.md`) |
 | 6. Pulido | bienvenida (0.5.0). Pendiente: firma del APK (decisión del usuario), GitHub Actions (mensaje de error de la cuenta), diseño para tablet |
+| Pedido del 29/11 | 0.9.0: módulo «Skills de terceros» (`fase8_skills_terceros_app.md`) con 100 skills revisadas (ver «Catálogo de skills de terceros» abajo) |
 | Pedidos sobre la 0.6.x | 0.6.1 nombre en el paso 1; 0.6.2 botón de subir skills; 0.7.0 documentos y escritura y categorías (`fase7_documentos_catalogo.md`, `fase7_categorias_app.md`) |
 | Pedidos sobre la 0.5.0 | 0.6.0: skills de terceros como archivo (`fase5b`), sugerencias de texto (`fase5c`), claridad y descarga (`fase5d`) |
 | Pedidos sobre la 0.4.0 | 0.4.1 arreglo de ICU; 0.5.0 objetivos que se deshacen, «Detalles», un mensaje por vez (`docs/encargos/fase4b_objetivos_y_mensajes.md`) |
@@ -81,7 +83,20 @@ LC_ALL=C.UTF-8 ./gradlew :motor:test :app:testDebugUnitTest :app:lintDebug :app:
   las interpreta ICU, que rechaza construcciones que Java acepta (llaves sueltas, `(?U)`, clases `\p{java…}`). La 0.4.0
   falló entera en el teléfono por eso. `ExpresionesAndroidTest` revisa cada expresión literal del motor y de la app.
 
+## Catálogo de skills de terceros
+
+`motor/src/main/resources/catalogo/skills_terceros.json` (contrato en `modelo/SkillsCatalogo.kt`). Cómo se armó (29/11/2026):
+listas «awesome» de skills y repositorios públicos clonados → inventario de unas 3.700 skills con su commit y el sha256 de
+cada archivo, y un barrido automático de patrones peligrosos → preselección por un agente Sonnet → lectura de seguridad por
+agentes Haiku (aprobada / revisar / excluir, con archivo y línea) → el director decide los dudosos. Se dejó afuera toda skill
+que busque evadir detectores de IA o de plagio, oculte la autoría de IA, mande datos a terceros (telemetría), instale
+paquetes sin versión fija, publique o reescriba historia sin aprobación, o dependa de skills que no vienen con ella. Antes de
+publicar el catálogo se bajaron todos sus archivos de raw.githubusercontent.com y se comprobó su sha256.
+
+Para sumar o cambiar skills: mismo camino (el commit nuevo se vuelve a revisar entero) y `ValidadorSkills` en las pruebas
+(con 50 o más skills exige al menos 60 % del grupo programación).
+
 ## Qué no hacer
 
 - No commitear credenciales, claves de firma ni `local.properties`.
-- No agregar el permiso de Internet a la app sin decisión del usuario.
+- No ampliar el uso de Internet de la app (otros hosts u otros fines) sin decisión del usuario.

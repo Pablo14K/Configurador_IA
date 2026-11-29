@@ -125,8 +125,11 @@ verificó.
   restricciones del proveedor o similar, se avisa y no se incluye tal cual.
 - Cada archivo generado lleva una línea fija: *estas reglas ordenan la forma de trabajo y no reemplazan las políticas del
   proveedor*.
-- **Sin permiso de Internet en la v1** (propuesta): la app no envía nada a ningún lado. Lo que el usuario escribe queda en el
-  teléfono.
+- **Internet sólo para el catálogo de skills de terceros** (decisión del usuario, 29/11/2026): la app se conecta a
+  `raw.githubusercontent.com` únicamente cuando se descarga o agrega una skill del catálogo, y sólo baja los archivos del
+  commit revisado, comprobados uno por uno con su sha256. No envía nada de lo que el usuario escribe: eso queda en el
+  teléfono. Las skills del catálogo se eligen por lo que ayudan a trabajar; ninguna busca saltar la seguridad del agente,
+  evadir detectores de IA o de plagio, ni ocultar el uso de IA donde hay que declararlo.
 
 ## 7. Destinos y qué trae el zip
 
@@ -265,3 +268,6 @@ Todas resueltas el 26/11/2026:
 - Nombre: «Configurador IA».
 - Distribución: sólo APK, sin Google Play.
 - Sin las skills de terceros de la guía en este proyecto.
+- 29/11/2026: módulo «Skills de terceros» con un catálogo de 100 skills públicas de GitHub (al menos 60 % de programación
+  y diseño, el resto de documentos, escritura y diversión), revisadas por seguridad, fijadas a un commit y verificadas por
+  sha256; se descargan con Internet desde ese módulo o se agregan desde el paso 3.
