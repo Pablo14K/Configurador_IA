@@ -26,6 +26,7 @@ data class AccionesAjustes(
     val cambiarTema: (Tema) -> Unit = {},
     val cambiarColorDinamico: (Boolean) -> Unit = {},
     val cambiarModoAvanzado: (Boolean) -> Unit = {},
+    val cambiarAvisoInternetSkills: (Boolean) -> Unit = {},
     val abrirModelos: () -> Unit = {},
     val verBienvenida: () -> Unit = {},
 )
@@ -38,6 +39,7 @@ fun PantallaAjustes(viewModel: AjustesViewModel, abrirModelos: () -> Unit) {
             cambiarTema = { tema -> viewModel.cambiarTema(tema) },
             cambiarColorDinamico = { activar -> viewModel.cambiarColorDinamico(activar) },
             cambiarModoAvanzado = { activar -> viewModel.cambiarModoAvanzado(activar) },
+            cambiarAvisoInternetSkills = { activar -> viewModel.cambiarAvisoInternetSkills(activar) },
             abrirModelos = abrirModelos,
             verBienvenida = viewModel::verBienvenidaOtraVez,
         ))
@@ -54,6 +56,10 @@ fun ContenidoAjustes(estado: ValoresAjustes, version: String, acciones: Acciones
         Desplegable("Tema", estado.tema.etiqueta, Tema.entries.map { it to it.etiqueta }, acciones.cambiarTema)
         Interruptor("Color dinámico", estado.colorDinamico, acciones.cambiarColorDinamico, Modifier.fillMaxWidth())
         Interruptor("Modo avanzado por defecto", estado.modoAvanzado, acciones.cambiarModoAvanzado, Modifier.fillMaxWidth())
+        Interruptor(
+            "Avisar que se necesita Internet antes de descargar una skill", estado.avisoInternetSkills,
+            acciones.cambiarAvisoInternetSkills, Modifier.fillMaxWidth(),
+        )
         OutlinedButton(
             onClick = acciones.abrirModelos, modifier = Modifier.fillMaxWidth().heightIn(min = Espacio.toqueMinimo),
         ) { Text("Modelos propios") }

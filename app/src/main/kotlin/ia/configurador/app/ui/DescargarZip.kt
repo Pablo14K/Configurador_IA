@@ -35,6 +35,9 @@ import kotlinx.coroutines.launch
 
 internal class DescargaNoDisponible(val explicacion: String) : Exception(explicacion)
 
+/** La pantalla ya explicó el problema con su propio diálogo (por ejemplo, sin conexión): no se muestra otro mensaje. */
+internal class DescargaYaAvisada : Exception()
+
 internal fun prepararDescarga(perfil: Perfil, exportacion: Exportacion?): ZipParaDescargar {
     if (perfil.nombre.isBlank()) throw DescargaNoDisponible("Ponle un nombre a la configuración en el paso IA.")
     val archivos = exportacion?.archivos.orEmpty()
@@ -90,6 +93,8 @@ internal fun recordarDescargaZip(
                 operacion()
             } catch (cancelacion: CancellationException) {
                 throw cancelacion
+            } catch (_: DescargaYaAvisada) {
+                // Ya se mostró el diálogo correspondiente.
             } catch (error: DescargaNoDisponible) {
                 avisar(error.explicacion)
             } catch (error: Exception) {

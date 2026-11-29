@@ -22,6 +22,8 @@ data class ValoresAjustes(
     val modoAvanzado: Boolean = false,
     /** La bienvenida se muestra una sola vez, la primera vez que se abre la app. */
     val bienvenidaVista: Boolean = false,
+    /** Avisar que hace falta Internet antes de bajar una skill del catálogo («No volver a mostrar» lo apaga). */
+    val avisoInternetSkills: Boolean = true,
 )
 
 private val Context.almacenAjustes by preferencesDataStore(name = "ajustes")
@@ -37,6 +39,7 @@ class Ajustes(contexto: Context) {
             colorDinamico = preferencias[COLOR_DINAMICO] ?: true,
             modoAvanzado = preferencias[MODO_AVANZADO] ?: false,
             bienvenidaVista = preferencias[BIENVENIDA_VISTA] ?: false,
+            avisoInternetSkills = preferencias[AVISO_INTERNET_SKILLS] ?: true,
         )
     }
 
@@ -56,10 +59,15 @@ class Ajustes(contexto: Context) {
         almacen.edit { it[BIENVENIDA_VISTA] = vista }
     }
 
+    suspend fun cambiarAvisoInternetSkills(activar: Boolean) {
+        almacen.edit { it[AVISO_INTERNET_SKILLS] = activar }
+    }
+
     private companion object {
         val TEMA = stringPreferencesKey("tema")
         val COLOR_DINAMICO = booleanPreferencesKey("colorDinamico")
         val MODO_AVANZADO = booleanPreferencesKey("modoAvanzado")
         val BIENVENIDA_VISTA = booleanPreferencesKey("bienvenidaVista")
+        val AVISO_INTERNET_SKILLS = booleanPreferencesKey("avisoInternetSkills")
     }
 }

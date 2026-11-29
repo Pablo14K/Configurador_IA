@@ -3,17 +3,25 @@ package ia.configurador.app.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Clear
+import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Wifi
+import androidx.compose.material.icons.outlined.WifiOff
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -26,6 +34,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -36,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -51,6 +61,7 @@ import ia.configurador.app.ui.componentes.TarjetaSkill
 import ia.configurador.motor.importacion.LecturaSkills
 import ia.configurador.motor.modelo.CatalogoSkills
 import ia.configurador.motor.modelo.SkillCatalogada
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -66,7 +77,6 @@ internal fun recordarCatalogoSkills(): State<Result<CatalogoSkills>?> = produceS
 @Composable
 internal fun ListaSkills(
     catalogo: Result<CatalogoSkills>?,
-    nombresIa: Map<String, String>,
     modifier: Modifier = Modifier,
     compacta: Boolean = false,
     acciones: @Composable (SkillCatalogada) -> Unit,
@@ -85,20 +95,12 @@ internal fun ListaSkills(
         verticalArrangement = Arrangement.spacedBy(Espacio.sm),
     ) {
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(Espacio.xs)) {
-                Text(
-                    if (compacta) "Catálogo de skills" else "Skills de terceros",
-                    Modifier.semantics { heading() },
-                    style = if (compacta) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Text(
-                    if (compacta) "Agregar una skill usa Internet."
-                    else "Skills públicas de GitHub, revisadas por seguridad. Ver la lista no usa Internet; descargar sí.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            Text(
+                if (compacta) "Catálogo de skills" else "Skills de terceros",
+                Modifier.semantics { heading() },
+                style = if (compacta) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
         if (datos != null) {
             item {
@@ -134,8 +136,7 @@ internal fun ListaSkills(
                 EstadoVacio(Icons.Outlined.Search, "No se encontraron skills", "Prueba otra búsqueda o categoría.")
             }
             items(coincidencias, key = { it.id }) { skill ->
-                TarjetaSkill(skill, categorias.getValue(skill.categoria),
-                    skill.ia.takeUnless { it == "general" }?.let { nombresIa[it] ?: it }, compacta) { acciones(skill) }
+                TarjetaSkill(skill, categorias.getValue(skill.categoria), compacta) { acciones(skill) }
             }
         } else if (catalogo == null) {
             item {
@@ -208,4 +209,100 @@ internal fun MensajeCatalogoSkill(mensaje: String) {
         Text(mensaje, Modifier.fillMaxWidth().padding(Espacio.md).semantics { liveRegion = LiveRegionMode.Polite },
             style = MaterialTheme.typography.bodyMedium)
     }
+}
+
+/** Preferencia «Avisar que se necesita Internet» (Ajustes); la casilla «No volver a mostrar» llama a [ocultar]. */
+internal data class PreferenciaAvisoSkills(val mostrar: Boolean = true, val ocultar: () -> Unit = {})
+
+internal val LocalAvisoSkills = compositionLocalOf { PreferenciaAvisoSkills() }
+
+private data class PedidoSkill(val skill: SkillCatalogada, val agregar: Boolean, val seguir: () -> Unit)
+
+/**
+ * Antes de bajar una skill: avisa que hace falta Internet (con «No volver a mostrar») y, si trae scripts, que hay que
+ * revisarlos. Devuelve la función que pide permiso y, al aceptar, sigue con la descarga.
+ */
+@Composable
+internal fun recordarAvisoDescargaSkill(): (SkillCatalogada, Boolean, () -> Unit) -> Unit {
+    val preferencia = LocalAvisoSkills.current
+    var pendiente by remember { mutableStateOf<PedidoSkill?>(null) }
+    pendiente?.let { pedido ->
+        DialogoAvisoDescarga(pedido.skill, pedido.agregar, preferencia.mostrar, cancelar = { pendiente = null }) { noMostrar ->
+            pendiente = null
+            if (noMostrar) preferencia.ocultar()
+            pedido.seguir()
+        }
+    }
+    return remember(preferencia) {
+        { skill, agregar, seguir ->
+            if (preferencia.mostrar || skill.traeScripts) pendiente = PedidoSkill(skill, agregar, seguir) else seguir()
+        }
+    }
+}
+
+@Composable
+private fun DialogoAvisoDescarga(
+    skill: SkillCatalogada,
+    agregar: Boolean,
+    avisoInternet: Boolean,
+    cancelar: () -> Unit,
+    seguir: (noMostrar: Boolean) -> Unit,
+) {
+    var noMostrar by rememberSaveable { mutableStateOf(false) }
+    val archivos = skill.archivos.size
+    AlertDialog(
+        onDismissRequest = cancelar,
+        icon = { Icon(if (avisoInternet) Icons.Outlined.Wifi else Icons.Outlined.Code, contentDescription = null) },
+        title = { Text(if (avisoInternet) "Se necesita Internet" else "Esta skill trae scripts") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
+                if (avisoInternet) Text(
+                    "Para ${if (agregar) "agregar" else "descargar"} «${skill.titulo}», la app se conecta a GitHub, baja " +
+                        (if (archivos == 1) "su archivo" else "sus $archivos archivos") +
+                        " (${tamanoLegible(skill.archivos.sumOf { it.tam })}) y comprueba que " +
+                        (if (archivos == 1) "sea el mismo que se revisó." else "sean los mismos que se revisaron."),
+                )
+                if (skill.traeScripts) Text(
+                    "Trae scripts: revísalos antes de usarla.",
+                    color = MaterialTheme.colorScheme.tertiary,
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                if (avisoInternet) Row(
+                    Modifier.fillMaxWidth().heightIn(min = Espacio.toqueMinimo)
+                        .toggleable(noMostrar, role = Role.Checkbox) { noMostrar = it },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Espacio.sm),
+                ) {
+                    Checkbox(noMostrar, onCheckedChange = null)
+                    Text("No volver a mostrar")
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { seguir(noMostrar) }) { Text(if (agregar) "Agregar" else "Descargar") } },
+        dismissButton = { TextButton(onClick = cancelar) { Text("Cancelar") } },
+    )
+}
+
+/** Sin conexión: explica que no se puede seguir con la descarga y ofrece reintentar. */
+@Composable
+internal fun DialogoSinConexion(titulo: String, reintentar: () -> Unit, cerrar: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = cerrar,
+        icon = { Icon(Icons.Outlined.WifiOff, contentDescription = null) },
+        title = { Text("Sin conexión a Internet") },
+        text = {
+            Text(
+                "No se puede seguir con la descarga de «$titulo» porque el teléfono no tiene conexión. " +
+                    "Conéctate a una red Wi-Fi o a los datos móviles y vuelve a intentarlo.",
+            )
+        },
+        confirmButton = { TextButton(onClick = reintentar) { Text("Reintentar") } },
+        dismissButton = { TextButton(onClick = cerrar) { Text("Cerrar") } },
+    )
+}
+
+internal fun tamanoLegible(bytes: Long): String = when {
+    bytes >= 1024 * 1024 -> String.format(Locale.forLanguageTag("es"), "%.1f MB", bytes / (1024.0 * 1024.0))
+    bytes >= 1024 -> "${(bytes + 1023) / 1024} KB"
+    else -> "$bytes bytes"
 }

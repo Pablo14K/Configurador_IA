@@ -36,6 +36,7 @@ import ia.configurador.app.datos.PerfilDanado
 import ia.configurador.app.datos.RedSkills
 import ia.configurador.app.datos.RedSkillsGitHub
 import ia.configurador.app.datos.RepositorioPerfiles
+import ia.configurador.app.datos.SinConexionSkill
 import ia.configurador.app.datos.catalogoSkillsLocal
 import ia.configurador.app.datos.estaAgregada
 import ia.configurador.app.datos.zipSkill
@@ -47,10 +48,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** Qué reintentar cuando no hubo conexión: descargar el .zip (sin perfil) o agregar la skill a [perfil]. */
+private data class ReintentoSkill(val skill: SkillCatalogada, val perfil: Perfil? = null)
+
 @Composable
 internal fun PantallaSkills(
     repositorio: RepositorioPerfiles,
-    nombresIa: Map<String, String>,
     mensajes: SnackbarHostState,
     red: RedSkills = RedSkillsGitHub,
 ) {
@@ -58,8 +61,10 @@ internal fun PantallaSkills(
     val carga = remember(red) { CargaSkill(red) }
     val contexto = LocalContext.current
     val alcance = rememberCoroutineScope()
+    val pedirAviso = recordarAvisoDescargaSkill()
     var perfilEnCurso by remember { mutableStateOf(false) }
     var idParaAgregar by rememberSaveable { mutableStateOf<String?>(null) }
+    var sinConexion by remember { mutableStateOf<ReintentoSkill?>(null) }
 
     fun avisar(texto: String) {
         alcance.launch { mensajes.showSnackbar(texto, duration = SnackbarDuration.Long) }
@@ -74,19 +79,48 @@ internal fun PantallaSkills(
             ?: throw DescargaNoDisponible("Vuelve a la lista de skills e inicia la descarga otra vez.")
         try {
             zipSkill(skill, carga.bajar(skill).skills.single())
+        } catch (_: SinConexionSkill) {
+            sinConexion = ReintentoSkill(skill)
+            throw DescargaYaAvisada()
         } catch (error: FalloDescargaSkill) {
             throw DescargaNoDisponible(error.message.orEmpty())
         }
     }
 
     val ocupada = descarga.ocupada || perfilEnCurso
+
+    fun agregarA(perfil: Perfil, skill: SkillCatalogada) {
+        if (ocupada) return
+        perfilEnCurso = true
+        alcance.launch {
+            try {
+                val leida = carga.bajar(skill).skills.single()
+                avisar(repositorio.agregarSkillCatalogo(perfil.id, skill, leida))
+            } catch (_: SinConexionSkill) {
+                sinConexion = ReintentoSkill(skill, perfil)
+            } catch (error: FalloDescargaSkill) {
+                avisar(error.message.orEmpty())
+            } catch (error: ImportacionInvalida) {
+                avisar("No se agregó la skill. ${error.message} Quita alguna skill y vuelve a intentarlo.")
+            } catch (_: PerfilDanado) {
+                avisar("No se agregó la skill. La configuración está dañada. Elige otra de Guardadas.")
+            } catch (_: IOException) {
+                avisar("No se pudo guardar la skill. Comprueba que haya espacio y vuelve a intentarlo.")
+            } catch (_: SecurityException) {
+                avisar("No se pudo guardar la skill. Android bloqueó el acceso al almacenamiento. Vuelve a intentarlo.")
+            } finally {
+                perfilEnCurso = false
+            }
+        }
+    }
+
     Column(Modifier.fillMaxSize()) {
         ProgresoDescargaSkill(carga) { avisar("Descarga cancelada.") }
-        ListaSkills(catalogo, nombresIa, Modifier.weight(1f)) { skill ->
+        ListaSkills(catalogo, Modifier.weight(1f)) { skill ->
             AccionesTarjetaSkill(
                 habilitadas = !ocupada,
-                descargar = { descarga.iniciar(skill.id) },
-                agregar = { idParaAgregar = skill.id },
+                descargar = { pedirAviso(skill, false) { descarga.iniciar(skill.id) } },
+                agregar = { pedirAviso(skill, true) { idParaAgregar = skill.id } },
                 verEnGitHub = {
                     try {
                         contexto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(skill.enlace)))
@@ -103,27 +137,15 @@ internal fun PantallaSkills(
     if (seleccion != null) {
         ElegirConfiguracionSkill(seleccion, repositorio, cerrar = { idParaAgregar = null }) { perfil ->
             idParaAgregar = null
-            if (ocupada || perfilEnCurso) return@ElegirConfiguracionSkill
-            perfilEnCurso = true
-            alcance.launch {
-                try {
-                    val leida = carga.bajar(seleccion).skills.single()
-                    avisar(repositorio.agregarSkillCatalogo(perfil.id, seleccion, leida))
-                } catch (error: FalloDescargaSkill) {
-                    avisar(error.message.orEmpty())
-                } catch (error: ImportacionInvalida) {
-                    avisar("No se agregó la skill. ${error.message} Quita alguna skill y vuelve a intentarlo.")
-                } catch (_: PerfilDanado) {
-                    avisar("No se agregó la skill. La configuración está dañada. Elige otra de Guardadas.")
-                } catch (_: IOException) {
-                    avisar("No se pudo guardar la skill. Comprueba que haya espacio y vuelve a intentarlo.")
-                } catch (_: SecurityException) {
-                    avisar("No se pudo guardar la skill. Android bloqueó el acceso al almacenamiento. Vuelve a intentarlo.")
-                } finally {
-                    perfilEnCurso = false
-                }
-            }
+            agregarA(perfil, seleccion)
         }
+    }
+    sinConexion?.let { reintento ->
+        DialogoSinConexion(reintento.skill.titulo, cerrar = { sinConexion = null }, reintentar = {
+            sinConexion = null
+            val perfil = reintento.perfil
+            if (perfil == null) descarga.iniciar(reintento.skill.id) else agregarA(perfil, reintento.skill)
+        })
     }
 }
 

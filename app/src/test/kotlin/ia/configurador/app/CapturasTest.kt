@@ -6,17 +6,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -24,6 +22,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -32,17 +31,19 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import ia.configurador.app.datos.DatosModelosPropios
 import ia.configurador.app.datos.GrupoModelos
 import ia.configurador.app.datos.ModeloPropio
-import ia.configurador.app.datos.ValoresAjustes
 import ia.configurador.app.datos.RepositorioPerfiles
+import ia.configurador.app.datos.ValoresAjustes
+import ia.configurador.app.estado.EditorViewModel
 import ia.configurador.app.estado.EstadoBiblioteca
 import ia.configurador.app.estado.EstadoEditor
-import ia.configurador.app.estado.EditorViewModel
 import ia.configurador.app.estado.resumirPerfil
 import ia.configurador.app.ui.AccionesAjustes
 import ia.configurador.app.ui.AccionesBiblioteca
@@ -52,8 +53,10 @@ import ia.configurador.app.ui.ContenidoAjustes
 import ia.configurador.app.ui.ContenidoBiblioteca
 import ia.configurador.app.ui.ContenidoInicio
 import ia.configurador.app.ui.ContenidoPlantillas
+import ia.configurador.app.ui.LocalAvisoSkills
 import ia.configurador.app.ui.PantallaModelosPropios
 import ia.configurador.app.ui.PantallaSkills
+import ia.configurador.app.ui.PreferenciaAvisoSkills
 import ia.configurador.app.ui.SeccionPrincipal
 import ia.configurador.app.ui.editor.AccionesEditor
 import ia.configurador.app.ui.editor.ContenidoEditor
@@ -63,17 +66,18 @@ import ia.configurador.motor.catalogo.CargadorSkills
 import ia.configurador.motor.modelo.Catalogo
 import ia.configurador.motor.modelo.Categoria
 import ia.configurador.motor.modelo.Modelo
-import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.Obligacion
+import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.ReglaPropia
 import ia.configurador.motor.modelo.SkillTercero
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.JsonArray
+import java.net.UnknownHostException
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
 import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
@@ -158,9 +162,43 @@ class CapturasTest {
             }
         }) {
             val repositorio = remember { RepositorioPerfiles(temporal.root) }
-            PantallaSkills(repositorio, catalogo.ias.associate { it.destino to it.nombre },
-                remember { SnackbarHostState() }, red = remember { RedSkillsFalsa() })
+            PantallaSkills(repositorio, remember { SnackbarHostState() }, red = remember { RedSkillsFalsa() })
         }
+
+    @Test
+    @OptIn(ExperimentalRoborazziApi::class)
+    fun skillsAvisoInternet() {
+        capturar("skills_aviso_internet_lista", SeccionPrincipal.SKILLS) {
+            val repositorio = remember { RepositorioPerfiles(temporal.root) }
+            PantallaSkills(repositorio, remember { SnackbarHostState() }, red = remember { RedSkillsFalsa() })
+        }
+        esperarBuscadorSkills()
+        compose.onAllNodesWithText("Descargar")[0].performClick()
+        compose.onNodeWithText("Se necesita Internet").assertIsDisplayed()
+        compose.onNodeWithText("No volver a mostrar").assertIsDisplayed()
+        captureScreenRoboImage("build/outputs/roborazzi/skills_aviso_internet.png")
+    }
+
+    @Test
+    @OptIn(ExperimentalRoborazziApi::class)
+    fun skillsSinConexion() {
+        val sinScripts = CargadorSkills.incluido().skills.first { !it.traeScripts }
+        capturar("skills_sin_conexion_lista", SeccionPrincipal.SKILLS) {
+            val repositorio = remember { RepositorioPerfiles(temporal.root) }
+            CompositionLocalProvider(LocalAvisoSkills provides PreferenciaAvisoSkills(mostrar = false)) {
+                PantallaSkills(repositorio, remember { SnackbarHostState() },
+                    red = remember { RedSkillsFalsa(fallo = UnknownHostException()) })
+            }
+        }
+        esperarBuscadorSkills()
+        compose.onNode(hasSetTextAction()).performTextInput(sinScripts.titulo)
+        compose.onAllNodesWithText("Descargar")[0].performClick()
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("Sin conexión a Internet").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("Reintentar").assertIsDisplayed()
+        captureScreenRoboImage("build/outputs/roborazzi/skills_sin_conexion.png")
+    }
 
     private fun esperarBuscadorSkills() {
         compose.waitUntil(timeoutMillis = 5_000) {

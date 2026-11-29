@@ -28,6 +28,7 @@ class AjustesViewModel internal constructor(
     fun cambiarTema(tema: Tema) = guardar { ajustes.cambiarTema(tema) }
     fun cambiarColorDinamico(activar: Boolean) = guardar { ajustes.cambiarColorDinamico(activar) }
     fun cambiarModoAvanzado(activar: Boolean) = guardar { ajustes.cambiarModoAvanzado(activar) }
+    fun cambiarAvisoInternetSkills(activar: Boolean) = guardar { ajustes.cambiarAvisoInternetSkills(activar) }
     fun terminarBienvenida() = guardar { ajustes.cambiarBienvenidaVista(true) }
     fun verBienvenidaOtraVez() = guardar { ajustes.cambiarBienvenidaVista(false) }
 

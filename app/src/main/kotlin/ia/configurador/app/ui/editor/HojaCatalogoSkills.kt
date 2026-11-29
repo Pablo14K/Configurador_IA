@@ -21,11 +21,14 @@ import androidx.compose.ui.Modifier
 import ia.configurador.app.datos.FalloDescargaSkill
 import ia.configurador.app.datos.RedSkills
 import ia.configurador.app.datos.RedSkillsGitHub
+import ia.configurador.app.datos.SinConexionSkill
 import ia.configurador.app.datos.estaAgregada
 import ia.configurador.app.ui.CargaSkill
+import ia.configurador.app.ui.DialogoSinConexion
 import ia.configurador.app.ui.ListaSkills
 import ia.configurador.app.ui.MensajeCatalogoSkill
 import ia.configurador.app.ui.ProgresoDescargaSkill
+import ia.configurador.app.ui.recordarAvisoDescargaSkill
 import ia.configurador.app.ui.recordarCatalogoSkills
 import ia.configurador.motor.importacion.LecturaSkills
 import ia.configurador.motor.modelo.Perfil
@@ -36,7 +39,6 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun HojaCatalogoSkills(
     perfil: Perfil,
-    nombresIa: Map<String, String>,
     agregar: (SkillCatalogada, LecturaSkills) -> String,
     cerrar: () -> Unit,
     red: RedSkills = RedSkillsGitHub,
@@ -49,6 +51,22 @@ internal fun HojaCatalogoSkills(
     )
     val alcance = rememberCoroutineScope()
     var mensaje by remember { mutableStateOf<String?>(null) }
+    var sinConexion by remember { mutableStateOf<SkillCatalogada?>(null) }
+    val pedirAviso = recordarAvisoDescargaSkill()
+
+    fun agregarSkill(skill: SkillCatalogada) {
+        if (carga.progreso == null) alcance.launch {
+            mensaje = null
+            mensaje = try {
+                agregar(skill, carga.bajar(skill))
+            } catch (_: SinConexionSkill) {
+                sinConexion = skill
+                null
+            } catch (error: FalloDescargaSkill) {
+                error.message
+            }
+        }
+    }
 
     fun cerrarHoja() {
         carga.cancelar()
@@ -59,23 +77,20 @@ internal fun HojaCatalogoSkills(
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.92f)) {
             ProgresoDescargaSkill(carga) { mensaje = "Descarga cancelada." }
             mensaje?.let { MensajeCatalogoSkill(it) }
-            ListaSkills(catalogo, nombresIa, Modifier.weight(1f), compacta = true) { skill ->
+            ListaSkills(catalogo, Modifier.weight(1f), compacta = true) { skill ->
                 val agregada = skill.estaAgregada(perfil)
                 FilledTonalButton(
                     enabled = !agregada && carga.progreso == null,
-                    onClick = {
-                        if (carga.progreso == null) alcance.launch {
-                            mensaje = null
-                            mensaje = try {
-                                agregar(skill, carga.bajar(skill))
-                            } catch (error: FalloDescargaSkill) {
-                                error.message
-                            }
-                        }
-                    },
+                    onClick = { pedirAviso(skill, true) { agregarSkill(skill) } },
                 ) { Text(if (agregada) "Agregada" else "Agregar") }
             }
             TextButton(onClick = ::cerrarHoja, modifier = Modifier.align(Alignment.End)) { Text("Cerrar catálogo") }
         }
+    }
+    sinConexion?.let { skill ->
+        DialogoSinConexion(skill.titulo, cerrar = { sinConexion = null }, reintentar = {
+            sinConexion = null
+            agregarSkill(skill)
+        })
     }
 }

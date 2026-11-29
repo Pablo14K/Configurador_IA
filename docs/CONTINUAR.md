@@ -64,6 +64,8 @@ LC_ALL=C.UTF-8 ./gradlew :motor:test :app:testDebugUnitTest :app:lintDebug :app:
 
 ## Lo que falta, en orden
 
+0. Skills de fuentes que no sean GitHub: el usuario avisará cuándo. Hoy la red sólo llega a `raw.githubusercontent.com`;
+   otra fuente necesita su decisión (host, cómo se fija la versión y se verifica el sha256).
 1. Fase 4 (modo avanzado: porqués, delegación editable,
    edición de secciones, variables, prioridades, catálogo de modelos editable).
 2. GitHub Actions da `startup_failure` sin crear trabajos (repo privado): lo tiene que mirar el usuario en la página de la

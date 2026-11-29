@@ -8,10 +8,12 @@ import ia.configurador.app.datos.SKILL_ARCHIVO_GRANDE
 import ia.configurador.app.datos.SKILL_CAMBIADA
 import ia.configurador.app.datos.SKILL_SERVIDOR
 import ia.configurador.app.datos.SKILL_SIN_CONEXION
+import ia.configurador.app.datos.SinConexionSkill
 import ia.configurador.app.datos.buscarSkills
 import ia.configurador.app.datos.descargarSkill
 import ia.configurador.app.datos.estaAgregada
 import ia.configurador.app.datos.zipSkill
+import ia.configurador.app.ui.tamanoLegible
 import ia.configurador.motor.Motor
 import ia.configurador.motor.importacion.UrlsSkills
 import ia.configurador.motor.modelo.ArchivoCatalogado
@@ -19,6 +21,7 @@ import ia.configurador.motor.modelo.CatalogoSkills
 import ia.configurador.motor.modelo.CategoriaSkill
 import ia.configurador.motor.modelo.SkillCatalogada
 import ia.configurador.motor.modelo.SkillTercero
+import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.security.MessageDigest
@@ -81,6 +84,7 @@ class CatalogoSkillsTest {
             RedSkillsFalsa(mapOf(url to contenido.map { (it.toInt() xor 1).toByte() }.toByteArray())) to SKILL_CAMBIADA,
             RedSkillsFalsa(mapOf(url to byteArrayOf())) to SKILL_CAMBIADA,
             RedSkillsFalsa(fallo = UnknownHostException()) to SKILL_SIN_CONEXION,
+            RedSkillsFalsa(fallo = ConnectException()) to SKILL_SIN_CONEXION,
             RedSkillsFalsa(fallo = SocketTimeoutException()) to SKILL_SERVIDOR,
             RedSkillsFalsa(fallo = FalloDescargaSkill(SKILL_ARCHIVO_GRANDE)) to SKILL_ARCHIVO_GRANDE,
         )
@@ -88,7 +92,16 @@ class CatalogoSkillsTest {
             val error = runCatching { descargarSkill(red, skill) }.exceptionOrNull()
             assertTrue(error is FalloDescargaSkill)
             assertTrue(error?.message.orEmpty().startsWith(esperado))
+            // Sin conexión, la pantalla muestra su propio diálogo con «Reintentar».
+            assertEquals(esperado == SKILL_SIN_CONEXION, error is SinConexionSkill)
         }
+    }
+
+    @Test
+    fun tamanoLegibleDelAviso() {
+        assertEquals("512 bytes", tamanoLegible(512))
+        assertEquals("2 KB", tamanoLegible(1025))
+        assertEquals("1,5 MB", tamanoLegible(1024L * 1024 * 3 / 2))
     }
 
     @Test

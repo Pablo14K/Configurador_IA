@@ -22,6 +22,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -174,52 +175,54 @@ private fun Navegacion(
         }
     }
 
-    Scaffold(
-        bottomBar = {
-            if (!pantallaCompleta) {
-                val elegida = SeccionPrincipal.entries.find { seccion ->
-                    destino?.hasRoute(seccion.ruta::class) == true
-                } ?: SeccionPrincipal.INICIO
-                BarraPrincipal(elegida, ::cambiarSeccion)
-            }
-        },
-        snackbarHost = { if (!pantallaCompleta) SnackbarHost(mensajes) },
-    ) { relleno ->
-        NavHost(
-            navController = navegacion,
-            startDestination = Inicio,
-            modifier = Modifier.fillMaxSize().padding(relleno).consumeWindowInsets(relleno),
-        ) {
-            composable<Inicio> { PantallaInicio(bibliotecaActual, accionesActuales) { cambiarSeccion(SeccionPrincipal.PLANTILLAS) } }
-            composable<Biblioteca> { PantallaBiblioteca(bibliotecaActual, accionesActuales) }
-            composable<Skills> {
-                val nombresIa = catalogosActuales.combinado.ias.associate { it.destino to it.nombre }
-                PantallaSkills(contenedor.perfiles, nombresIa, mensajes)
-            }
-            composable<Plantillas> { PantallaPlantillas(bibliotecaActual) { navegacion.navigate(Editor(plantillaId = it)) } }
-            composable<Ajustes> { PantallaAjustes(ajustes) { navegacion.navigate(ModelosPropios) } }
-            composable<ModelosPropios> {
-                PantallaModelosPropios(
-                    catalogosActuales.incluido, catalogosActuales.propios,
-                    AccionesModelos(ajustes::guardarModelo, ajustes::borrarModelo, ajustes::restaurarModelo),
-                ) { navegacion.popBackStack() }
-            }
-            composable<Editor> { entradaEditor ->
-                val ruta = entradaEditor.toRoute<Editor>()
-                val editor: EditorViewModel = viewModel(viewModelStoreOwner = entradaEditor) {
-                    EditorViewModel(
-                        catalogosActuales.combinado, contenedor.perfiles, contenedor.alcance,
-                        perfilId = ruta.perfilId, plantillaId = ruta.plantillaId,
-                        modoAvanzado = avanzadoPorDefecto,
-                        restauracion = createSavedStateHandle(),
-                        origenPlantillas = contenedor.origenPlantillas,
+    val avisoSkills = remember(valores.avisoInternetSkills, ajustes) {
+        PreferenciaAvisoSkills(valores.avisoInternetSkills) { ajustes.cambiarAvisoInternetSkills(false) }
+    }
+    CompositionLocalProvider(LocalAvisoSkills provides avisoSkills) {
+        Scaffold(
+            bottomBar = {
+                if (!pantallaCompleta) {
+                    val elegida = SeccionPrincipal.entries.find { seccion ->
+                        destino?.hasRoute(seccion.ruta::class) == true
+                    } ?: SeccionPrincipal.INICIO
+                    BarraPrincipal(elegida, ::cambiarSeccion)
+                }
+            },
+            snackbarHost = { if (!pantallaCompleta) SnackbarHost(mensajes) },
+        ) { relleno ->
+            NavHost(
+                navController = navegacion,
+                startDestination = Inicio,
+                modifier = Modifier.fillMaxSize().padding(relleno).consumeWindowInsets(relleno),
+            ) {
+                composable<Inicio> { PantallaInicio(bibliotecaActual, accionesActuales) { cambiarSeccion(SeccionPrincipal.PLANTILLAS) } }
+                composable<Biblioteca> { PantallaBiblioteca(bibliotecaActual, accionesActuales) }
+                composable<Skills> { PantallaSkills(contenedor.perfiles, mensajes) }
+                composable<Plantillas> { PantallaPlantillas(bibliotecaActual) { navegacion.navigate(Editor(plantillaId = it)) } }
+                composable<Ajustes> { PantallaAjustes(ajustes) { navegacion.navigate(ModelosPropios) } }
+                composable<ModelosPropios> {
+                    PantallaModelosPropios(
+                        catalogosActuales.incluido, catalogosActuales.propios,
+                        AccionesModelos(ajustes::guardarModelo, ajustes::borrarModelo, ajustes::restaurarModelo),
+                    ) { navegacion.popBackStack() }
+                }
+                composable<Editor> { entradaEditor ->
+                    val ruta = entradaEditor.toRoute<Editor>()
+                    val editor: EditorViewModel = viewModel(viewModelStoreOwner = entradaEditor) {
+                        EditorViewModel(
+                            catalogosActuales.combinado, contenedor.perfiles, contenedor.alcance,
+                            perfilId = ruta.perfilId, plantillaId = ruta.plantillaId,
+                            modoAvanzado = avanzadoPorDefecto,
+                            restauracion = createSavedStateHandle(),
+                            origenPlantillas = contenedor.origenPlantillas,
+                        )
+                    }
+                    PantallaEditor(
+                        editor,
+                        onIrAInicio = { navegacion.popBackStack<Inicio>(inclusive = false) },
+                        onSalir = { navegacion.popBackStack() },
                     )
                 }
-                PantallaEditor(
-                    editor,
-                    onIrAInicio = { navegacion.popBackStack<Inicio>(inclusive = false) },
-                    onSalir = { navegacion.popBackStack() },
-                )
             }
         }
     }

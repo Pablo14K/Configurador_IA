@@ -3,6 +3,7 @@ package ia.configurador.app.datos
 import ia.configurador.motor.importacion.UrlsSkills
 import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.net.ConnectException
 import java.net.HttpURLConnection
 import java.net.NoRouteToHostException
 import java.net.URI
@@ -16,7 +17,10 @@ internal fun interface RedSkills {
     suspend fun bajar(url: String, limiteBytes: Int): ByteArray
 }
 
-internal class FalloDescargaSkill(mensaje: String) : IOException(mensaje)
+internal open class FalloDescargaSkill(mensaje: String) : IOException(mensaje)
+
+/** El teléfono no tiene conexión: la pantalla lo explica con un diálogo y la opción de reintentar. */
+internal class SinConexionSkill : FalloDescargaSkill(SKILL_SIN_CONEXION)
 
 internal const val SKILL_CAMBIADA = "El archivo cambió desde la revisión: no se instala"
 internal const val SKILL_SIN_CONEXION =
@@ -68,8 +72,11 @@ internal object RedSkillsGitHub : RedSkills {
     }
 }
 
-internal fun IOException.mensajeDescargaSkill(): String = when (this) {
-    is FalloDescargaSkill -> message.orEmpty()
-    is UnknownHostException, is NoRouteToHostException -> SKILL_SIN_CONEXION
-    else -> SKILL_SERVIDOR
+internal fun IOException.sinConexion(): Boolean =
+    this is SinConexionSkill || this is UnknownHostException || this is NoRouteToHostException || this is ConnectException
+
+internal fun IOException.comoFalloDescarga(): FalloDescargaSkill = when {
+    this is FalloDescargaSkill -> this
+    sinConexion() -> SinConexionSkill()
+    else -> FalloDescargaSkill(SKILL_SERVIDOR)
 }

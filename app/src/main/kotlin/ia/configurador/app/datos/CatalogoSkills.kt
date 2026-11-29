@@ -51,7 +51,7 @@ internal suspend fun descargarSkill(
         val bytes = try {
             red.bajar(UrlsSkills.archivo(skill, archivo), LimitesSkills.ARCHIVO)
         } catch (error: IOException) {
-            throw FalloDescargaSkill(error.mensajeDescargaSkill())
+            throw error.comoFalloDescarga()
         }
         if (bytes.size.toLong() != archivo.tam) throw FalloDescargaSkill(
             "$SKILL_CAMBIADA. «${archivo.ruta}» tiene un tamaño distinto al revisado. Espera una actualización del catálogo.",

@@ -300,8 +300,7 @@ private fun SkillsSubidas(estado: EstadoEditor, perfil: Perfil, acciones: Accion
         estado.avisosSkills.forEach { TarjetaAviso(it) }
     }
     if (verCatalogo) {
-        val nombresIa = remember(estado.catalogo) { estado.catalogo.ias.associate { it.destino to it.nombre } }
-        HojaCatalogoSkills(perfil, nombresIa, acciones.agregarSkillCatalogo, cerrar = { verCatalogo = false })
+        HojaCatalogoSkills(perfil, acciones.agregarSkillCatalogo, cerrar = { verCatalogo = false })
     }
 }
 
