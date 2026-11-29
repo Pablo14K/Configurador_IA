@@ -268,6 +268,7 @@ Todas resueltas el 26/11/2026:
 - Nombre: «Configurador IA».
 - Distribución: sólo APK, sin Google Play.
 - Sin las skills de terceros de la guía en este proyecto.
-- 29/11/2026: módulo «Skills de terceros» con un catálogo de 100 skills públicas de GitHub (al menos 60 % de programación
-  y diseño, el resto de documentos, escritura y diversión), revisadas por seguridad, fijadas a un commit y verificadas por
-  sha256; se descargan con Internet desde ese módulo o se agregan desde el paso 3.
+- 29/11/2026: módulo «Skills de terceros» con un catálogo de skills públicas de GitHub (100 en la 0.9.0, 200 desde la
+  0.10.0; al menos 60 % de programación y diseño, el resto de documentos, escritura y diversión), revisadas por seguridad,
+  fijadas a un commit y verificadas por sha256; se descargan con Internet desde ese módulo o se agregan desde el paso 3.
+  Para la segunda tanda el usuario pidió un criterio más flexible (`docs/encargos/fase8b_criterio_skills.md`).
