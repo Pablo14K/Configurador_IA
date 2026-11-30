@@ -47,7 +47,7 @@ internal fun leerSkillDescargada(skill: SkillCatalogada, archivos: Map<String, B
     val scripts = contarScriptsSkill(verificados)
     val traeScripts = skill.traeScripts || scripts > 0
     val leida = SkillTercero(nombre, skill.descripcion, "Catálogo · ${skill.repositorio}",
-        verificados.keys.toList(), traeScripts = traeScripts)
+        verificados.keys.toList(), traeScripts = traeScripts, evadeDeteccion = skill.evadeDeteccion)
     return LecturaSkills(listOf(SkillLeida(leida, verificados)), emptyList(),
         if (traeScripts) listOf(avisoScriptsSkill(nombre, scripts)) else emptyList())
 }

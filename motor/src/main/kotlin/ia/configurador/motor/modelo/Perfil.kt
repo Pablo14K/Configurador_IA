@@ -137,4 +137,6 @@ data class SkillTercero(
     val incluirEnZip: Boolean = true,
     /** Trae scripts o hooks: hay que revisarlos antes de activarla. */
     val traeScripts: Boolean = false,
+    /** Del catálogo, marcada como skill para que el texto no parezca de IA: el agente avisa al entregar. */
+    val evadeDeteccion: Boolean = false,
 )

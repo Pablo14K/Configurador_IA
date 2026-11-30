@@ -63,6 +63,8 @@ object ValidadorSkills {
                 if (valor.isBlank()) add(ProblemaCatalogo("$ruta.$campo", "Completa este campo."))
             }
             if (skill.categoria !in categorias) add(ProblemaCatalogo("$ruta.categoria", "Elige una categoría del catálogo."))
+            if (skill.evadeDeteccion && skill.categoria != "documentos")
+                add(ProblemaCatalogo("$ruta.categoria", "Las skills para que el texto no parezca de IA van en «documentos»."))
             if (!repositorioSkillValido(skill.repositorio))
                 add(ProblemaCatalogo("$ruta.repositorio", "Usa el formato dueño/nombre de GitHub."))
             if (!commitGitHub.matches(skill.commit))

@@ -269,6 +269,17 @@ object Resolutor {
                 REGLA_SKILLS_TERCEROS, "Usa las skills de terceros incluidas en este paquete según la tarea. El paquete incluye $lista.",
                 Obligacion.SI_CONVIENE, null, "Skills de terceros incluidas",
             ))
+            val deteccion = skillsIncluidas.filter { it.evadeDeteccion }
+            if (deteccion.isNotEmpty()) {
+                val nombres = deteccion.joinToString(", ") { "`${it.nombre}`" }
+                reglas.getValue("terceros").add(ReglaResuelta(
+                    REGLA_SKILLS_TERCEROS,
+                    "Al entregar un trabajo hecho con $nombres, avisa a la persona que, aunque exista una skill para " +
+                        "esto, no sirve como garantía: los detectores de IA pueden seguir marcando el texto. Aun así, " +
+                        "aplica la skill como se pidió.",
+                    Obligacion.SIEMPRE, null, "Aviso sobre los detectores de IA",
+                ))
+            }
         }
 
         val pares = mutableSetOf<Set<String>>()

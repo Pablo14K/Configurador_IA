@@ -1,5 +1,6 @@
 package ia.configurador.app
 
+import ia.configurador.app.datos.AVISO_DETECCION
 import ia.configurador.app.datos.FalloDescargaSkill
 import ia.configurador.app.datos.RedSkills
 import ia.configurador.app.datos.RedSkillsGitHub
@@ -76,6 +77,8 @@ class CatalogoSkillsTest {
             "Repositorio: ${skill.repositorio}\nCommit: ${skill.commit}\nLicencia: ${skill.licencia}\nEnlace: ${skill.enlace}\n",
             zip.archivos.single { it.ruta == "ORIGEN.txt" }.contenido,
         )
+        val marcada = zipSkill(skill.copy(evadeDeteccion = true), leida).archivos.single { it.ruta == "ORIGEN.txt" }.contenido
+        assertTrue(marcada.endsWith("\n$AVISO_DETECCION\n"))
     }
 
     @Test

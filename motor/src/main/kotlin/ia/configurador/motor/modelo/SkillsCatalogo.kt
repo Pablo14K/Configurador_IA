@@ -56,6 +56,11 @@ data class SkillCatalogada(
     val archivos: List<ArchivoCatalogado>,
     /** Trae scripts o hooks: hay que revisarlos antes de activarla. */
     val traeScripts: Boolean = false,
+    /**
+     * Busca que un texto no parezca escrito por IA o que no se note que se usó IA (decisión del usuario, 30/11/2026).
+     * Va en la categoría «documentos» y, al entregar, el agente avisa que ninguna skill garantiza pasar los detectores.
+     */
+    val evadeDeteccion: Boolean = false,
     /** AAAA-MM-DD de la revisión de seguridad de esta skill. */
     val revisadoEl: String,
 )

@@ -156,6 +156,21 @@ class SkillsTercerosTest {
         }
     }
 
+    @Test
+    fun avisoDeDetectoresSoloConSkillsMarcadas() {
+        val catalogo = Motor.catalogoIncluido()
+        val fecha = "2026-11-30"
+        val texto = "Reescribe el texto.".encodeToByteArray()
+        fun reglas(evade: Boolean) = Motor.exportar(catalogo, Motor.nuevoPerfil(catalogo, "id", "Textos", "codex", fecha).copy(
+            skillsTerceros = listOf(SkillTercero("humanizar", "Humaniza textos", archivos = listOf("SKILL.md"), evadeDeteccion = evade)),
+        ), fecha, mapOf("humanizar" to mapOf("SKILL.md" to texto))).archivos.filter { it.tipo == TipoArchivo.REGLAS }
+        val conAviso = reglas(true)
+        assertTrue(conAviso.isNotEmpty() && conAviso.all {
+            "Al entregar un trabajo hecho con `humanizar`" in it.contenido && "no sirve como garantía" in it.contenido
+        })
+        assertTrue(reglas(false).none { "no sirve como garantía" in it.contenido })
+    }
+
     private fun zip(vararg entradas: Pair<String, String>): ByteArray {
         val bytes = ByteArrayOutputStream()
         ZipOutputStream(bytes).use { zip ->

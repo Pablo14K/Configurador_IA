@@ -68,6 +68,10 @@ internal suspend fun descargarSkill(
     return lectura
 }
 
+internal const val AVISO_DETECCION =
+    "Aviso: aunque exista una skill para que el texto no parezca de IA, no sirve como garantía: los detectores " +
+        "de IA pueden seguir marcándolo."
+
 internal fun zipSkill(skill: SkillCatalogada, leida: SkillLeida): ZipParaDescargar {
     val nombre = leida.skill.nombre
     val archivos = leida.archivos.map { (ruta, bytes) ->
@@ -78,7 +82,7 @@ internal fun zipSkill(skill: SkillCatalogada, leida: SkillLeida): ZipParaDescarg
         Commit: ${skill.commit}
         Licencia: ${skill.licencia}
         Enlace: ${skill.enlace}
-    """.trimIndent() + "\n"
+    """.trimIndent() + "\n" + if (skill.evadeDeteccion) "\n$AVISO_DETECCION\n" else ""
     return ZipParaDescargar("$nombre.zip", archivos + ArchivoGenerado("ORIGEN.txt", origen, TipoArchivo.SKILL_TERCERO))
 }
 

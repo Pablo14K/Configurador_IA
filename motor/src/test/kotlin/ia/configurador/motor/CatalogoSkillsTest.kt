@@ -12,6 +12,7 @@ import java.security.MessageDigest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CatalogoSkillsTest {
@@ -39,6 +40,9 @@ class CatalogoSkillsTest {
         assertTrue("skills[0].licencia" in validar(muestra.copy(licencia = "  ")))
         assertTrue("skills[0].ia" in validar(muestra.copy(ia = "")))
         assertTrue("skills[0].revisadoEl" in validar(muestra.copy(revisadoEl = "")))
+        // Las skills para que el texto no parezca de IA van en «documentos» (decisión del usuario, 30/11/2026).
+        assertTrue("skills[0].categoria" in validar(muestra.copy(evadeDeteccion = true, categoria = "escritura")))
+        assertTrue("skills[0].categoria" !in validar(muestra.copy(evadeDeteccion = true, categoria = "documentos")))
 
         val problemas = ValidadorSkills.validar(incluido.copy(revisadoEl = "", categorias = listOf(
             categoria, categoria.copy(titulo = "", grupo = "otros"),
@@ -116,8 +120,11 @@ class CatalogoSkillsTest {
         assertEquals(catalogada.descripcion, leida.skill.descripcion)
         assertEquals("Catálogo · ${catalogada.repositorio}", leida.skill.origen)
         assertTrue(leida.skill.traeScripts)
+        assertFalse(leida.skill.evadeDeteccion)
         assertTrue(lectura.avisos.any { it.gravedad == Gravedad.INFORMACION })
         for ((ruta, bytes) in archivos) assertContentEquals(bytes, leida.archivos[ruta])
+        val marcada = Motor.skillDesdeDescarga(catalogada.copy(categoria = "documentos", evadeDeteccion = true), archivos)
+        assertTrue(marcada.skills.single().skill.evadeDeteccion)
     }
 
     @Test

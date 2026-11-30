@@ -262,6 +262,10 @@ private fun DialogoAvisoDescarga(
                         " (${tamanoLegible(skill.archivos.sumOf { it.tam })}) y comprueba que " +
                         (if (archivos == 1) "sea el mismo que se revisó." else "sean los mismos que se revisaron."),
                 )
+                if (skill.evadeDeteccion) Text(
+                    "Busca que el texto no parezca escrito por IA. Aunque exista una skill para esto, no sirve como " +
+                        "garantía: los detectores pueden seguir marcándolo.",
+                )
                 if (skill.traeScripts) Text(
                     "Trae scripts: revísalos antes de usarla.",
                     color = MaterialTheme.colorScheme.tertiary,
