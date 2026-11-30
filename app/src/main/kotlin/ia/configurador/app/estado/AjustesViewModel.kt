@@ -9,6 +9,7 @@ import ia.configurador.app.datos.ModeloPropio
 import ia.configurador.app.datos.ModeloPropioInvalido
 import ia.configurador.app.datos.RepositorioModelosPropios
 import ia.configurador.app.datos.Tema
+import ia.configurador.app.datos.TemaVisual
 import ia.configurador.app.datos.ValoresAjustes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
@@ -31,6 +32,8 @@ class AjustesViewModel internal constructor(
     fun cambiarModoAvanzado(activar: Boolean) = guardar { ajustes.cambiarModoAvanzado(activar) }
     fun cambiarAvisoInternetSkills(activar: Boolean) = guardar { ajustes.cambiarAvisoInternetSkills(activar) }
     fun alternarSkillFavorita(id: String) = guardar { ajustes.alternarSkillFavorita(id) }
+    fun cambiarTemaVisual(visual: TemaVisual) = guardar { ajustes.cambiarTemaVisual(visual) }
+    fun cambiarAnimaciones(activar: Boolean) = guardar { ajustes.cambiarAnimaciones(activar) }
     fun aceptarDocumentosLegales() = guardar {
         ajustes.aceptarDocumentosLegales(VERSION_LEGAL, java.time.LocalDate.now().toString())
     }

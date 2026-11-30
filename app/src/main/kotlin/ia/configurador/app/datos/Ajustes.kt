@@ -18,6 +18,17 @@ enum class Tema(val etiqueta: String) {
     OSCURO("Oscuro"),
 }
 
+/**
+ * Modo visual (pedido del usuario, 30/11/2026): Normal o inspirado en los colores representativos de Codex, Claude o
+ * Gemini, cada uno con sus animaciones. Sin logos ni marcas: sólo paleta y estilo de movimiento.
+ */
+enum class TemaVisual(val etiqueta: String) {
+    NORMAL("Normal"),
+    CODEX("Codex"),
+    CLAUDE("Claude"),
+    GEMINI("Gemini"),
+}
+
 data class ValoresAjustes(
     val tema: Tema = Tema.SISTEMA,
     val colorDinamico: Boolean = true,
@@ -31,6 +42,9 @@ data class ValoresAjustes(
     /** Versión de los Términos y la Política aceptada (0 = ninguna) y su fecha (AAAA-MM-DD). */
     val versionLegalAceptada: Int = 0,
     val fechaLegalAceptada: String = "",
+    val temaVisual: TemaVisual = TemaVisual.NORMAL,
+    /** Animaciones vivas (fondos, partículas, cargas). Si Android tiene las animaciones quitadas, se apagan igual. */
+    val animaciones: Boolean = true,
 )
 
 private val Context.almacenAjustes by preferencesDataStore(name = "ajustes")
@@ -50,6 +64,8 @@ class Ajustes(contexto: Context) {
             skillsFavoritas = preferencias[SKILLS_FAVORITAS].orEmpty(),
             versionLegalAceptada = preferencias[VERSION_LEGAL_ACEPTADA] ?: 0,
             fechaLegalAceptada = preferencias[FECHA_LEGAL_ACEPTADA].orEmpty(),
+            temaVisual = TemaVisual.entries.firstOrNull { it.name == preferencias[TEMA_VISUAL] } ?: TemaVisual.NORMAL,
+            animaciones = preferencias[ANIMACIONES] ?: true,
         )
     }
 
@@ -87,6 +103,14 @@ class Ajustes(contexto: Context) {
         }
     }
 
+    suspend fun cambiarTemaVisual(visual: TemaVisual) {
+        almacen.edit { it[TEMA_VISUAL] = visual.name }
+    }
+
+    suspend fun cambiarAnimaciones(activar: Boolean) {
+        almacen.edit { it[ANIMACIONES] = activar }
+    }
+
     private companion object {
         val TEMA = stringPreferencesKey("tema")
         val COLOR_DINAMICO = booleanPreferencesKey("colorDinamico")
@@ -96,5 +120,7 @@ class Ajustes(contexto: Context) {
         val SKILLS_FAVORITAS = stringSetPreferencesKey("skillsFavoritas")
         val VERSION_LEGAL_ACEPTADA = intPreferencesKey("versionLegalAceptada")
         val FECHA_LEGAL_ACEPTADA = stringPreferencesKey("fechaLegalAceptada")
+        val TEMA_VISUAL = stringPreferencesKey("temaVisual")
+        val ANIMACIONES = booleanPreferencesKey("animaciones")
     }
 }
