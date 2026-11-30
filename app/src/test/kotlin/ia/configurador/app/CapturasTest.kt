@@ -53,7 +53,9 @@ import ia.configurador.app.ui.ContenidoAjustes
 import ia.configurador.app.ui.ContenidoBiblioteca
 import ia.configurador.app.ui.ContenidoInicio
 import ia.configurador.app.ui.ContenidoPlantillas
+import ia.configurador.app.ui.FavoritasSkills
 import ia.configurador.app.ui.LocalAvisoSkills
+import ia.configurador.app.ui.LocalFavoritasSkills
 import ia.configurador.app.ui.PantallaModelosPropios
 import ia.configurador.app.ui.PantallaSkills
 import ia.configurador.app.ui.PreferenciaAvisoSkills
@@ -164,6 +166,23 @@ class CapturasTest {
             val repositorio = remember { RepositorioPerfiles(temporal.root) }
             PantallaSkills(repositorio, remember { SnackbarHostState() }, red = remember { RedSkillsFalsa() })
         }
+
+    @Test
+    fun skillsFavoritos() {
+        val datos = CargadorSkills.incluido()
+        val favorita = datos.skills.first { it.id == "diseno_frontend" }
+        capturar("skills_favoritos", SeccionPrincipal.SKILLS, preparar = {
+            esperarBuscadorSkills()
+            compose.onNodeWithText("Favoritos (1)").performClick()
+            compose.onNodeWithText(favorita.titulo).assertIsDisplayed()
+            compose.onNodeWithContentDescription("Quitar de favoritos").assertIsDisplayed()
+        }) {
+            val repositorio = remember { RepositorioPerfiles(temporal.root) }
+            CompositionLocalProvider(LocalFavoritasSkills provides FavoritasSkills(setOf(favorita.id))) {
+                PantallaSkills(repositorio, remember { SnackbarHostState() }, red = remember { RedSkillsFalsa() })
+            }
+        }
+    }
 
     @Test
     @OptIn(ExperimentalRoborazziApi::class)

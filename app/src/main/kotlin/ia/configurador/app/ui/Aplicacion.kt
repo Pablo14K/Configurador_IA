@@ -178,7 +178,10 @@ private fun Navegacion(
     val avisoSkills = remember(valores.avisoInternetSkills, ajustes) {
         PreferenciaAvisoSkills(valores.avisoInternetSkills) { ajustes.cambiarAvisoInternetSkills(false) }
     }
-    CompositionLocalProvider(LocalAvisoSkills provides avisoSkills) {
+    val favoritasSkills = remember(valores.skillsFavoritas, ajustes) {
+        FavoritasSkills(valores.skillsFavoritas, ajustes::alternarSkillFavorita)
+    }
+    CompositionLocalProvider(LocalAvisoSkills provides avisoSkills, LocalFavoritasSkills provides favoritasSkills) {
         Scaffold(
             bottomBar = {
                 if (!pantallaCompleta) {

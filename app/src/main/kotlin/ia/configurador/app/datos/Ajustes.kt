@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import java.io.IOException
 import kotlinx.coroutines.flow.catch
@@ -24,6 +25,8 @@ data class ValoresAjustes(
     val bienvenidaVista: Boolean = false,
     /** Avisar que hace falta Internet antes de bajar una skill del catálogo («No volver a mostrar» lo apaga). */
     val avisoInternetSkills: Boolean = true,
+    /** Ids de las skills del catálogo marcadas como favoritas (pestaña «Skills» y paso 3). */
+    val skillsFavoritas: Set<String> = emptySet(),
 )
 
 private val Context.almacenAjustes by preferencesDataStore(name = "ajustes")
@@ -40,6 +43,7 @@ class Ajustes(contexto: Context) {
             modoAvanzado = preferencias[MODO_AVANZADO] ?: false,
             bienvenidaVista = preferencias[BIENVENIDA_VISTA] ?: false,
             avisoInternetSkills = preferencias[AVISO_INTERNET_SKILLS] ?: true,
+            skillsFavoritas = preferencias[SKILLS_FAVORITAS].orEmpty(),
         )
     }
 
@@ -63,11 +67,19 @@ class Ajustes(contexto: Context) {
         almacen.edit { it[AVISO_INTERNET_SKILLS] = activar }
     }
 
+    suspend fun alternarSkillFavorita(id: String) {
+        almacen.edit {
+            val actuales = it[SKILLS_FAVORITAS].orEmpty()
+            it[SKILLS_FAVORITAS] = if (id in actuales) actuales - id else actuales + id
+        }
+    }
+
     private companion object {
         val TEMA = stringPreferencesKey("tema")
         val COLOR_DINAMICO = booleanPreferencesKey("colorDinamico")
         val MODO_AVANZADO = booleanPreferencesKey("modoAvanzado")
         val BIENVENIDA_VISTA = booleanPreferencesKey("bienvenidaVista")
         val AVISO_INTERNET_SKILLS = booleanPreferencesKey("avisoInternetSkills")
+        val SKILLS_FAVORITAS = stringSetPreferencesKey("skillsFavoritas")
     }
 }

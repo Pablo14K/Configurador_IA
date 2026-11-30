@@ -29,10 +29,14 @@ private val marcas = Regex("\\p{M}+")
 private fun normalizarBusqueda(texto: String): String =
     Normalizer.normalize(texto, Normalizer.Form.NFD).replace(marcas, "").lowercase()
 
-internal fun CatalogoSkills.buscarSkills(consulta: String, categoria: String?): List<SkillCatalogada> {
+/** Busca por título, repositorio, descripción y categoría; con [favoritas] se queda sólo con esos ids. */
+internal fun CatalogoSkills.buscarSkills(
+    consulta: String, categoria: String?, favoritas: Set<String>? = null,
+): List<SkillCatalogada> {
     val busqueda = normalizarBusqueda(consulta.trim())
     val categorias = categorias.associate { it.id to it.titulo }
     return skills.filter { skill ->
+        (favoritas == null || skill.id in favoritas) &&
         (categoria == null || skill.categoria == categoria) && (busqueda.isEmpty() ||
             listOf(skill.titulo, skill.repositorio, skill.nombreRepositorio, skill.descripcion, categorias[skill.categoria].orEmpty())
                 .any { busqueda in normalizarBusqueda(it) })

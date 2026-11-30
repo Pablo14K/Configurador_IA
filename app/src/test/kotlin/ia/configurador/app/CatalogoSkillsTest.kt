@@ -61,6 +61,10 @@ class CatalogoSkillsTest {
         assertEquals(listOf(escritura), catalogo.buscarSkills("", "documentos"))
         assertTrue(catalogo.buscarSkills("diseño", "documentos").isEmpty())
         assertEquals(catalogo.skills, catalogo.buscarSkills("  ", null))
+        // Favoritos: sólo las marcadas, combinable con la búsqueda.
+        assertEquals(listOf(escritura), catalogo.buscarSkills("", null, setOf(escritura.id)))
+        assertTrue(catalogo.buscarSkills("INTERFAZ", null, setOf(escritura.id)).isEmpty())
+        assertTrue(catalogo.buscarSkills("", null, emptySet()).isEmpty())
     }
 
     @Test

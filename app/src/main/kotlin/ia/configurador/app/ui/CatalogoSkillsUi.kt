@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -14,16 +15,19 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.Code
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -83,9 +87,13 @@ internal fun ListaSkills(
 ) {
     var consulta by rememberSaveable { mutableStateOf("") }
     var categoria by rememberSaveable { mutableStateOf<String?>(null) }
+    var soloFavoritas by rememberSaveable { mutableStateOf(false) }
+    val favoritas = LocalFavoritasSkills.current
     val foco = LocalFocusManager.current
     val datos = catalogo?.getOrNull()
-    val coincidencias = remember(datos, consulta, categoria) { datos?.buscarSkills(consulta, categoria).orEmpty() }
+    val coincidencias = remember(datos, consulta, categoria, soloFavoritas, favoritas.ids) {
+        datos?.buscarSkills(consulta, categoria, favoritas.ids.takeIf { soloFavoritas }).orEmpty()
+    }
     val cantidades = remember(datos) { datos?.skills.orEmpty().groupingBy { it.categoria }.eachCount() }
     val categorias = remember(datos) { datos?.categorias.orEmpty().associate { it.id to it.titulo } }
 
@@ -123,20 +131,39 @@ internal fun ListaSkills(
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(Espacio.sm)) {
                     item {
-                        FilterChip(categoria == null, { categoria = null }, { Text("Todas (${datos.skills.size})") })
+                        FilterChip(categoria == null && !soloFavoritas, {
+                            categoria = null
+                            soloFavoritas = false
+                        }, { Text("Todas (${datos.skills.size})") })
+                    }
+                    item {
+                        val cantidad = datos.skills.count { it.id in favoritas.ids }
+                        FilterChip(soloFavoritas, {
+                            soloFavoritas = !soloFavoritas
+                            categoria = null
+                        }, { Text("Favoritos ($cantidad)") }, leadingIcon = {
+                            Icon(Icons.Filled.Star, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize))
+                        })
                     }
                     items(datos.categorias, key = { it.id }) { opcion ->
                         val cantidad = cantidades[opcion.id] ?: 0
-                        FilterChip(categoria == opcion.id, { categoria = if (categoria == opcion.id) null else opcion.id },
-                            { Text("${opcion.titulo} ($cantidad)") })
+                        FilterChip(categoria == opcion.id, {
+                            categoria = if (categoria == opcion.id) null else opcion.id
+                            soloFavoritas = false
+                        }, { Text("${opcion.titulo} ($cantidad)") })
                     }
                 }
             }
             if (coincidencias.isEmpty()) item {
-                EstadoVacio(Icons.Outlined.Search, "No se encontraron skills", "Prueba otra búsqueda o categoría.")
+                if (soloFavoritas && consulta.isBlank()) EstadoVacio(Icons.Outlined.StarBorder, "Aún no tienes favoritos",
+                    "Toca la estrella de una skill para guardarla aquí.")
+                else EstadoVacio(Icons.Outlined.Search, "No se encontraron skills", "Prueba otra búsqueda o categoría.")
             }
             items(coincidencias, key = { it.id }) { skill ->
-                TarjetaSkill(skill, categorias.getValue(skill.categoria), compacta) { acciones(skill) }
+                TarjetaSkill(
+                    skill, categorias.getValue(skill.categoria), compacta,
+                    favorita = skill.id in favoritas.ids, alternarFavorita = { favoritas.alternar(skill.id) },
+                ) { acciones(skill) }
             }
         } else if (catalogo == null) {
             item {
@@ -210,6 +237,11 @@ internal fun MensajeCatalogoSkill(mensaje: String) {
             style = MaterialTheme.typography.bodyMedium)
     }
 }
+
+/** Skills favoritas (se guardan con los ajustes): la estrella de cada tarjeta llama a [alternar]. */
+internal data class FavoritasSkills(val ids: Set<String> = emptySet(), val alternar: (String) -> Unit = {})
+
+internal val LocalFavoritasSkills = compositionLocalOf { FavoritasSkills() }
 
 /** Preferencia «Avisar que se necesita Internet» (Ajustes); la casilla «No volver a mostrar» llama a [ocultar]. */
 internal data class PreferenciaAvisoSkills(val mostrar: Boolean = true, val ocultar: () -> Unit = {})
