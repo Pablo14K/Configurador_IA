@@ -272,3 +272,6 @@ Todas resueltas el 26/11/2026:
   0.10.0; al menos 60 % de programación y diseño, el resto de documentos, escritura y diversión), revisadas por seguridad,
   fijadas a un commit y verificadas por sha256; se descargan con Internet desde ese módulo o se agregan desde el paso 3.
   Para la segunda tanda el usuario pidió un criterio más flexible (`docs/encargos/fase8b_criterio_skills.md`).
+- 30/11/2026: el catálogo pasa a 400 skills e incluye, por decisión del usuario, skills para que el texto no parezca de IA
+  (marcadas; el agente avisa al entregar que no garantizan nada) y skills de programación de videojuegos. Favoritos en el
+  catálogo.
