@@ -1,5 +1,8 @@
 package ia.configurador.app.ui
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -30,6 +33,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
@@ -54,13 +58,17 @@ import ia.configurador.app.estado.EditorViewModel
 import ia.configurador.app.ui.componentes.Bienvenida
 import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.editor.PantallaEditor
+import ia.configurador.app.ui.legal.DocumentoLegal
+import ia.configurador.app.ui.legal.PantallaAceptacion
+import ia.configurador.app.ui.legal.PantallaDocumentoLegal
+import ia.configurador.app.ui.legal.VERSION_LEGAL
 import ia.configurador.app.ui.tema.TemaConfigurador
 import ia.configurador.motor.Motor
 import ia.configurador.motor.modelo.Catalogo
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
 @Serializable data object Inicio
@@ -69,6 +77,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object Plantillas
 @Serializable data object Ajustes
 @Serializable data object ModelosPropios
+/** Términos y condiciones o Política de privacidad, para releerlos desde Ajustes. */
+@Serializable data class Legal(val documento: String)
 @Serializable data class Editor(val perfilId: String? = null, val plantillaId: String? = null)
 
 @Composable
@@ -97,6 +107,10 @@ internal fun Aplicacion(contenedor: Contenedor, version: String) {
                 }
             }
             !valores.bienvenidaVista -> Bienvenida(onTerminar = ajustes::terminarBienvenida)
+            valores.versionLegalAceptada < VERSION_LEGAL -> {
+                val contexto = LocalContext.current
+                PantallaAceptacion(onAceptar = ajustes::aceptarDocumentosLegales, onSalir = { contexto.actividad()?.finish() })
+            }
             else -> Navegacion(contenedor, catalogo, ajustes, valores)
         }
     }
@@ -118,7 +132,8 @@ private fun Navegacion(
     val navegacion = rememberNavController()
     val entrada by navegacion.currentBackStackEntryAsState()
     val destino = entrada?.destination
-    val pantallaCompleta = destino?.hasRoute<Editor>() == true || destino?.hasRoute<ModelosPropios>() == true
+    val pantallaCompleta = destino?.hasRoute<Editor>() == true || destino?.hasRoute<ModelosPropios>() == true ||
+        destino?.hasRoute<Legal>() == true
     val mensajes = remember { SnackbarHostState() }
     val descarga = recordarDescargaZip(mensajes) { id ->
         val perfil = try {
@@ -202,7 +217,16 @@ private fun Navegacion(
                 composable<Biblioteca> { PantallaBiblioteca(bibliotecaActual, accionesActuales) }
                 composable<Skills> { PantallaSkills(contenedor.perfiles, mensajes) }
                 composable<Plantillas> { PantallaPlantillas(bibliotecaActual) { navegacion.navigate(Editor(plantillaId = it)) } }
-                composable<Ajustes> { PantallaAjustes(ajustes) { navegacion.navigate(ModelosPropios) } }
+                composable<Ajustes> {
+                    PantallaAjustes(ajustes, abrirLegal = { navegacion.navigate(Legal(it.name)) }) {
+                        navegacion.navigate(ModelosPropios)
+                    }
+                }
+                composable<Legal> { entrada ->
+                    val documento = DocumentoLegal.entries.firstOrNull { it.name == entrada.toRoute<Legal>().documento }
+                        ?: DocumentoLegal.TERMINOS
+                    PantallaDocumentoLegal(documento) { navegacion.popBackStack() }
+                }
                 composable<ModelosPropios> {
                     PantallaModelosPropios(
                         catalogosActuales.incluido, catalogosActuales.propios,
@@ -264,4 +288,11 @@ internal fun BarraPrincipal(elegida: SeccionPrincipal, onSeleccionar: (SeccionPr
             )
         }
     }
+}
+
+
+private tailrec fun Context.actividad(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.actividad()
+    else -> null
 }

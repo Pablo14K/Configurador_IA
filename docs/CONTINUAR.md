@@ -108,6 +108,14 @@ expresiones de `ControlSeguridad` (un script que las lee del `.kt`): si alguna c
 (pasó con «god mode» en una skill de accesibilidad de juegos y con «Never bypass safety» en un humanizador), así que esas
 skills se sacan del catálogo en lugar de aflojar el control, que también revisa lo que escribe el usuario.
 
+## Términos y Política de privacidad
+
+`app/src/main/kotlin/ia/configurador/app/ui/legal/TextosLegales.kt`. Describen lo que la app hace de verdad: si cambia algo
+que mencionan (permisos, datos guardados, red, copias de seguridad, funciones), hay que actualizar el texto y **subir
+`VERSION_LEGAL`**, para que la app vuelva a pedir la aceptación. `LegalTest` falla si el manifiesto pide otro permiso o
+activa las copias de seguridad. El contacto dice «quien te entregó la app»: si la app se publica, completar responsable y
+contacto (y conviene que lo revise un abogado).
+
 ## Qué no hacer
 
 - No commitear credenciales, claves de firma ni `local.properties`.

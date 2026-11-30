@@ -2,6 +2,7 @@ package ia.configurador.app.estado
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import ia.configurador.app.ui.legal.VERSION_LEGAL
 import ia.configurador.app.datos.Ajustes
 import ia.configurador.app.datos.GrupoModelos
 import ia.configurador.app.datos.ModeloPropio
@@ -30,6 +31,9 @@ class AjustesViewModel internal constructor(
     fun cambiarModoAvanzado(activar: Boolean) = guardar { ajustes.cambiarModoAvanzado(activar) }
     fun cambiarAvisoInternetSkills(activar: Boolean) = guardar { ajustes.cambiarAvisoInternetSkills(activar) }
     fun alternarSkillFavorita(id: String) = guardar { ajustes.alternarSkillFavorita(id) }
+    fun aceptarDocumentosLegales() = guardar {
+        ajustes.aceptarDocumentosLegales(VERSION_LEGAL, java.time.LocalDate.now().toString())
+    }
     fun terminarBienvenida() = guardar { ajustes.cambiarBienvenidaVista(true) }
     fun verBienvenidaOtraVez() = guardar { ajustes.cambiarBienvenidaVista(false) }
 

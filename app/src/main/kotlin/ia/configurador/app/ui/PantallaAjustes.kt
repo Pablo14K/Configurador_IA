@@ -21,6 +21,8 @@ import ia.configurador.app.datos.Tema
 import ia.configurador.app.datos.ValoresAjustes
 import ia.configurador.app.estado.AjustesViewModel
 import ia.configurador.app.ui.componentes.Espacio
+import ia.configurador.app.ui.legal.DocumentoLegal
+import ia.configurador.app.ui.legal.VERSION_LEGAL
 
 data class AccionesAjustes(
     val cambiarTema: (Tema) -> Unit = {},
@@ -29,10 +31,11 @@ data class AccionesAjustes(
     val cambiarAvisoInternetSkills: (Boolean) -> Unit = {},
     val abrirModelos: () -> Unit = {},
     val verBienvenida: () -> Unit = {},
+    val abrirLegal: (DocumentoLegal) -> Unit = {},
 )
 
 @Composable
-fun PantallaAjustes(viewModel: AjustesViewModel, abrirModelos: () -> Unit) {
+fun PantallaAjustes(viewModel: AjustesViewModel, abrirLegal: (DocumentoLegal) -> Unit = {}, abrirModelos: () -> Unit) {
     val estado by viewModel.estado.collectAsStateWithLifecycle()
     estado?.let {
         ContenidoAjustes(it, viewModel.version, AccionesAjustes(
@@ -42,6 +45,7 @@ fun PantallaAjustes(viewModel: AjustesViewModel, abrirModelos: () -> Unit) {
             cambiarAvisoInternetSkills = { activar -> viewModel.cambiarAvisoInternetSkills(activar) },
             abrirModelos = abrirModelos,
             verBienvenida = viewModel::verBienvenidaOtraVez,
+            abrirLegal = abrirLegal,
         ))
     }
 }
@@ -70,5 +74,24 @@ fun ContenidoAjustes(estado: ValoresAjustes, version: String, acciones: Acciones
         TextButton(
             onClick = acciones.verBienvenida, modifier = Modifier.heightIn(min = Espacio.toqueMinimo),
         ) { Text("Ver la bienvenida otra vez") }
+        HorizontalDivider()
+        Text("Legal", style = MaterialTheme.typography.titleMedium)
+        Text(
+            if (estado.versionLegalAceptada > 0 && estado.fechaLegalAceptada.isNotBlank())
+                "Aceptaste los Términos y condiciones y la Política de privacidad (versión ${estado.versionLegalAceptada}) " +
+                    "el ${fechaLegible(estado.fechaLegalAceptada)}."
+            else "Términos y condiciones y Política de privacidad (versión $VERSION_LEGAL).",
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        for (documento in DocumentoLegal.entries) {
+            OutlinedButton(
+                onClick = { acciones.abrirLegal(documento) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = Espacio.toqueMinimo),
+            ) { Text(documento.titulo) }
+        }
     }
 }
+
+/** «2026-11-30» → «30/11/2026». */
+private fun fechaLegible(iso: String): String =
+    iso.split('-').takeIf { it.size == 3 }?.let { (a, m, d) -> "$d/$m/$a" } ?: iso

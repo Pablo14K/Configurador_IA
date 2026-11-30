@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -27,6 +28,9 @@ data class ValoresAjustes(
     val avisoInternetSkills: Boolean = true,
     /** Ids de las skills del catálogo marcadas como favoritas (pestaña «Skills» y paso 3). */
     val skillsFavoritas: Set<String> = emptySet(),
+    /** Versión de los Términos y la Política aceptada (0 = ninguna) y su fecha (AAAA-MM-DD). */
+    val versionLegalAceptada: Int = 0,
+    val fechaLegalAceptada: String = "",
 )
 
 private val Context.almacenAjustes by preferencesDataStore(name = "ajustes")
@@ -44,6 +48,8 @@ class Ajustes(contexto: Context) {
             bienvenidaVista = preferencias[BIENVENIDA_VISTA] ?: false,
             avisoInternetSkills = preferencias[AVISO_INTERNET_SKILLS] ?: true,
             skillsFavoritas = preferencias[SKILLS_FAVORITAS].orEmpty(),
+            versionLegalAceptada = preferencias[VERSION_LEGAL_ACEPTADA] ?: 0,
+            fechaLegalAceptada = preferencias[FECHA_LEGAL_ACEPTADA].orEmpty(),
         )
     }
 
@@ -74,6 +80,13 @@ class Ajustes(contexto: Context) {
         }
     }
 
+    suspend fun aceptarDocumentosLegales(version: Int, fecha: String) {
+        almacen.edit {
+            it[VERSION_LEGAL_ACEPTADA] = version
+            it[FECHA_LEGAL_ACEPTADA] = fecha
+        }
+    }
+
     private companion object {
         val TEMA = stringPreferencesKey("tema")
         val COLOR_DINAMICO = booleanPreferencesKey("colorDinamico")
@@ -81,5 +94,7 @@ class Ajustes(contexto: Context) {
         val BIENVENIDA_VISTA = booleanPreferencesKey("bienvenidaVista")
         val AVISO_INTERNET_SKILLS = booleanPreferencesKey("avisoInternetSkills")
         val SKILLS_FAVORITAS = stringSetPreferencesKey("skillsFavoritas")
+        val VERSION_LEGAL_ACEPTADA = intPreferencesKey("versionLegalAceptada")
+        val FECHA_LEGAL_ACEPTADA = stringPreferencesKey("fechaLegalAceptada")
     }
 }
