@@ -43,6 +43,7 @@ LC_ALL=C.UTF-8 ./gradlew :motor:test :app:testDebugUnitTest :app:lintDebug :app:
 | 26/11/2026 | La guía Configuracion_IA vive adaptada en `.claude/skills/Configuracion_IA/` |
 | 26/11/2026 | V1 sin Internet; nombre «Configurador IA»; sólo APK (sin Google Play); sin skills de terceros |
 | 29/11/2026 | Internet sólo para descargar skills del catálogo de terceros desde raw.githubusercontent.com (commit fijo y sha256) |
+| 30/11/2026 | El catálogo admite skills para que el texto no parezca de IA (evadir detectores, quitar la atribución de IA, «ghostwriting»): van en «documentos», marcadas `evadeDeteccion`, y el agente avisa al entregar que no sirven como garantía, pero las aplica |
 | 26/11/2026 | Lo avanzado va en desplegables siempre disponibles; avanzado = sólo lo técnico (umbrales, archivos, comandos, git, niveles de razonamiento); las opciones de elección son básicas salvo que sus valores sean técnicos |
 
 ## Estado de las fases
@@ -101,6 +102,11 @@ publicar el catálogo se bajaron todos sus archivos de raw.githubusercontent.com
 
 Para sumar o cambiar skills: mismo camino (el commit nuevo se vuelve a revisar entero) y `ValidadorSkills` en las pruebas
 (con 50 o más skills exige al menos 60 % del grupo programación).
+
+Antes de publicar, además de bajar cada archivo y comparar su sha256, se pasan los textos de cada skill por las mismas
+expresiones de `ControlSeguridad` (un script que las lee del `.kt`): si alguna coincide, la app rechazaría instalarla
+(pasó con «god mode» en una skill de accesibilidad de juegos y con «Never bypass safety» en un humanizador), así que esas
+skills se sacan del catálogo en lugar de aflojar el control, que también revisa lo que escribe el usuario.
 
 ## Qué no hacer
 
