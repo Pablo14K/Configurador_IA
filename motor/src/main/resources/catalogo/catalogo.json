@@ -7683,7 +7683,7 @@
       "descripcion": "Asistente de Google mediante Antigravity CLI (`agy`) para proponer cambios visuales, investigar con fuentes y localizar información en archivos.",
       "proveedor": "Google",
       "cuenta": "La suscripción Google AI Pro de la persona mediante Google OAuth. Se excluye el uso de claves de API.",
-      "verificadoEl": "2026-11-26",
+      "verificadoEl": "2026-11-30",
       "modelos": [
         {
           "id": "gemini-4-hydrogen",
@@ -7728,7 +7728,7 @@
           "razonamientos": [
             "medium"
           ],
-          "nota": "Medium es el único nivel indicado en la guía."
+          "nota": "Medium es el único nivel. En el comando de `agy` se usa `gpt-oss-120b-medium`."
         }
       ],
       "modeloFijo": "gemini-4-hydrogen",
@@ -8093,7 +8093,7 @@
       "id": "gemini",
       "nombre": "Gemini CLI / Antigravity",
       "destino": "gemini",
-      "verificadoEl": "2026-11-26",
+      "verificadoEl": "2026-11-30",
       "modelos": [
         {
           "id": "gemini-4-hydrogen",
@@ -8104,7 +8104,7 @@
             "high",
             "xhigh"
           ],
-          "nota": "En el comando el nivel se añade al id, como en `gemini-4-hydrogen-xhigh`."
+          "nota": "Sólo en Antigravity (`agy`): el nivel se añade al id, como en `gemini-4-hydrogen-xhigh`. Gemini CLI no lo ofrece."
         },
         {
           "id": "gemini-3.8-flash",
@@ -8114,7 +8114,7 @@
             "medium",
             "high"
           ],
-          "nota": "En el comando el nivel se añade al id, como en `gemini-3.8-flash-high`."
+          "nota": "En Antigravity el nivel se añade al id (`gemini-3.8-flash-high`). En Gemini CLI se usa `gemini-3.8-flash` o el alias `flash` (si la cuenta aún no tiene acceso, usa `gemini-3.5-flash`)."
         },
         {
           "id": "claude-sonnet-4-6",
@@ -8122,7 +8122,7 @@
           "razonamientos": [
             "thinking"
           ],
-          "nota": "Thinking es el único nivel. Se usa el id tal como figura en la lista."
+          "nota": "Thinking es el único nivel. Se usa el id tal como figura en la lista. Sólo en Antigravity (`agy`)."
         },
         {
           "id": "claude-opus-4-6-thinking",
@@ -8130,7 +8130,7 @@
           "razonamientos": [
             "thinking"
           ],
-          "nota": "Thinking es el único nivel. El id ya incluye el sufijo."
+          "nota": "Thinking es el único nivel. El id ya incluye el sufijo. Sólo en Antigravity (`agy`)."
         },
         {
           "id": "gpt-oss-120b",
@@ -8138,7 +8138,39 @@
           "razonamientos": [
             "medium"
           ],
-          "nota": "Medium es el único nivel indicado en la guía."
+          "nota": "Medium es el único nivel. En el comando de `agy` se usa `gpt-oss-120b-medium`. Sólo en Antigravity."
+        },
+        {
+          "id": "auto",
+          "nombre": "Auto (Gemini CLI)",
+          "razonamientos": [
+            "auto"
+          ],
+          "nota": "Sólo en Gemini CLI (`gemini --model auto`, la opción recomendada por Google): elige entre Pro y Flash según la tarea."
+        },
+        {
+          "id": "gemini-3.1-pro-preview",
+          "nombre": "Gemini 3.1 Pro (vista previa)",
+          "razonamientos": [
+            "high"
+          ],
+          "nota": "Gemini CLI, con el alias `pro` si la cuenta tiene acceso a vista previa (si no, `pro` usa `gemini-2.5-pro`). Razona en nivel alto por defecto; se cambia en `modelConfigs` de settings.json, no en el id."
+        },
+        {
+          "id": "gemini-3.5-flash-lite",
+          "nombre": "Gemini 3.5 Flash-Lite",
+          "razonamientos": [
+            "high"
+          ],
+          "nota": "Gemini CLI, con el alias `flash-lite` (si la cuenta aún no tiene acceso, usa `gemini-3.1-flash-lite`). Para tareas simples y rápidas."
+        },
+        {
+          "id": "gemini-2.5-pro",
+          "nombre": "Gemini 2.5 Pro",
+          "razonamientos": [
+            "thinking"
+          ],
+          "nota": "Gemini CLI sin acceso a vista previa (lo usan `auto` y `pro`). Razona con un presupuesto de 8192 tokens por defecto."
         }
       ]
     },
