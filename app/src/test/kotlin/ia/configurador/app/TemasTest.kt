@@ -15,7 +15,7 @@ import ia.configurador.app.datos.TemaVisual
 import ia.configurador.app.estado.EstadoBiblioteca
 import ia.configurador.app.estado.resumirPerfil
 import ia.configurador.app.ui.AccionesBiblioteca
-import ia.configurador.app.ui.BarraPrincipal
+import ia.configurador.app.ui.componentes.BarraPrincipalViva
 import ia.configurador.app.ui.ContenidoInicio
 import ia.configurador.app.ui.SeccionPrincipal
 import ia.configurador.app.ui.efectos.FondoVivo
@@ -78,7 +78,7 @@ class TemasTest {
                     FondoVivo(Modifier.fillMaxSize())
                     Scaffold(
                         containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
-                        bottomBar = { BarraPrincipal(SeccionPrincipal.INICIO) {} },
+                        bottomBar = { BarraPrincipalViva(SeccionPrincipal.INICIO) {} },
                     ) { relleno ->
                         Box(Modifier.padding(relleno).consumeWindowInsets(relleno)) {
                             ContenidoInicio(biblioteca, AccionesBiblioteca(), {}, {})

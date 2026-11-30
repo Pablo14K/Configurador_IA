@@ -1,8 +1,11 @@
 package ia.configurador.app.ui.componentes
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,12 +40,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import ia.configurador.app.ui.efectos.rebote
+import ia.configurador.app.ui.tema.LocalEstiloVisual
 import ia.configurador.app.ui.tema.TemaConfigurador
 
 /**
@@ -63,6 +74,8 @@ fun TarjetaPerfil(
     modifier: Modifier = Modifier,
 ) {
     var menuAbierto by remember { mutableStateOf(false) }
+    val interaccion = remember { MutableInteractionSource() }
+    val acentos = acentosTarjetaPerfil()
 
     val textoReglas = when (cantidadReglas) {
         0 -> "Sin reglas"
@@ -74,13 +87,16 @@ fun TarjetaPerfil(
 
     Surface(
         shape = forma,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.90f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.78f)),
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 80.dp)
+            .rebote(interaccion)
             .clip(forma)
             .clickable(
+                interactionSource = interaccion,
+                indication = LocalIndication.current,
                 role = Role.Button,
                 onClickLabel = "Abrir configuración $nombre",
                 onClick = onClick,
@@ -89,6 +105,34 @@ fun TarjetaPerfil(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .drawWithCache {
+                    val c0 = acentos[0]
+                    val brillo = Brush.radialGradient(
+                        colors = listOf(
+                            c0.copy(alpha = 0.11f),
+                            Color.Transparent,
+                        ),
+                        center = Offset(32.dp.toPx(), 28.dp.toPx()),
+                        radius = 104.dp.toPx(),
+                    )
+                    val franja = Brush.verticalGradient(
+                        colors = acentos.map { it.copy(alpha = 0.85f) },
+                    )
+                    val anchoFranja = 4.dp.toPx()
+                    val margenVertical = 14.dp.toPx()
+                    val radioFranja = CornerRadius(anchoFranja / 2f, anchoFranja / 2f)
+
+                    onDrawBehind {
+                        drawRect(brush = brillo)
+                        val altoFranja = (size.height - margenVertical * 2f).coerceAtLeast(8.dp.toPx())
+                        drawRoundRect(
+                            brush = franja,
+                            topLeft = Offset(0f, (size.height - altoFranja) / 2f),
+                            size = Size(anchoFranja, altoFranja),
+                            cornerRadius = radioFranja,
+                        )
+                    }
+                }
                 .padding(
                     start = Espacio.md,
                     top = Espacio.md,
@@ -106,7 +150,8 @@ fun TarjetaPerfil(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(Formas.campo)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
+                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f))
+                        .border(1.dp, acentos[0].copy(alpha = 0.35f), Formas.campo),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -254,6 +299,19 @@ private fun DatoTarjetaPerfil(
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+@Composable
+private fun acentosTarjetaPerfil(): List<Color> {
+    val acentos = LocalEstiloVisual.current.acentos
+    val esquema = MaterialTheme.colorScheme
+    return remember(acentos, esquema.primary, esquema.secondary, esquema.tertiary) {
+        when {
+            acentos.isEmpty() -> listOf(esquema.primary, esquema.secondary, esquema.tertiary)
+            acentos.size == 1 -> listOf(acentos[0], esquema.tertiary)
+            else -> acentos
+        }
     }
 }
 

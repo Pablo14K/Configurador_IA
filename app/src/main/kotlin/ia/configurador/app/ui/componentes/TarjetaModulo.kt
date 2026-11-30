@@ -1,17 +1,23 @@
 package ia.configurador.app.ui.componentes
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +46,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
@@ -49,6 +61,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import ia.configurador.app.ui.efectos.bordeVivo
+import ia.configurador.app.ui.efectos.rebote
+import ia.configurador.app.ui.tema.LocalEstiloVisual
 import ia.configurador.app.ui.tema.TemaConfigurador
 
 /**
@@ -70,6 +85,9 @@ fun TarjetaModulo(
 ) {
     var expandidaInterna by remember { mutableStateOf(expandidaInicialmente) }
     val estaExpandida = expandida ?: expandidaInterna
+    val animaciones = LocalEstiloVisual.current.animaciones
+    val acentos = acentosTarjetaModulo()
+    val interaccion = remember { MutableInteractionSource() }
 
     val alternarExpansion = {
         val nuevoEstado = !estaExpandida
@@ -80,18 +98,30 @@ fun TarjetaModulo(
     }
 
     val tieneConflictos = cantidadConflictos > 0
+    val estaActiva = opcionesActivas > 0
+    val mostrarBordeVivo = estaExpandida && !tieneConflictos
+
+    val colorSuperficie by animateColorAsState(
+        targetValue = if (estaExpandida) {
+            MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.92f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.90f)
+        },
+        animationSpec = if (animaciones) tween(durationMillis = 180) else snap(),
+        label = "SuperficieTarjetaModulo",
+    )
     val colorBorde by animateColorAsState(
         targetValue = when {
-            tieneConflictos -> MaterialTheme.colorScheme.error.copy(alpha = 0.65f)
-            estaExpandida -> MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-            else -> MaterialTheme.colorScheme.outlineVariant
+            tieneConflictos -> MaterialTheme.colorScheme.error.copy(alpha = 0.72f)
+            estaActiva -> acentos[0].copy(alpha = 0.45f)
+            else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.80f)
         },
-        animationSpec = tween(durationMillis = 180),
+        animationSpec = if (animaciones) tween(durationMillis = 180) else snap(),
         label = "BordeTarjetaModulo",
     )
     val rotacionFlecha by animateFloatAsState(
         targetValue = if (estaExpandida) 180f else 0f,
-        animationSpec = tween(durationMillis = 200),
+        animationSpec = if (animaciones) tween(durationMillis = 200) else snap(),
         label = "RotacionFlechaModulo",
     )
 
@@ -101,25 +131,79 @@ fun TarjetaModulo(
         else -> "$opcionesActivas opciones activas"
     }
     val forma = Formas.tarjetaDestacada
+    val colorError = MaterialTheme.colorScheme.error
 
     Surface(
         shape = forma,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(
-            width = if (tieneConflictos || estaExpandida) 1.5.dp else 1.dp,
-            color = colorBorde,
-        ),
+        color = colorSuperficie,
+        border = if (mostrarBordeVivo) {
+            null
+        } else {
+            BorderStroke(
+                width = if (tieneConflictos) 1.5.dp else 1.dp,
+                color = colorBorde,
+            )
+        },
         modifier = modifier
             .fillMaxWidth()
-            .animateContentSize(animationSpec = tween(durationMillis = 220)),
+            .rebote(interaccion)
+            .bordeVivo(forma = forma, ancho = 1.8.dp, activo = mostrarBordeVivo)
+            .animateContentSize(
+                animationSpec = if (animaciones) tween(durationMillis = 220) else snap(),
+            ),
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .drawWithCache {
+                    val anchoFranja = 4.dp.toPx()
+                    val margenVertical = 14.dp.toPx()
+                    val radioFranja = CornerRadius(anchoFranja / 2f, anchoFranja / 2f)
+                    val colorGlow = when {
+                        tieneConflictos -> colorError.copy(alpha = 0.10f)
+                        estaExpandida -> acentos[0].copy(alpha = 0.12f)
+                        estaActiva -> acentos[0].copy(alpha = 0.08f)
+                        else -> Color.Transparent
+                    }
+                    val brillo = Brush.radialGradient(
+                        colors = listOf(colorGlow, Color.Transparent),
+                        center = Offset(34.dp.toPx(), 32.dp.toPx()),
+                        radius = 110.dp.toPx(),
+                    )
+                    val franja = when {
+                        tieneConflictos -> Brush.verticalGradient(
+                            colors = listOf(colorError.copy(alpha = 0.85f), colorError.copy(alpha = 0.45f)),
+                        )
+                        estaActiva || estaExpandida -> Brush.verticalGradient(
+                            colors = acentos.map { it.copy(alpha = if (estaExpandida) 0.90f else 0.78f) },
+                        )
+                        else -> null
+                    }
+
+                    onDrawBehind {
+                        if (colorGlow != Color.Transparent) {
+                            drawRect(brush = brillo)
+                        }
+                        if (franja != null) {
+                            val altoFranja = (size.height - margenVertical * 2f).coerceAtLeast(8.dp.toPx())
+                            drawRoundRect(
+                                brush = franja,
+                                topLeft = Offset(0f, (size.height - altoFranja) / 2f),
+                                size = Size(anchoFranja, altoFranja),
+                                cornerRadius = radioFranja,
+                            )
+                        }
+                    }
+                },
+        ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 64.dp)
                     .clip(forma)
                     .clickable(
+                        interactionSource = interaccion,
+                        indication = LocalIndication.current,
                         role = Role.Button,
                         onClickLabel = if (estaExpandida) "Contraer $titulo" else "Expandir $titulo",
                         onClick = { alternarExpansion() },
@@ -135,7 +219,16 @@ fun TarjetaModulo(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(Formas.campo)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
+                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.92f))
+                        .border(
+                            width = 1.dp,
+                            color = if (tieneConflictos) {
+                                MaterialTheme.colorScheme.error.copy(alpha = 0.45f)
+                            } else {
+                                acentos[0].copy(alpha = if (estaActiva || estaExpandida) 0.45f else 0.20f)
+                            },
+                            shape = Formas.campo,
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -171,9 +264,9 @@ fun TarjetaModulo(
                         InsigniaEstadoModulo(
                             texto = textoActivas,
                             colorFondo = if (opcionesActivas > 0) {
-                                MaterialTheme.colorScheme.secondaryContainer
+                                MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.92f)
                             } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f)
                             },
                             colorTexto = if (opcionesActivas > 0) {
                                 MaterialTheme.colorScheme.onSecondaryContainer
@@ -207,11 +300,11 @@ fun TarjetaModulo(
 
             AnimatedVisibility(
                 visible = estaExpandida,
-                enter = expandVertically(tween(220)) + fadeIn(tween(180)),
-                exit = shrinkVertically(tween(180)) + fadeOut(tween(140)),
+                enter = if (animaciones) expandVertically(tween(220)) + fadeIn(tween(180)) else EnterTransition.None,
+                exit = if (animaciones) shrinkVertically(tween(180)) + fadeOut(tween(140)) else ExitTransition.None,
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -239,8 +332,8 @@ internal fun InsigniaConflictos(cantidad: Int) {
 @Composable
 private fun InsigniaEstadoModulo(
     texto: String,
-    colorFondo: androidx.compose.ui.graphics.Color,
-    colorTexto: androidx.compose.ui.graphics.Color,
+    colorFondo: Color,
+    colorTexto: Color,
     icono: ImageVector? = null,
     descripcionIcono: String? = null,
 ) {
@@ -266,6 +359,19 @@ private fun InsigniaEstadoModulo(
                 style = MaterialTheme.typography.labelSmall,
                 color = colorTexto,
             )
+        }
+    }
+}
+
+@Composable
+private fun acentosTarjetaModulo(): List<Color> {
+    val acentos = LocalEstiloVisual.current.acentos
+    val esquema = MaterialTheme.colorScheme
+    return remember(acentos, esquema.primary, esquema.secondary, esquema.tertiary) {
+        when {
+            acentos.isEmpty() -> listOf(esquema.primary, esquema.secondary, esquema.tertiary)
+            acentos.size == 1 -> listOf(acentos[0], esquema.tertiary)
+            else -> acentos
         }
     }
 }

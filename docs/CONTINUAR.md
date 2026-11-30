@@ -109,6 +109,17 @@ expresiones de `ControlSeguridad` (un script que las lee del `.kt`): si alguna c
 (pasó con «god mode» en una skill de accesibilidad de juegos y con «Never bypass safety» en un humanizador), así que esas
 skills se sacan del catálogo en lugar de aflojar el control, que también revisa lo que escribe el usuario.
 
+## Temas y animaciones (0.14.0)
+
+`ui/tema/` (`Tema.kt` con las paletas por modo, `EstiloVisual.kt` con `LocalEstiloVisual`, `SelectorTemaVisual.kt`) y
+`ui/efectos/` (`FondoVivo`, `IndicadorCarga`, `BarraCargaViva`, `rebote`, `aparecer`, `bordeVivo`, `TextoVivo`,
+`Celebracion`, `PulsoVivo`). Encargos a Gemini: `docs/encargos/fase9a_temas_gemini.md`, `fase9b_efectos_gemini.md` y
+`fase9c_pantallas_gemini.md`. Reglas: inspiración sin logos; todo efecto respeta `LocalEstiloVisual.animaciones` (ajuste
+«Animaciones vivas» y escala de animaciones de Android); los bucles infinitos usan `withInfiniteAnimationFrameNanos` (con
+`withFrameNanos` las pruebas de Compose no llegan a quedar quietas); los `Scaffold` van transparentes **y con
+`contentColor = onBackground`** (si no, el texto queda negro en modo oscuro). `TemasTest` deja capturas `tema_*` de los
+cuatro modos.
+
 ## Términos y Política de privacidad
 
 `app/src/main/kotlin/ia/configurador/app/ui/legal/TextosLegales.kt`. Describen lo que la app hace de verdad: si cambia algo

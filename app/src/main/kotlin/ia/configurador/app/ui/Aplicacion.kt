@@ -64,6 +64,7 @@ import ia.configurador.app.estado.EditorViewModel
 import ia.configurador.app.ui.componentes.Bienvenida
 import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.editor.PantallaEditor
+import ia.configurador.app.ui.componentes.BarraPrincipalViva
 import ia.configurador.app.ui.efectos.FondoVivo
 import ia.configurador.app.ui.efectos.IndicadorCarga
 import ia.configurador.app.ui.legal.DocumentoLegal
@@ -221,7 +222,7 @@ private fun Navegacion(
                     val elegida = SeccionPrincipal.entries.find { seccion ->
                         destino?.hasRoute(seccion.ruta::class) == true
                     } ?: SeccionPrincipal.INICIO
-                    BarraPrincipal(elegida, ::cambiarSeccion)
+                    BarraPrincipalViva(elegida, ::cambiarSeccion)
                 }
             },
             snackbarHost = { if (!pantallaCompleta) SnackbarHost(mensajes) },

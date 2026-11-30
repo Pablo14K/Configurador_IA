@@ -275,3 +275,5 @@ Todas resueltas el 26/11/2026:
 - 30/11/2026: el catálogo pasa a 400 skills e incluye, por decisión del usuario, skills para que el texto no parezca de IA
   (marcadas; el agente avisa al entregar que no garantizan nada) y skills de programación de videojuegos. Favoritos en el
   catálogo.
+- 30/11/2026: rediseño vivo con cuatro temas (Normal, Codex, Claude, Gemini) inspirados en los colores de cada IA, sin
+  logos, con fondos animados, cargas, transiciones y microinteracciones; se pueden apagar en Ajustes.
