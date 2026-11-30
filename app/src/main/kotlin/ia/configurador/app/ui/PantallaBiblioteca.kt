@@ -18,7 +18,6 @@ import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -43,6 +42,7 @@ import ia.configurador.app.ui.componentes.BannerAviso
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.componentes.TarjetaPerfil
+import ia.configurador.app.ui.efectos.IndicadorCarga
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -147,7 +147,7 @@ fun ContenidoBiblioteca(
             )
         }
         when {
-            estado.cargando -> item { CircularProgressIndicator() }
+            estado.cargando -> item { IndicadorCarga() }
             estado.perfiles.isEmpty() && estado.perfilesDanados.isEmpty() -> item {
                 EstadoVacio(
                     Icons.Outlined.FolderOpen, "Aún no tienes configuraciones",

@@ -36,16 +36,21 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ia.configurador.app.datos.EstadoPermisos
 import ia.configurador.app.datos.PERMISO_ALMACENAMIENTO
 import ia.configurador.app.datos.Tema
+import ia.configurador.app.datos.TemaVisual
 import ia.configurador.app.datos.ValoresAjustes
 import ia.configurador.app.datos.abrirPermisosDeLaApp
 import ia.configurador.app.estado.AjustesViewModel
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.legal.DocumentoLegal
 import ia.configurador.app.ui.legal.VERSION_LEGAL
+import ia.configurador.app.ui.tema.LocalEstiloVisual
+import ia.configurador.app.ui.tema.SelectorTemaVisual
 
 data class AccionesAjustes(
     val cambiarTema: (Tema) -> Unit = {},
     val cambiarColorDinamico: (Boolean) -> Unit = {},
+    val cambiarTemaVisual: (TemaVisual) -> Unit = {},
+    val cambiarAnimaciones: (Boolean) -> Unit = {},
     val cambiarModoAvanzado: (Boolean) -> Unit = {},
     val cambiarAvisoInternetSkills: (Boolean) -> Unit = {},
     val abrirModelos: () -> Unit = {},
@@ -69,6 +74,8 @@ fun PantallaAjustes(viewModel: AjustesViewModel, abrirLegal: (DocumentoLegal) ->
         ContenidoAjustes(it, viewModel.version, permisos = permisos, acciones = AccionesAjustes(
             cambiarTema = { tema -> viewModel.cambiarTema(tema) },
             cambiarColorDinamico = { activar -> viewModel.cambiarColorDinamico(activar) },
+            cambiarTemaVisual = { visual -> viewModel.cambiarTemaVisual(visual) },
+            cambiarAnimaciones = { activar -> viewModel.cambiarAnimaciones(activar) },
             cambiarModoAvanzado = { activar -> viewModel.cambiarModoAvanzado(activar) },
             cambiarAvisoInternetSkills = { activar -> viewModel.cambiarAvisoInternetSkills(activar) },
             abrirModelos = abrirModelos,
@@ -92,8 +99,20 @@ fun ContenidoAjustes(
         verticalArrangement = Arrangement.spacedBy(Espacio.md),
     ) {
         TituloPantalla("Ajustes")
-        Desplegable("Tema", estado.tema.etiqueta, Tema.entries.map { it to it.etiqueta }, acciones.cambiarTema)
-        Interruptor("Color dinámico", estado.colorDinamico, acciones.cambiarColorDinamico, Modifier.fillMaxWidth())
+        Text("Apariencia", style = MaterialTheme.typography.titleMedium)
+        SelectorTemaVisual(
+            actual = estado.temaVisual, oscuro = LocalEstiloVisual.current.oscuro, alElegir = acciones.cambiarTemaVisual,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Desplegable("Claro u oscuro", estado.tema.etiqueta, Tema.entries.map { it to it.etiqueta }, acciones.cambiarTema)
+        Interruptor(
+            "Animaciones vivas (fondos, partículas y cargas)", estado.animaciones, acciones.cambiarAnimaciones,
+            Modifier.fillMaxWidth(),
+        )
+        if (estado.temaVisual == TemaVisual.NORMAL) {
+            Interruptor("Color dinámico (colores de tu teléfono)", estado.colorDinamico, acciones.cambiarColorDinamico, Modifier.fillMaxWidth())
+        }
+        HorizontalDivider()
         Interruptor("Modo avanzado por defecto", estado.modoAvanzado, acciones.cambiarModoAvanzado, Modifier.fillMaxWidth())
         Interruptor(
             "Avisar que se necesita Internet antes de descargar una skill", estado.avisoInternetSkills,

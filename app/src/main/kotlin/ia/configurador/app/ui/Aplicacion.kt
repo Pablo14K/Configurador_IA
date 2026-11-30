@@ -1,5 +1,12 @@
 package ia.configurador.app.ui
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -11,10 +18,10 @@ import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -29,9 +36,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import ia.configurador.app.datos.actividad
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
@@ -50,16 +57,20 @@ import ia.configurador.app.Contenedor
 import ia.configurador.app.datos.PerfilDanado
 import ia.configurador.app.datos.Tema
 import ia.configurador.app.datos.ValoresAjustes
+import ia.configurador.app.datos.actividad
 import ia.configurador.app.estado.AjustesViewModel
 import ia.configurador.app.estado.BibliotecaViewModel
 import ia.configurador.app.estado.EditorViewModel
 import ia.configurador.app.ui.componentes.Bienvenida
 import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.editor.PantallaEditor
+import ia.configurador.app.ui.efectos.FondoVivo
+import ia.configurador.app.ui.efectos.IndicadorCarga
 import ia.configurador.app.ui.legal.DocumentoLegal
 import ia.configurador.app.ui.legal.PantallaAceptacion
 import ia.configurador.app.ui.legal.PantallaDocumentoLegal
 import ia.configurador.app.ui.legal.VERSION_LEGAL
+import ia.configurador.app.ui.tema.LocalEstiloVisual
 import ia.configurador.app.ui.tema.TemaConfigurador
 import ia.configurador.motor.Motor
 import ia.configurador.motor.modelo.Catalogo
@@ -90,18 +101,24 @@ internal fun Aplicacion(contenedor: Contenedor, version: String) {
         Tema.CLARO -> false
         Tema.OSCURO -> true
     }
-    TemaConfigurador(oscuro = oscuro, colorDinamico = valores.colorDinamico) {
+    TemaConfigurador(
+        oscuro = oscuro, colorDinamico = valores.colorDinamico,
+        visual = valores.temaVisual, animaciones = valores.animaciones,
+    ) {
+      Box(Modifier.fillMaxSize()) {
+        // El fondo vivo del modo (partículas, glifos, brasas o aurora) queda detrás de todas las pantallas.
+        FondoVivo(Modifier.fillMaxSize())
         val resultado = carga
         val catalogo = resultado?.getOrNull()
         when {
-            resultado?.isFailure == true -> Scaffold { relleno ->
+            resultado?.isFailure == true -> Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground) { relleno ->
                 Box(Modifier.fillMaxSize().padding(relleno), contentAlignment = Alignment.Center) {
                     EstadoVacio(Icons.Outlined.FolderOpen, "No se pudo cargar el catálogo", "Cierra y vuelve a abrir la app.")
                 }
             }
-            catalogo == null || preferencias == null -> Scaffold { relleno ->
+            catalogo == null || preferencias == null -> Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground) { relleno ->
                 Box(Modifier.fillMaxSize().padding(relleno), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    IndicadorCarga()
                 }
             }
             !valores.bienvenidaVista -> Bienvenida(onTerminar = ajustes::terminarBienvenida)
@@ -111,6 +128,7 @@ internal fun Aplicacion(contenedor: Contenedor, version: String) {
             }
             else -> Navegacion(contenedor, catalogo, ajustes, valores)
         }
+      }
     }
 }
 
@@ -188,6 +206,7 @@ private fun Navegacion(
         }
     }
 
+    val animar = LocalEstiloVisual.current.animaciones
     val avisoSkills = remember(valores.avisoInternetSkills, ajustes) {
         PreferenciaAvisoSkills(valores.avisoInternetSkills) { ajustes.cambiarAvisoInternetSkills(false) }
     }
@@ -196,6 +215,7 @@ private fun Navegacion(
     }
     CompositionLocalProvider(LocalAvisoSkills provides avisoSkills, LocalFavoritasSkills provides favoritasSkills) {
         Scaffold(
+            containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
             bottomBar = {
                 if (!pantallaCompleta) {
                     val elegida = SeccionPrincipal.entries.find { seccion ->
@@ -209,6 +229,10 @@ private fun Navegacion(
             NavHost(
                 navController = navegacion,
                 startDestination = Inicio,
+                enterTransition = { if (animar) fadeIn(tween(260)) + slideInVertically(tween(260)) { it / 24 } else EnterTransition.None },
+                exitTransition = { if (animar) fadeOut(tween(180)) else ExitTransition.None },
+                popEnterTransition = { if (animar) fadeIn(tween(260)) else EnterTransition.None },
+                popExitTransition = { if (animar) fadeOut(tween(180)) + slideOutVertically(tween(220)) { it / 24 } else ExitTransition.None },
                 modifier = Modifier.fillMaxSize().padding(relleno).consumeWindowInsets(relleno),
             ) {
                 composable<Inicio> { PantallaInicio(bibliotecaActual, accionesActuales) { cambiarSeccion(SeccionPrincipal.PLANTILLAS) } }

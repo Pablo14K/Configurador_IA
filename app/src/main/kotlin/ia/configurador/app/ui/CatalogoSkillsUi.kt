@@ -25,12 +25,10 @@ import androidx.compose.material.icons.outlined.Wifi
 import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -62,6 +60,8 @@ import ia.configurador.app.datos.descargarSkill
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.componentes.TarjetaSkill
+import ia.configurador.app.ui.efectos.BarraCargaViva
+import ia.configurador.app.ui.efectos.IndicadorCarga
 import ia.configurador.motor.importacion.LecturaSkills
 import ia.configurador.motor.modelo.CatalogoSkills
 import ia.configurador.motor.modelo.SkillCatalogada
@@ -168,7 +168,7 @@ internal fun ListaSkills(
         } else if (catalogo == null) {
             item {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    CircularProgressIndicator()
+                    IndicadorCarga()
                     Text("Cargando el catálogo")
                 }
             }
@@ -216,8 +216,8 @@ internal fun ProgresoDescargaSkill(carga: CargaSkill, alCancelar: () -> Unit) {
                 else "Descargando «${progreso.titulo}» (${progreso.descargados} de ${progreso.total} archivos)",
                 style = MaterialTheme.typography.bodyMedium,
             )
-            LinearProgressIndicator(
-                progress = { progreso.descargados.toFloat() / progreso.total.coerceAtLeast(1) },
+            BarraCargaViva(
+                progreso = progreso.descargados.toFloat() / progreso.total.coerceAtLeast(1),
                 modifier = Modifier.fillMaxWidth(),
             )
             TextButton(onClick = {

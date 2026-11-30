@@ -1,5 +1,6 @@
 package ia.configurador.app.ui.editor
 
+import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipDescription
 import android.content.ClipboardManager
@@ -8,8 +9,6 @@ import android.os.Build
 import android.os.PersistableBundle
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -25,21 +26,19 @@ import androidx.compose.material.icons.automirrored.filled.Redo
 import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -56,8 +55,9 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
@@ -71,16 +71,17 @@ import ia.configurador.app.estado.nombreArchivoZip
 import ia.configurador.app.estado.tituloReferencia
 import ia.configurador.app.ui.DescargaNoDisponible
 import ia.configurador.app.ui.Interruptor
-import ia.configurador.app.ui.prepararDescarga
-import ia.configurador.app.ui.recordarDescargaZip
 import ia.configurador.app.ui.componentes.BannerAviso
 import ia.configurador.app.ui.componentes.BarraPasos
 import ia.configurador.app.ui.componentes.ChipContadorAvisos
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.componentes.pasosAsistentePredeterminados
+import ia.configurador.app.ui.efectos.BarraCargaViva
+import ia.configurador.app.ui.efectos.IndicadorCarga
+import ia.configurador.app.ui.prepararDescarga
+import ia.configurador.app.ui.recordarDescargaZip
 import ia.configurador.motor.reglas.Gravedad
 import ia.configurador.motor.reglas.LugarAviso
-import android.content.ActivityNotFoundException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -337,6 +338,7 @@ fun ContenidoEditor(
     }
 
     Scaffold(
+        containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.fillMaxSize().imePadding(),
         snackbarHost = { SnackbarHost(mensajes) },
         topBar = {
@@ -424,7 +426,7 @@ fun ContenidoEditor(
                     onAccion = if (estado.perfilDanado) acciones.borrarPerfilDanado else acciones.salir,
                 )
                 perfil == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    IndicadorCarga()
                 }
                 else -> {
                     estado.errorGuardado?.let {
@@ -439,7 +441,7 @@ fun ContenidoEditor(
                             error, Modifier.padding(Espacio.sm), titulo = "No se pudo exportar la configuración",
                         )
                     }
-                    if (estado.calculando && estado.paso >= 4) LinearProgressIndicator(Modifier.fillMaxWidth())
+                    if (estado.calculando && estado.paso >= 4) BarraCargaViva(progreso = null, modifier = Modifier.fillMaxWidth())
                     pasos.SaveableStateProvider(estado.paso) {
                         if (estado.paso == 4) {
                             PasoVistaPrevia(estado, acciones, Modifier.weight(1f), enfoque, ::abrirAvisos) {

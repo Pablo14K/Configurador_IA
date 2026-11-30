@@ -47,6 +47,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -110,7 +111,7 @@ internal fun PantallaModelosPropios(
         modeloId = modelo?.modelo?.id
     }
 
-    Scaffold(topBar = { BarraModelos("Modelos propios", volver) }, snackbarHost = { SnackbarHost(mensajes) }) { relleno ->
+    Scaffold(containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground, topBar = { BarraModelos("Modelos propios", volver) }, snackbarHost = { SnackbarHost(mensajes) }) { relleno ->
         lista.SaveableStateProvider("proveedores") {
             Column(
                 Modifier.fillMaxSize().padding(relleno).verticalScroll(rememberScrollState()).padding(Espacio.md),
@@ -237,6 +238,7 @@ private fun FormularioModelo(
 
     BackHandler { if (!guardando) volver() }
     Scaffold(
+        containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.imePadding(),
         topBar = { BarraModelos(if (anterior == null) "Agregar modelo" else "Editar modelo", volver, !guardando) },
     ) { relleno ->

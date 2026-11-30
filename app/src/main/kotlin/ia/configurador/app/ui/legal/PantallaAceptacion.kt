@@ -45,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -70,6 +71,7 @@ internal fun PantallaAceptacion(onAceptar: () -> Unit, onSalir: () -> Unit) {
     }
 
     Scaffold(
+        containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
         bottomBar = {
             Surface(tonalElevation = 3.dp) {
                 Column(
@@ -186,6 +188,7 @@ private fun TarjetaDocumento(
 @Composable
 internal fun PantallaDocumentoLegal(documento: DocumentoLegal, onVolver: () -> Unit) {
     Scaffold(
+        containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             TopAppBar(title = { Text(documento.titulo) }, navigationIcon = {
                 IconButton(onClick = onVolver) {
