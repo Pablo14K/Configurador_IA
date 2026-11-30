@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -42,6 +44,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,6 +59,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,11 +76,16 @@ import ia.configurador.app.estado.tituloReferencia
 import ia.configurador.app.ui.DescargaNoDisponible
 import ia.configurador.app.ui.Interruptor
 import ia.configurador.app.ui.componentes.BannerAviso
+import ia.configurador.app.ui.componentes.BarraDesplazamientoRapido
 import ia.configurador.app.ui.componentes.BarraPasos
 import ia.configurador.app.ui.componentes.ChipContadorAvisos
+import ia.configurador.app.ui.componentes.EncabezadoInmersivo
 import ia.configurador.app.ui.componentes.Espacio
+import ia.configurador.app.ui.componentes.EspacioEncabezado
 import ia.configurador.app.ui.componentes.pasosAsistentePredeterminados
+import ia.configurador.app.ui.componentes.rememberEstadoEncabezadoInmersivo
 import ia.configurador.app.ui.efectos.BarraCargaViva
+import ia.configurador.app.ui.efectos.CambioDePaso
 import ia.configurador.app.ui.efectos.IndicadorCarga
 import ia.configurador.app.ui.prepararDescarga
 import ia.configurador.app.ui.recordarDescargaZip
@@ -337,67 +346,12 @@ fun ContenidoEditor(
         } else acciones.activarReferencia(referencia, null)
     }
 
+    val encabezado = rememberEstadoEncabezadoInmersivo()
+    LaunchedEffect(estado.paso) { encabezado.mostrar() }
     Scaffold(
         containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
         modifier = Modifier.fillMaxSize().imePadding(),
         snackbarHost = { SnackbarHost(mensajes) },
-        topBar = {
-            Column {
-                TopAppBar(
-                    title = {
-                        Text(perfil?.nombre?.ifBlank { "Nueva configuración" } ?: "Configuración",
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = acciones.salir) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Salir del editor")
-                        }
-                    },
-                    actions = {
-                        IconButton(onClick = acciones.deshacer, enabled = estado.puedeDeshacer) {
-                            Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Deshacer")
-                        }
-                        IconButton(onClick = acciones.rehacer, enabled = estado.puedeRehacer) {
-                            Icon(Icons.AutoMirrored.Filled.Redo, contentDescription = "Rehacer")
-                        }
-                        if (perfil != null && estado.modoAvanzado) {
-                            Box {
-                                IconButton(onClick = { menuEditor = true }) {
-                                    Icon(Icons.Filled.MoreVert, contentDescription = "Más opciones")
-                                }
-                                DropdownMenu(expanded = menuEditor, onDismissRequest = { menuEditor = false }) {
-                                    DropdownMenuItem(text = { Text("JSON del perfil") }, onClick = {
-                                        menuEditor = false
-                                        jsonAbierto = true
-                                    })
-                                }
-                            }
-                        }
-                    },
-                )
-                if (perfil != null) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = Espacio.md),
-                        horizontalArrangement = Arrangement.spacedBy(Espacio.sm),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Interruptor("Avanzado", estado.modoAvanzado, { activar ->
-                            revisionAvanzado++
-                            acciones.cambiarModoAvanzado(activar)
-                        }, Modifier.weight(1f))
-                        ChipContadorAvisos(
-                            cantidadConflictos = conflictos,
-                            cantidadAvisos = faltantes + estado.sugerencias.size + avisos.size,
-                            onClick = { abrirAvisos() },
-                            gravedad = gravedad,
-                        )
-                        TextButton(onClick = { acciones.irAlPaso(4) }) { Text("Vista previa") }
-                    }
-                    BarraPasos(pasosAsistentePredeterminados((0 until estado.paso).toSet()), estado.paso, acciones.irAlPaso)
-                    HorizontalDivider()
-                }
-            }
-        },
         bottomBar = {
             if (perfil != null) {
                 Column {
@@ -418,52 +372,134 @@ fun ContenidoEditor(
             }
         },
     ) { relleno ->
-        Column(Modifier.fillMaxSize().padding(relleno)) {
-            when {
-                estado.errorCarga != null -> BannerAviso(
-                    estado.errorCarga, Modifier.padding(Espacio.md), titulo = "No se pudo abrir el perfil",
-                    textoAccion = if (estado.perfilDanado) "Borrar perfil" else "Volver",
-                    onAccion = if (estado.perfilDanado) acciones.borrarPerfilDanado else acciones.salir,
-                )
-                perfil == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    IndicadorCarga()
-                }
-                else -> {
-                    estado.errorGuardado?.let {
-                        BannerAviso(it, Modifier.padding(Espacio.sm), textoAccion = "Reintentar", onAccion = acciones.reintentarGuardado)
-                    }
-                    if (estado.paso == 1) estado.errorObjetivo?.let {
-                        BannerAviso(it, Modifier.padding(Espacio.sm), titulo = "No se pudo aplicar el objetivo")
-                    }
-                    if (estado.paso >= 2) {
-                        val error = estado.errorCalculo
-                        if (error != null) BannerAviso(
-                            error, Modifier.padding(Espacio.sm), titulo = "No se pudo exportar la configuración",
+        // Encabezado inmersivo (pedido del usuario): flota sobre el contenido, se esconde al bajar y vuelve al subir.
+        // En la vista previa queda fijo, porque esa pantalla tiene su propio desplazamiento interno.
+        Box(
+            Modifier.fillMaxSize().padding(bottom = relleno.calculateBottomPadding())
+                .then(if (estado.paso != 4) Modifier.nestedScroll(encabezado.conexion) else Modifier),
+        ) {
+            Column(Modifier.fillMaxSize()) {
+                when {
+                    estado.errorCarga != null -> {
+                        EspacioEncabezado(encabezado)
+                        BannerAviso(
+                            estado.errorCarga, Modifier.padding(Espacio.md), titulo = "No se pudo abrir el perfil",
+                            textoAccion = if (estado.perfilDanado) "Borrar perfil" else "Volver",
+                            onAccion = if (estado.perfilDanado) acciones.borrarPerfilDanado else acciones.salir,
                         )
                     }
-                    if (estado.calculando && estado.paso >= 4) BarraCargaViva(progreso = null, modifier = Modifier.fillMaxWidth())
-                    pasos.SaveableStateProvider(estado.paso) {
-                        if (estado.paso == 4) {
-                            PasoVistaPrevia(estado, acciones, Modifier.weight(1f), enfoque, ::abrirAvisos) {
-                                listaSecciones = true
+                    perfil == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        IndicadorCarga()
+                    }
+                    else -> CambioDePaso(estado.paso, Modifier.fillMaxSize()) { paso ->
+                        pasos.SaveableStateProvider(paso) {
+                            val banners: @Composable () -> Unit = {
+                                estado.errorGuardado?.let {
+                                    BannerAviso(it, Modifier.padding(Espacio.sm), textoAccion = "Reintentar", onAccion = acciones.reintentarGuardado)
+                                }
+                                if (paso == 1) estado.errorObjetivo?.let {
+                                    BannerAviso(it, Modifier.padding(Espacio.sm), titulo = "No se pudo aplicar el objetivo")
+                                }
+                                if (paso >= 2) {
+                                    val error = estado.errorCalculo
+                                    if (error != null) BannerAviso(
+                                        error, Modifier.padding(Espacio.sm), titulo = "No se pudo exportar la configuración",
+                                    )
+                                }
+                                if (estado.calculando && paso >= 4) BarraCargaViva(progreso = null, modifier = Modifier.fillMaxWidth())
                             }
-                        } else {
-                            Column(
-                                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Espacio.md),
-                                verticalArrangement = Arrangement.spacedBy(Espacio.md),
-                            ) {
-                                when (estado.paso) {
-                                    0 -> PasoIa(estado, perfil, acciones, revisionAvanzado, enfoque)
-                                    1 -> PasoObjetivo(estado, perfil, acciones)
-                                    2 -> PasoModulos(estado, perfil, acciones, revisionAvanzado, activarReferencia, enfoque, ir)
-                                    3 -> PasoHerramientas(estado, perfil, acciones, revisionAvanzado, enfoque)
-                                    5 -> PasoExportar(estado, perfil, acciones, revisionAvanzado, enfoque)
-                                    else -> Unit
+                            if (paso == 4) {
+                                Column(Modifier.fillMaxSize()) {
+                                    EspacioEncabezado(encabezado)
+                                    banners()
+                                    PasoVistaPrevia(estado, acciones, Modifier.weight(1f), enfoque, ::abrirAvisos) {
+                                        listaSecciones = true
+                                    }
+                                }
+                            } else {
+                                val desplazamiento = rememberScrollState()
+                                Box(Modifier.fillMaxSize()) {
+                                    Column(Modifier.fillMaxSize().verticalScroll(desplazamiento)) {
+                                        EspacioEncabezado(encabezado)
+                                        banners()
+                                        Column(
+                                            Modifier.padding(Espacio.md),
+                                            verticalArrangement = Arrangement.spacedBy(Espacio.md),
+                                        ) {
+                                            when (paso) {
+                                                0 -> PasoIa(estado, perfil, acciones, revisionAvanzado, enfoque)
+                                                1 -> PasoObjetivo(estado, perfil, acciones)
+                                                2 -> PasoModulos(estado, perfil, acciones, revisionAvanzado, activarReferencia, enfoque, ir)
+                                                3 -> PasoHerramientas(estado, perfil, acciones, revisionAvanzado, enfoque)
+                                                5 -> PasoExportar(estado, perfil, acciones, revisionAvanzado, enfoque)
+                                                else -> Unit
+                                            }
+                                        }
+                                    }
+                                    BarraDesplazamientoRapido(desplazamiento, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
                                 }
                             }
                         }
                     }
                 }
+            }
+            EncabezadoInmersivo(encabezado) {
+                    TopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = Color.Transparent, scrolledContainerColor = Color.Transparent,
+                        ),
+                        windowInsets = WindowInsets(0),
+                        title = {
+                            Text(perfil?.nombre?.ifBlank { "Nueva configuración" } ?: "Configuración",
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        },
+                        navigationIcon = {
+                            IconButton(onClick = acciones.salir) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Salir del editor")
+                            }
+                        },
+                        actions = {
+                            IconButton(onClick = acciones.deshacer, enabled = estado.puedeDeshacer) {
+                                Icon(Icons.AutoMirrored.Filled.Undo, contentDescription = "Deshacer")
+                            }
+                            IconButton(onClick = acciones.rehacer, enabled = estado.puedeRehacer) {
+                                Icon(Icons.AutoMirrored.Filled.Redo, contentDescription = "Rehacer")
+                            }
+                            if (perfil != null && estado.modoAvanzado) {
+                                Box {
+                                    IconButton(onClick = { menuEditor = true }) {
+                                        Icon(Icons.Filled.MoreVert, contentDescription = "Más opciones")
+                                    }
+                                    DropdownMenu(expanded = menuEditor, onDismissRequest = { menuEditor = false }) {
+                                        DropdownMenuItem(text = { Text("JSON del perfil") }, onClick = {
+                                            menuEditor = false
+                                            jsonAbierto = true
+                                        })
+                                    }
+                                }
+                            }
+                        },
+                    )
+                    if (perfil != null) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = Espacio.md),
+                            horizontalArrangement = Arrangement.spacedBy(Espacio.sm),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Interruptor("Avanzado", estado.modoAvanzado, { activar ->
+                                revisionAvanzado++
+                                acciones.cambiarModoAvanzado(activar)
+                            }, Modifier.weight(1f))
+                            ChipContadorAvisos(
+                                cantidadConflictos = conflictos,
+                                cantidadAvisos = faltantes + estado.sugerencias.size + avisos.size,
+                                onClick = { abrirAvisos() },
+                                gravedad = gravedad,
+                            )
+                            TextButton(onClick = { acciones.irAlPaso(4) }) { Text("Vista previa") }
+                        }
+                        BarraPasos(pasosAsistentePredeterminados((0 until estado.paso).toSet()), estado.paso, acciones.irAlPaso)
+                    }
             }
         }
     }

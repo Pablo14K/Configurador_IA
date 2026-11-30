@@ -3,8 +3,10 @@ package ia.configurador.app.ui
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -40,6 +42,7 @@ import ia.configurador.app.datos.TemaVisual
 import ia.configurador.app.datos.ValoresAjustes
 import ia.configurador.app.datos.abrirPermisosDeLaApp
 import ia.configurador.app.estado.AjustesViewModel
+import ia.configurador.app.ui.componentes.BarraDesplazamientoRapido
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.legal.DocumentoLegal
 import ia.configurador.app.ui.legal.VERSION_LEGAL
@@ -94,8 +97,10 @@ fun ContenidoAjustes(
     acciones: AccionesAjustes,
     permisos: EstadoPermisos = EstadoPermisos(),
 ) {
+    val desplazamiento = rememberScrollState()
+    Box(Modifier.fillMaxSize()) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Espacio.md),
+        modifier = Modifier.fillMaxSize().verticalScroll(desplazamiento).padding(Espacio.md),
         verticalArrangement = Arrangement.spacedBy(Espacio.md),
     ) {
         TituloPantalla("Ajustes")
@@ -145,6 +150,8 @@ fun ContenidoAjustes(
                 modifier = Modifier.fillMaxWidth().heightIn(min = Espacio.toqueMinimo),
             ) { Text(documento.titulo) }
         }
+    }
+    BarraDesplazamientoRapido(desplazamiento, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
     }
 }
 

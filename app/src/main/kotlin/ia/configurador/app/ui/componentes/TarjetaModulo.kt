@@ -5,12 +5,20 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
@@ -39,6 +47,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,18 +62,31 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import ia.configurador.app.datos.TemaVisual
 import ia.configurador.app.ui.efectos.bordeVivo
+import ia.configurador.app.ui.efectos.entradaTema
 import ia.configurador.app.ui.efectos.rebote
+import ia.configurador.app.ui.efectos.toqueTema
 import ia.configurador.app.ui.tema.LocalEstiloVisual
 import ia.configurador.app.ui.tema.TemaConfigurador
+import kotlin.math.PI
+import kotlin.math.max
+import kotlin.math.sin
+
+private val CurvaExpansionClaude = CubicBezierEasing(0.22f, 0.61f, 0.36f, 1f)
 
 /**
  * Tarjeta expandible de módulo que resume cuántas opciones tiene activas,
@@ -85,9 +107,16 @@ fun TarjetaModulo(
 ) {
     var expandidaInterna by remember { mutableStateOf(expandidaInicialmente) }
     val estaExpandida = expandida ?: expandidaInterna
-    val animaciones = LocalEstiloVisual.current.animaciones
+    val estilo = LocalEstiloVisual.current
+    val animaciones = estilo.animaciones
+    val enInspeccion = LocalInspectionMode.current
     val acentos = acentosTarjetaModulo()
     val interaccion = remember { MutableInteractionSource() }
+    val brilloSuperficie = if (estilo.oscuro) {
+        MaterialTheme.colorScheme.onSurface
+    } else {
+        MaterialTheme.colorScheme.surface
+    }
 
     val alternarExpansion = {
         val nuevoEstado = !estaExpandida
@@ -95,6 +124,29 @@ fun TarjetaModulo(
             expandidaInterna = nuevoEstado
         }
         onCambioExpandida?.invoke(nuevoEstado)
+    }
+
+    var eraExpandida by remember { mutableStateOf(estaExpandida) }
+    val pulsoExpansion = remember { Animatable(1f) }
+    LaunchedEffect(estaExpandida, animaciones, enInspeccion) {
+        if (estaExpandida && !eraExpandida && animaciones && !enInspeccion) {
+            pulsoExpansion.snapTo(0f)
+            pulsoExpansion.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(
+                    durationMillis = when (estilo.visual) {
+                        TemaVisual.NORMAL -> 240
+                        TemaVisual.CODEX -> 240
+                        TemaVisual.CLAUDE -> 340
+                        TemaVisual.GEMINI -> 300
+                    },
+                    easing = LinearEasing,
+                ),
+            )
+        } else if (!animaciones || !estaExpandida) {
+            pulsoExpansion.snapTo(1f)
+        }
+        eraExpandida = estaExpandida
     }
 
     val tieneConflictos = cantidadConflictos > 0
@@ -121,7 +173,16 @@ fun TarjetaModulo(
     )
     val rotacionFlecha by animateFloatAsState(
         targetValue = if (estaExpandida) 180f else 0f,
-        animationSpec = if (animaciones) tween(durationMillis = 200) else snap(),
+        animationSpec = if (animaciones) {
+            when (estilo.visual) {
+                TemaVisual.NORMAL -> spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium)
+                TemaVisual.CODEX -> tween(durationMillis = 180, easing = LinearEasing)
+                TemaVisual.CLAUDE -> tween(durationMillis = 300, easing = CurvaExpansionClaude)
+                TemaVisual.GEMINI -> tween(durationMillis = 240, easing = FastOutSlowInEasing)
+            }
+        } else {
+            snap()
+        },
         label = "RotacionFlechaModulo",
     )
 
@@ -146,11 +207,9 @@ fun TarjetaModulo(
         },
         modifier = modifier
             .fillMaxWidth()
+            .entradaTema()
             .rebote(interaccion)
-            .bordeVivo(forma = forma, ancho = 1.8.dp, activo = mostrarBordeVivo)
-            .animateContentSize(
-                animationSpec = if (animaciones) tween(durationMillis = 220) else snap(),
-            ),
+            .bordeVivo(forma = forma, ancho = 1.8.dp, activo = mostrarBordeVivo),
     ) {
         Column(
             modifier = Modifier
@@ -208,6 +267,7 @@ fun TarjetaModulo(
                         onClickLabel = if (estaExpandida) "Contraer $titulo" else "Expandir $titulo",
                         onClick = { alternarExpansion() },
                     )
+                    .toqueTema(interaccion)
                     .semantics(mergeDescendants = true) {
                         stateDescription = if (estaExpandida) "Expandido" else "Contraído"
                     }
@@ -255,6 +315,18 @@ fun TarjetaModulo(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = if (estaExpandida) 4 else 2,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.animateContentSize(
+                            animationSpec = if (animaciones) {
+                                when (estilo.visual) {
+                                    TemaVisual.NORMAL -> spring(dampingRatio = 0.80f, stiffness = Spring.StiffnessMediumLow)
+                                    TemaVisual.CODEX -> tween(durationMillis = 180, easing = LinearEasing)
+                                    TemaVisual.CLAUDE -> tween(durationMillis = 300, easing = CurvaExpansionClaude)
+                                    TemaVisual.GEMINI -> tween(durationMillis = 240, easing = FastOutSlowInEasing)
+                                }
+                            } else {
+                                snap()
+                            },
+                        ),
                     )
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(Espacio.sm),
@@ -300,10 +372,106 @@ fun TarjetaModulo(
 
             AnimatedVisibility(
                 visible = estaExpandida,
-                enter = if (animaciones) expandVertically(tween(220)) + fadeIn(tween(180)) else EnterTransition.None,
-                exit = if (animaciones) shrinkVertically(tween(180)) + fadeOut(tween(140)) else ExitTransition.None,
+                enter = entradaExpansionModulo(estilo.visual, animaciones),
+                exit = salidaExpansionModulo(estilo.visual, animaciones),
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .drawWithCache {
+                            if (size.width <= 0f || size.height <= 0f) {
+                                return@drawWithCache onDrawWithContent { drawContent() }
+                            }
+
+                            val c0 = acentos[0]
+                            val c1 = acentos[1 % acentos.size]
+                            val c2 = acentos[2 % acentos.size]
+                            val altoRastroCodex = 18.dp.toPx()
+                            val brushCodex = Brush.verticalGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    c0.copy(alpha = 0.22f),
+                                    c1.copy(alpha = 0.42f),
+                                ),
+                                startY = 0f,
+                                endY = altoRastroCodex,
+                            )
+
+                            val brushClaude = Brush.verticalGradient(
+                                colors = listOf(
+                                    c0.copy(alpha = 0.12f),
+                                    c1.copy(alpha = 0.05f),
+                                    Color.Transparent,
+                                ),
+                            )
+
+                            val anchoBandaGemini = max(size.width * 0.40f, 96.dp.toPx())
+                            val margenDiag = size.height * 0.35f
+                            val anchoTotalGemini = anchoBandaGemini + margenDiag * 2f
+                            val brushGemini = Brush.linearGradient(
+                                colors = listOf(
+                                    Color.Transparent,
+                                    c0.copy(alpha = 0.14f),
+                                    brilloSuperficie.copy(alpha = 0.26f),
+                                    c2.copy(alpha = 0.14f),
+                                    Color.Transparent,
+                                ),
+                                start = Offset(margenDiag, 0f),
+                                end = Offset(margenDiag + anchoBandaGemini, size.height * 0.35f),
+                            )
+
+                            onDrawWithContent {
+                                drawContent()
+                                val p = pulsoExpansion.value
+                                if (!animaciones || enInspeccion || p >= 0.999f) return@onDrawWithContent
+
+                                val envolvente = sin(p * PI.toFloat()).coerceIn(0f, 1f)
+                                clipRect {
+                                    when (estilo.visual) {
+                                        TemaVisual.CODEX -> {
+                                            val yBarrido = size.height * p
+                                            translate(left = 0f, top = yBarrido - altoRastroCodex) {
+                                                drawRect(
+                                                    brush = brushCodex,
+                                                    topLeft = Offset.Zero,
+                                                    size = Size(size.width, altoRastroCodex),
+                                                    alpha = envolvente,
+                                                )
+                                            }
+                                            drawLine(
+                                                color = c1.copy(alpha = 0.75f * envolvente),
+                                                start = Offset(0f, yBarrido),
+                                                end = Offset(size.width, yBarrido),
+                                                strokeWidth = 1.5.dp.toPx(),
+                                            )
+                                        }
+
+                                        TemaVisual.CLAUDE -> {
+                                            drawRect(
+                                                brush = brushClaude,
+                                                alpha = envolvente * 0.85f,
+                                            )
+                                        }
+
+                                        TemaVisual.GEMINI -> {
+                                            val recorrido = size.width + anchoTotalGemini * 2f
+                                            val dx = -anchoTotalGemini + p * recorrido
+                                            translate(left = dx, top = 0f) {
+                                                drawRect(
+                                                    brush = brushGemini,
+                                                    topLeft = Offset.Zero,
+                                                    size = Size(anchoTotalGemini, size.height),
+                                                    alpha = envolvente,
+                                                )
+                                            }
+                                        }
+
+                                        TemaVisual.NORMAL -> Unit
+                                    }
+                                }
+                            }
+                        },
+                ) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
                     Column(
                         modifier = Modifier
@@ -315,6 +483,80 @@ fun TarjetaModulo(
                 }
             }
         }
+    }
+}
+
+private fun entradaExpansionModulo(visual: TemaVisual, animaciones: Boolean): EnterTransition {
+    if (!animaciones) return EnterTransition.None
+    return when (visual) {
+        TemaVisual.NORMAL ->
+            expandVertically(
+                animationSpec = spring(
+                    dampingRatio = 0.75f,
+                    stiffness = Spring.StiffnessMediumLow,
+                    visibilityThreshold = IntSize(1, 1),
+                ),
+                expandFrom = Alignment.Top,
+            ) + fadeIn(tween(durationMillis = 180))
+
+        TemaVisual.CODEX ->
+            expandVertically(
+                animationSpec = tween(durationMillis = 220, easing = LinearEasing),
+                expandFrom = Alignment.Top,
+            ) + fadeIn(tween(durationMillis = 130, easing = LinearEasing))
+
+        TemaVisual.CLAUDE ->
+            expandVertically(
+                animationSpec = tween(durationMillis = 340, easing = CurvaExpansionClaude),
+                expandFrom = Alignment.Top,
+            ) + fadeIn(tween(durationMillis = 320, easing = CurvaExpansionClaude))
+
+        TemaVisual.GEMINI ->
+            expandVertically(
+                animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+                expandFrom = Alignment.Top,
+            ) + scaleIn(
+                animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+                initialScale = 0.96f,
+                transformOrigin = TransformOrigin(0.5f, 0f),
+            ) + fadeIn(tween(durationMillis = 220))
+    }
+}
+
+private fun salidaExpansionModulo(visual: TemaVisual, animaciones: Boolean): ExitTransition {
+    if (!animaciones) return ExitTransition.None
+    return when (visual) {
+        TemaVisual.NORMAL ->
+            shrinkVertically(
+                animationSpec = spring(
+                    dampingRatio = 0.90f,
+                    stiffness = Spring.StiffnessMedium,
+                    visibilityThreshold = IntSize(1, 1),
+                ),
+                shrinkTowards = Alignment.Top,
+            ) + fadeOut(tween(durationMillis = 140))
+
+        TemaVisual.CODEX ->
+            shrinkVertically(
+                animationSpec = tween(durationMillis = 170, easing = LinearEasing),
+                shrinkTowards = Alignment.Top,
+            ) + fadeOut(tween(durationMillis = 120, easing = LinearEasing))
+
+        TemaVisual.CLAUDE ->
+            shrinkVertically(
+                animationSpec = tween(durationMillis = 260, easing = CurvaExpansionClaude),
+                shrinkTowards = Alignment.Top,
+            ) + fadeOut(tween(durationMillis = 220, easing = CurvaExpansionClaude))
+
+        TemaVisual.GEMINI ->
+            shrinkVertically(
+                animationSpec = tween(durationMillis = 200, easing = FastOutSlowInEasing),
+                shrinkTowards = Alignment.Top,
+            ) + scaleOut(
+                animationSpec = tween(durationMillis = 180, easing = FastOutSlowInEasing),
+                targetScale = 0.96f,
+                transformOrigin = TransformOrigin(0.5f, 0f),
+            ) + fadeOut(tween(durationMillis = 160))
     }
 }
 

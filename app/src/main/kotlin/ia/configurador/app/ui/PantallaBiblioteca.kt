@@ -8,11 +8,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.MoreVert
@@ -39,6 +41,7 @@ import ia.configurador.app.estado.BibliotecaViewModel
 import ia.configurador.app.estado.EstadoBiblioteca
 import ia.configurador.app.estado.ResumenPerfil
 import ia.configurador.app.ui.componentes.BannerAviso
+import ia.configurador.app.ui.componentes.BarraDesplazamientoRapido
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.componentes.TarjetaPerfil
@@ -101,8 +104,11 @@ fun ContenidoBiblioteca(
         it.perfil.nombre.contains(consulta, ignoreCase = true) ||
             it.iaPrincipal.contains(consulta, ignoreCase = true)
     }
+    val estadoLista = rememberLazyListState()
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        state = estadoLista,
         contentPadding = PaddingValues(Espacio.md),
         verticalArrangement = Arrangement.spacedBy(Espacio.md),
     ) {
@@ -160,6 +166,8 @@ fun ContenidoBiblioteca(
             }
             else -> items(visibles, key = { it.perfil.id }) { TarjetaEnBiblioteca(it, acciones) }
         }
+    }
+    BarraDesplazamientoRapido(estadoLista, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
     }
     estado.resultadoCopia?.let { resultado ->
         AlertDialog(

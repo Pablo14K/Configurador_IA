@@ -52,7 +52,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import ia.configurador.app.ui.efectos.entradaTema
 import ia.configurador.app.ui.efectos.rebote
+import ia.configurador.app.ui.efectos.toqueTema
 import ia.configurador.app.ui.tema.LocalEstiloVisual
 import ia.configurador.app.ui.tema.TemaConfigurador
 
@@ -92,6 +94,7 @@ fun TarjetaPerfil(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 80.dp)
+            .entradaTema()
             .rebote(interaccion)
             .clip(forma)
             .clickable(
@@ -100,7 +103,8 @@ fun TarjetaPerfil(
                 role = Role.Button,
                 onClickLabel = "Abrir configuración $nombre",
                 onClick = onClick,
-            ),
+            )
+            .toqueTema(interaccion),
     ) {
         Column(
             modifier = Modifier

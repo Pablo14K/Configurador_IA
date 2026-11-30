@@ -120,6 +120,11 @@ skills se sacan del catálogo en lugar de aflojar el control, que también revis
 `contentColor = onBackground`** (si no, el texto queda negro en modo oscuro). `TemasTest` deja capturas `tema_*` de los
 cuatro modos.
 
+Desde la 0.15.0: `ui/efectos/TransicionesTema.kt` (transiciones de pantalla y de paso, `entradaTema`, `toqueTema` y
+`MarcaSeleccionTema` por modo), `ui/componentes/EncabezadoInmersivo.kt` (el encabezado del editor flota y se esconde al
+bajar; en la vista previa queda fijo) y `ui/componentes/BarraDesplazamientoRapido.kt` (para `ScrollState` y
+`LazyListState`). Encargos `fase9d_transiciones_tema_gemini.md` y `fase9e_inmersion_gemini.md`; `InmersionTest` los prueba.
+
 ## Términos y Política de privacidad
 
 `app/src/main/kotlin/ia/configurador/app/ui/legal/TextosLegales.kt`. Describen lo que la app hace de verdad: si cambia algo

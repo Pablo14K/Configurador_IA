@@ -1,13 +1,16 @@
 package ia.configurador.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import ia.configurador.app.estado.BibliotecaViewModel
+import ia.configurador.app.ui.componentes.BarraDesplazamientoRapido
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.motor.modelo.Catalogo
 
@@ -26,8 +30,11 @@ fun PantallaPlantillas(viewModel: BibliotecaViewModel, onUsar: (String) -> Unit)
 
 @Composable
 fun ContenidoPlantillas(catalogo: Catalogo, onUsar: (String) -> Unit) {
+    val estadoLista = rememberLazyListState()
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
+        state = estadoLista,
         contentPadding = PaddingValues(Espacio.md),
         verticalArrangement = Arrangement.spacedBy(Espacio.md),
     ) {
@@ -49,5 +56,7 @@ fun ContenidoPlantillas(catalogo: Catalogo, onUsar: (String) -> Unit) {
                 }
             }
         }
+    }
+    BarraDesplazamientoRapido(estadoLista, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
     }
 }

@@ -2,11 +2,6 @@ package ia.configurador.app.ui
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -19,9 +14,9 @@ import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -61,12 +56,16 @@ import ia.configurador.app.datos.actividad
 import ia.configurador.app.estado.AjustesViewModel
 import ia.configurador.app.estado.BibliotecaViewModel
 import ia.configurador.app.estado.EditorViewModel
+import ia.configurador.app.ui.componentes.BarraPrincipalViva
 import ia.configurador.app.ui.componentes.Bienvenida
 import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.editor.PantallaEditor
-import ia.configurador.app.ui.componentes.BarraPrincipalViva
 import ia.configurador.app.ui.efectos.FondoVivo
 import ia.configurador.app.ui.efectos.IndicadorCarga
+import ia.configurador.app.ui.efectos.entradaAlVolver
+import ia.configurador.app.ui.efectos.entradaPantalla
+import ia.configurador.app.ui.efectos.salidaAlVolver
+import ia.configurador.app.ui.efectos.salidaPantalla
 import ia.configurador.app.ui.legal.DocumentoLegal
 import ia.configurador.app.ui.legal.PantallaAceptacion
 import ia.configurador.app.ui.legal.PantallaDocumentoLegal
@@ -208,6 +207,7 @@ private fun Navegacion(
     }
 
     val animar = LocalEstiloVisual.current.animaciones
+    val visual = LocalEstiloVisual.current.visual
     val avisoSkills = remember(valores.avisoInternetSkills, ajustes) {
         PreferenciaAvisoSkills(valores.avisoInternetSkills) { ajustes.cambiarAvisoInternetSkills(false) }
     }
@@ -230,10 +230,11 @@ private fun Navegacion(
             NavHost(
                 navController = navegacion,
                 startDestination = Inicio,
-                enterTransition = { if (animar) fadeIn(tween(260)) + slideInVertically(tween(260)) { it / 24 } else EnterTransition.None },
-                exitTransition = { if (animar) fadeOut(tween(180)) else ExitTransition.None },
-                popEnterTransition = { if (animar) fadeIn(tween(260)) else EnterTransition.None },
-                popExitTransition = { if (animar) fadeOut(tween(180)) + slideOutVertically(tween(220)) { it / 24 } else ExitTransition.None },
+                // Cada tema tiene su forma de cambiar de pantalla (encaje, barrido de terminal, fundido cálido, destello).
+                enterTransition = { if (animar) entradaPantalla(visual) else EnterTransition.None },
+                exitTransition = { if (animar) salidaPantalla(visual) else ExitTransition.None },
+                popEnterTransition = { if (animar) entradaAlVolver(visual) else EnterTransition.None },
+                popExitTransition = { if (animar) salidaAlVolver(visual) else ExitTransition.None },
                 modifier = Modifier.fillMaxSize().padding(relleno).consumeWindowInsets(relleno),
             ) {
                 composable<Inicio> { PantallaInicio(bibliotecaActual, accionesActuales) { cambiarSeccion(SeccionPrincipal.PLANTILLAS) } }

@@ -1,9 +1,12 @@
 package ia.configurador.app.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -11,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -57,6 +61,7 @@ import ia.configurador.app.datos.RedSkills
 import ia.configurador.app.datos.buscarSkills
 import ia.configurador.app.datos.catalogoSkillsLocal
 import ia.configurador.app.datos.descargarSkill
+import ia.configurador.app.ui.componentes.BarraDesplazamientoRapido
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.componentes.TarjetaSkill
@@ -97,8 +102,12 @@ internal fun ListaSkills(
     val cantidades = remember(datos) { datos?.skills.orEmpty().groupingBy { it.categoria }.eachCount() }
     val categorias = remember(datos) { datos?.categorias.orEmpty().associate { it.id to it.titulo } }
 
+    val estadoLista = rememberLazyListState()
+    // Barra lateral de desplazamiento rápido (pedido del usuario), con la categoría de la skill a la vista.
+    Box(modifier) {
     LazyColumn(
-        modifier,
+        Modifier.fillMaxSize(),
+        state = estadoLista,
         contentPadding = PaddingValues(horizontal = Espacio.md, vertical = Espacio.sm),
         verticalArrangement = Arrangement.spacedBy(Espacio.sm),
     ) {
@@ -178,6 +187,11 @@ internal fun ListaSkills(
                     "El catálogo incluido no se pudo leer. Actualiza la app y vuelve a intentarlo.")
             }
         }
+    }
+    BarraDesplazamientoRapido(
+        estadoLista, Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+        etiqueta = { indice -> coincidencias.getOrNull(indice - 3)?.let { categorias[it.categoria] } },
+    )
     }
 }
 
