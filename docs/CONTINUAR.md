@@ -43,6 +43,7 @@ LC_ALL=C.UTF-8 ./gradlew :motor:test :app:testDebugUnitTest :app:lintDebug :app:
 | 26/11/2026 | La guía Configuracion_IA vive adaptada en `.claude/skills/Configuracion_IA/` |
 | 26/11/2026 | V1 sin Internet; nombre «Configurador IA»; sólo APK (sin Google Play); sin skills de terceros |
 | 29/11/2026 | Internet sólo para descargar skills del catálogo de terceros desde raw.githubusercontent.com (commit fijo y sha256) |
+| 30/11/2026 | Permiso de almacenamiento sólo en Android 8 y 9 (`maxSdkVersion` 28) para guardar en Descargas, con explicación antes del pedido y el selector como alternativa; Ajustes › Permisos |
 | 30/11/2026 | El catálogo admite skills para que el texto no parezca de IA (evadir detectores, quitar la atribución de IA, «ghostwriting»): van en «documentos», marcadas `evadeDeteccion`, y el agente avisa al entregar que no sirven como garantía, pero las aplica |
 | 26/11/2026 | Lo avanzado va en desplegables siempre disponibles; avanzado = sólo lo técnico (umbrales, archivos, comandos, git, niveles de razonamiento); las opciones de elección son básicas salvo que sus valores sean técnicos |
 

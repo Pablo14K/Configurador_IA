@@ -9,7 +9,7 @@ package ia.configurador.app.ui.legal
  * catálogo de skills, copias de seguridad desactivadas). Si eso cambia, hay que actualizarlos.
  */
 
-internal const val VERSION_LEGAL = 1
+internal const val VERSION_LEGAL = 2
 internal const val FECHA_LEGAL = "30 de noviembre de 2026"
 
 enum class DocumentoLegal(val titulo: String, val resumen: String) {
@@ -176,9 +176,15 @@ private val PRIVACIDAD = listOf(
         "• Cuando importas una configuración, una guía o una skill, la app lee en el teléfono sólo el archivo que elegiste.",
     )),
     SeccionLegal("Permisos", listOf(
-        "• Internet: sólo para descargar skills del catálogo, como se explica arriba.",
-        "• La app no pide acceso a tu ubicación, contactos, cámara, micrófono, fotos, calendario ni a tus archivos en " +
-            "general. Para guardar o abrir un archivo usa el selector de Android, donde tú eliges qué archivo o carpeta.",
+        "• Internet: sólo para descargar skills del catálogo, como se explica arriba. Android lo concede al instalar la " +
+            "app.",
+        "• Almacenamiento, sólo en Android 8 y 9: para guardar los .zip directamente en la carpeta Descargas. La app lo " +
+            "pide con una explicación la primera vez que descargas algo; si no lo concedes, te deja elegir dónde guardar " +
+            "cada archivo. En Android 10 o más nuevo no se pide, porque Android permite guardar en Descargas sin ese " +
+            "permiso.",
+        "• La app no pide acceso a tu ubicación, contactos, cámara, micrófono, fotos, calendario ni al resto de tus " +
+            "archivos. Para abrir un archivo usa el selector de Android, donde tú eliges qué archivo.",
+        "• Puedes revisar los permisos en Ajustes › Permisos y cambiarlos en los ajustes de Android.",
     )),
     SeccionLegal("Copias de seguridad", listOf(
         "La app tiene desactivadas las copias de seguridad automáticas de Android: sus datos no se suben a la nube.",

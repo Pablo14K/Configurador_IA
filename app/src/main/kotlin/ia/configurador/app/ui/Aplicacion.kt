@@ -1,8 +1,5 @@
 package ia.configurador.app.ui
 
-import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -34,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import ia.configurador.app.datos.actividad
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
@@ -290,9 +288,3 @@ internal fun BarraPrincipal(elegida: SeccionPrincipal, onSeleccionar: (SeccionPr
     }
 }
 
-
-private tailrec fun Context.actividad(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.actividad()
-    else -> null
-}

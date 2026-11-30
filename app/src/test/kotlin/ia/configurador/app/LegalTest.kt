@@ -97,10 +97,13 @@ class LegalTest {
         val contexto = ApplicationProvider.getApplicationContext<android.content.Context>()
         val paquete = contexto.packageManager.getPackageInfo(contexto.packageName, PackageManager.GET_PERMISSIONS)
         // AndroidX agrega un permiso interno de la propia app (receptores no exportados): no da acceso a datos.
-        val pedidos = paquete.requestedPermissions.orEmpty().filterNot { it.startsWith("${contexto.packageName}.") }
-        assertEquals(listOf(Manifest.permission.INTERNET), pedidos)
+        val pedidos = paquete.requestedPermissions.orEmpty().filterNot { it.startsWith("${contexto.packageName}.") }.toSet()
+        // Internet siempre; almacenamiento sólo hasta Android 9 (maxSdkVersion 28), según la versión simulada.
+        assertTrue(Manifest.permission.INTERNET in pedidos)
+        assertTrue(pedidos.all { it in setOf(Manifest.permission.INTERNET, Manifest.permission.WRITE_EXTERNAL_STORAGE) })
         assertEquals(0, contexto.applicationInfo.flags and ApplicationInfo.FLAG_ALLOW_BACKUP)
         val privacidad = DocumentoLegal.PRIVACIDAD.secciones().flatMap { it.parrafos }.joinToString(" ")
         assertTrue("raw.githubusercontent.com" in privacidad && "copias de seguridad automáticas" in privacidad)
+        assertTrue("Almacenamiento, sólo en Android 8 y 9" in privacidad)
     }
 }

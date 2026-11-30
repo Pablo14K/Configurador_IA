@@ -8,9 +8,18 @@ import android.os.Build
 import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,12 +30,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import ia.configurador.app.datos.AUTORIDAD_DESCARGAS
 import ia.configurador.app.datos.MIME_ZIP
+import ia.configurador.app.datos.PERMISO_ALMACENAMIENTO
 import ia.configurador.app.datos.ZipGuardado
 import ia.configurador.app.datos.ZipParaDescargar
 import ia.configurador.app.datos.guardarDocumentoZip
 import ia.configurador.app.datos.guardarEnDescargas
+import ia.configurador.app.datos.guardarEnDescargasLegado
 import ia.configurador.app.datos.motivoEscritura
+import ia.configurador.app.datos.tienePermisoAlmacenamiento
 import ia.configurador.app.estado.nombreArchivoZip
+import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.motor.generadores.Exportacion
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.reglas.Gravedad
@@ -115,22 +128,64 @@ internal fun recordarDescargaZip(
         }
     }
 
-    return DescargaZip(escribiendo || pendiente != null) { id ->
-        if (!escribiendo && pendiente == null) gestionar {
-            val zip = cargar(id)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                confirmar(guardarEnDescargas(contexto.contentResolver, zip))
-            } else {
-                pendiente = id
-                zipPendiente = zip
+    /** Sin el permiso (Android 8 y 9): la persona elige dónde guardar con el selector de Android. */
+    fun guardarConSelector(id: String) = gestionar {
+        val zip = cargar(id)
+        pendiente = id
+        zipPendiente = zip
+        try {
+            crearDocumento.launch(zip.nombre)
+        } catch (_: Exception) {
+            pendiente = null
+            zipPendiente = null
+            throw DescargaNoDisponible(errorSelector)
+        }
+    }
+
+    /** Directo a Descargas: MediaStore desde Android 10; en Android 8 y 9, con el permiso de almacenamiento. */
+    fun guardarDirecto(id: String) = gestionar {
+        val zip = cargar(id)
+        confirmar(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) guardarEnDescargas(contexto.contentResolver, zip)
+            else guardarEnDescargasLegado(contexto, zip),
+        )
+    }
+
+    var explicarPermiso by rememberSaveable { mutableStateOf<String?>(null) }
+    var esperandoPermiso by rememberSaveable { mutableStateOf<String?>(null) }
+    val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
+        val id = esperandoPermiso ?: return@rememberLauncherForActivityResult
+        esperandoPermiso = null
+        if (concedido) guardarDirecto(id)
+        else {
+            avisar("Sin el permiso de almacenamiento, elige dónde guardar el .zip. Puedes darlo en Ajustes › Permisos.")
+            guardarConSelector(id)
+        }
+    }
+    explicarPermiso?.let { id ->
+        DialogoPermisoAlmacenamiento(
+            permitir = {
+                explicarPermiso = null
+                esperandoPermiso = id
                 try {
-                    crearDocumento.launch(zip.nombre)
+                    pedirPermiso.launch(PERMISO_ALMACENAMIENTO)
                 } catch (_: Exception) {
-                    pendiente = null
-                    zipPendiente = null
-                    throw DescargaNoDisponible(errorSelector)
+                    esperandoPermiso = null
+                    guardarConSelector(id)
                 }
-            }
+            },
+            elegirCarpeta = {
+                explicarPermiso = null
+                guardarConSelector(id)
+            },
+            cancelar = { explicarPermiso = null },
+        )
+    }
+
+    val ocupada = escribiendo || pendiente != null || explicarPermiso != null || esperandoPermiso != null
+    return DescargaZip(ocupada) { id ->
+        if (!ocupada) {
+            if (contexto.tienePermisoAlmacenamiento()) guardarDirecto(id) else explicarPermiso = id
         }
     }
 }
@@ -144,6 +199,39 @@ private fun abrirZip(contexto: Context, zip: ZipGuardado): Boolean {
     } catch (_: SecurityException) {
         false
     }
+    val descargas = Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)
+    // Un file:// no se puede pasar a otra app (Android lo prohíbe): se abre la lista de Descargas.
+    if (zip.uri.scheme == "file") return abrir(descargas)
     val ver = Intent(Intent.ACTION_VIEW).setDataAndType(zip.uri, MIME_ZIP).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    return abrir(ver) || (zip.enDescargas && abrir(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)))
+    return abrir(ver) || (zip.enDescargas && abrir(descargas))
+}
+
+/** Antes del pedido de Android (sólo Android 8 y 9): para qué se usa el permiso y la alternativa sin darlo. */
+@Composable
+internal fun DialogoPermisoAlmacenamiento(permitir: () -> Unit, elegirCarpeta: () -> Unit, cancelar: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = cancelar,
+        icon = { Icon(Icons.Outlined.FolderOpen, contentDescription = null) },
+        title = { Text("Permiso para guardar en Descargas") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
+                Text(
+                    "En tu versión de Android, la app necesita el permiso de almacenamiento para guardar el .zip " +
+                        "directamente en la carpeta Descargas.",
+                )
+                Text("Sólo lo usa para guardar los archivos que descargas: no lee tus fotos ni tus otros archivos.")
+                Text(
+                    "Si prefieres no darlo, puedes elegir dónde guardar cada archivo. Puedes cambiarlo cuando quieras en " +
+                        "Ajustes › Permisos.",
+                )
+            }
+        },
+        confirmButton = {
+            Row {
+                TextButton(onClick = elegirCarpeta) { Text("Elegir carpeta") }
+                TextButton(onClick = permitir) { Text("Permitir") }
+            }
+        },
+        dismissButton = { TextButton(onClick = cancelar) { Text("Cancelar") } },
+    )
 }
