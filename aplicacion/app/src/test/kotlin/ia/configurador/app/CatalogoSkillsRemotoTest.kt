@@ -47,7 +47,10 @@ class CatalogoSkillsRemotoTest {
     fun descargaGuardaActivaYPermiteRestaurarElIncluido() = runTest {
         val red = red(nuevo)
         assertEquals(incluido, catalogoSkillsLocal(carpeta).getOrThrow().catalogo)
-        assertEquals(ResultadoCatalogo.Actualizado(1, nuevo.revisadoEl), buscarCatalogoNuevo(red, incluido, carpeta))
+        assertEquals(
+            ResultadoCatalogo.Actualizado(1, nuevo.revisadoEl, nuevas = 1 - incluido.skills.size),
+            buscarCatalogoNuevo(red, incluido, carpeta),
+        )
         assertEquals(listOf(URL_CATALOGO), red.peticiones)
         assertEquals(nuevo, CargadorSkills.desdeJson(archivo.readText()))
         assertEquals(listOf(archivo), carpeta.listFiles().orEmpty().toList())
@@ -133,6 +136,22 @@ class CatalogoSkillsRemotoTest {
             assertFalse(activo.descargado)
             assertEquals(incluido, activo.catalogo)
         }
+    }
+
+    /** Pedido del usuario (01/12/2026): publicar varias veces el mismo día y que deslizar la lista lo traiga. */
+    @Test
+    fun elMismoDiaGanaLaEdicionMasAlta() = runTest {
+        val mismaFecha = incluido.copy(edicion = incluido.edicion + 1, skills = incluido.skills + muestra)
+        val resultado = buscarCatalogoNuevo(red(mismaFecha), incluido, carpeta)
+        assertEquals(ResultadoCatalogo.Actualizado(incluido.skills.size + 1, incluido.revisadoEl, nuevas = 1), resultado)
+        val activo = catalogoSkillsLocal(carpeta).getOrThrow()
+        assertTrue(activo.descargado)
+        assertEquals(mismaFecha.edicion, activo.catalogo.edicion)
+        // La misma edición otra vez: ya es la última.
+        assertTrue(buscarCatalogoNuevo(red(mismaFecha), activo.catalogo, carpeta) is ResultadoCatalogo.YaEsElUltimo)
+        // Una edición vieja del mismo día no reemplaza a la nueva.
+        assertTrue(buscarCatalogoNuevo(red(incluido), activo.catalogo, carpeta) is ResultadoCatalogo.YaEsElUltimo)
+        assertEquals(mismaFecha, CargadorSkills.desdeJson(archivo.readText()))
     }
 
     private fun red(catalogo: CatalogoSkills) =

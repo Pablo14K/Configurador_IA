@@ -1,5 +1,10 @@
 package ia.configurador.app.ui
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import ia.configurador.app.ui.componentes.HojaFiltrosSkills
 import ia.configurador.app.datos.filtrarSkills
 import ia.configurador.app.datos.FiltroSkills
@@ -112,12 +117,16 @@ internal fun recordarCatalogoSkills(): State<Result<CatalogoSkills>?> {
     return remember(activo) { derivedStateOf { activo.value?.map { it.catalogo } } }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ListaSkills(
     catalogo: Result<CatalogoSkills>?,
     modifier: Modifier = Modifier,
     compacta: Boolean = false,
     resumen: (@Composable () -> Unit)? = null,
+    /** Con esto, deslizar la lista hacia abajo desde arriba la actualiza (pedido del usuario, 01/12/2026). */
+    actualizando: Boolean = false,
+    alActualizar: (() -> Unit)? = null,
     acciones: @Composable (SkillCatalogada) -> Unit,
 ) {
     var consulta by rememberSaveable { mutableStateOf("") }
@@ -139,8 +148,29 @@ internal fun ListaSkills(
     }
 
     val estadoLista = rememberLazyListState()
+    val estadoTirar = rememberPullToRefreshState()
     // Barra lateral de desplazamiento rápido (pedido del usuario), con la categoría de la skill a la vista.
-    Box(modifier) {
+    PullToRefreshBox(
+        isRefreshing = actualizando,
+        onRefresh = { alActualizar?.invoke() },
+        modifier = modifier,
+        state = estadoTirar,
+        enabled = alActualizar != null,
+        indicator = {
+            PullToRefreshDefaults.Indicator(
+                state = estadoTirar,
+                isRefreshing = actualizando,
+                modifier = Modifier.align(Alignment.TopCenter).semantics {
+                    if (actualizando) {
+                        contentDescription = "Actualizando la lista de skills"
+                        liveRegion = LiveRegionMode.Polite
+                    }
+                },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        },
+    ) {
     LazyColumn(
         Modifier.fillMaxSize(),
         state = estadoLista,

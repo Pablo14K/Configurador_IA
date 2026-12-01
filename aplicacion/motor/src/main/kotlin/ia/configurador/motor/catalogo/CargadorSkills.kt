@@ -61,6 +61,7 @@ object ValidadorSkills {
         if (c.revisadoEl.isBlank()) add(ProblemaCatalogo("revisadoEl", "Completa la fecha de revisión."))
         if (c.metricasAl != null && !fechaMetricas.matches(c.metricasAl))
             add(ProblemaCatalogo("metricasAl", "Usa una fecha AAAA-MM-DD."))
+        if (c.edicion < 0) add(ProblemaCatalogo("edicion", "La edición no puede ser negativa."))
         val categorias = c.categorias.associateBy { it.id }
         val idsCategorias = mutableSetOf<String>()
         for ((i, categoria) in c.categorias.withIndex()) {

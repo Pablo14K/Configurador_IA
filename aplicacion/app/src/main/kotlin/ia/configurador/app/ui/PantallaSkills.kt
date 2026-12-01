@@ -111,16 +111,24 @@ internal fun PantallaSkills(
 
     fun buscarCatalogo() {
         val actual = catalogo?.getOrNull() ?: return
-        if (ocupada) return
+        if (ocupada) {
+            avisar("Espera a que termine la descarga en curso y vuelve a deslizar la lista.")
+            return
+        }
         comprobandoCatalogo = true
         alcance.launch {
             try {
                 when (val resultado = buscarCatalogoNuevo(red, actual, carpetaCatalogo)) {
                     is ResultadoCatalogo.Actualizado -> {
                         revisionCatalogo++
-                        avisar("Catálogo actualizado: ${resultado.cantidad} skills, del ${fechaCatalogo(resultado.revisadoEl)}")
+                        val nuevas = when {
+                            resultado.nuevas == 1 -> " (1 nueva)"
+                            resultado.nuevas > 1 -> " (${resultado.nuevas} nuevas)"
+                            else -> ""
+                        }
+                        avisar("Lista actualizada: ${resultado.cantidad} skills$nuevas.")
                     }
-                    is ResultadoCatalogo.YaEsElUltimo -> avisar("Ya tienes el catálogo más nuevo")
+                    is ResultadoCatalogo.YaEsElUltimo -> avisar("Ya tienes la lista más nueva.")
                     ResultadoCatalogo.SinConexion -> catalogoSinConexion = true
                     is ResultadoCatalogo.Invalido -> avisar(resultado.motivo)
                 }
@@ -175,7 +183,7 @@ internal fun PantallaSkills(
 
     Column(Modifier.fillMaxSize()) {
         ProgresoDescargaSkill(carga) { avisar("Descarga cancelada.") }
-        ListaSkills(catalogo, Modifier.weight(1f), resumen = {
+        ListaSkills(catalogo, Modifier.weight(1f), actualizando = comprobandoCatalogo, alActualizar = ::buscarCatalogo, resumen = {
             catalogoActivo?.getOrNull()?.let { activo ->
                 ResumenCatalogoSkills(
                     activo, habilitado = !ocupada, comprobando = comprobandoCatalogo,
@@ -243,8 +251,14 @@ private fun ResumenCatalogoSkills(
     restaurar: () -> Unit,
 ) {
     Column {
+        val edicion = if (activo.catalogo.edicion > 0) " (edición ${activo.catalogo.edicion})" else ""
         Text(
-            "Catálogo del ${fechaCatalogo(activo.catalogo.revisadoEl)} · ${activo.catalogo.skills.size} skills",
+            "Catálogo del ${fechaCatalogo(activo.catalogo.revisadoEl)}$edicion · ${activo.catalogo.skills.size} skills",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            "Desliza la lista hacia abajo para traer las skills más nuevas.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

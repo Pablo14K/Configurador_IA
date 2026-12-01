@@ -29,7 +29,7 @@ private const val CATALOGO_GRANDE = "El catálogo supera el límite de 5 MB."
 private val accesoCatalogo = Any()
 
 internal sealed interface ResultadoCatalogo {
-    data class Actualizado(val cantidad: Int, val revisadoEl: String) : ResultadoCatalogo
+    data class Actualizado(val cantidad: Int, val revisadoEl: String, val nuevas: Int = 0) : ResultadoCatalogo
     data class YaEsElUltimo(val revisadoEl: String) : ResultadoCatalogo
     data object SinConexion : ResultadoCatalogo
     data class Invalido(val motivo: String) : ResultadoCatalogo
@@ -37,12 +37,19 @@ internal sealed interface ResultadoCatalogo {
 
 internal data class CatalogoSkillsActivo(val catalogo: CatalogoSkills, val descargado: Boolean)
 
+/** Orden de las versiones del catálogo: primero la fecha y, el mismo día, la edición. */
+internal fun CatalogoSkills.esPosteriorA(otro: CatalogoSkills?): Boolean = when {
+    otro == null -> true
+    revisadoEl != otro.revisadoEl -> revisadoEl > otro.revisadoEl
+    else -> edicion > otro.edicion
+}
+
 private val catalogoIncluido by lazy {
     runCatching { CargadorSkills.incluido().also { check(ValidadorSkills.validar(it).isEmpty()) } }
 }
 
 internal fun catalogoSkillsLocal(carpeta: File): Result<CatalogoSkillsActivo> = catalogoIncluido.map { incluido ->
-    val descargado = leerCatalogoDescargado(carpeta)?.takeIf { it.revisadoEl > incluido.revisadoEl }
+    val descargado = leerCatalogoDescargado(carpeta)?.takeIf { it.esPosteriorA(incluido) }
     CatalogoSkillsActivo(descargado ?: incluido, descargado != null)
 }
 
@@ -74,15 +81,12 @@ internal suspend fun buscarCatalogoNuevo(red: RedSkills, actual: CatalogoSkills,
 
         synchronized(accesoCatalogo) {
             ensureActive()
-            val fechaActual = maxOf(
-                actual.revisadoEl,
-                catalogoIncluido.getOrNull()?.revisadoEl.orEmpty(),
-                leerCatalogoDescargado(carpeta)?.revisadoEl.orEmpty(),
-            )
-            if (nuevo.revisadoEl <= fechaActual) ResultadoCatalogo.YaEsElUltimo(fechaActual)
+            val masNuevo = listOfNotNull(actual, catalogoIncluido.getOrNull(), leerCatalogoDescargado(carpeta))
+                .reduce { a, b -> if (b.esPosteriorA(a)) b else a }
+            if (!nuevo.esPosteriorA(masNuevo)) ResultadoCatalogo.YaEsElUltimo(masNuevo.revisadoEl)
             else try {
                 guardarCatalogo(carpeta, bytes)
-                ResultadoCatalogo.Actualizado(nuevo.skills.size, nuevo.revisadoEl)
+                ResultadoCatalogo.Actualizado(nuevo.skills.size, nuevo.revisadoEl, nuevas = nuevo.skills.size - actual.skills.size)
             } catch (_: IOException) {
                 ResultadoCatalogo.Invalido("No se pudo guardar el catálogo. Comprueba que tengas espacio y vuelve a intentarlo.")
             } catch (_: SecurityException) {

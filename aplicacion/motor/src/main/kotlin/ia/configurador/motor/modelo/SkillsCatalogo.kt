@@ -26,6 +26,11 @@ data class CatalogoSkills(
     val skills: List<SkillCatalogada>,
     /** AAAA-MM-DD en que se midieron las estrellas y las descargas de las skills (null si no se midieron). */
     val metricasAl: String? = null,
+    /**
+     * Número de publicación (pedido del usuario, 01/12/2026: actualizar la lista deslizándola). Se sube cada vez que se
+     * publica el catálogo; con `revisadoEl` ordena las versiones, así dos publicaciones del mismo día se distinguen.
+     */
+    val edicion: Int = 0,
 )
 
 @Serializable

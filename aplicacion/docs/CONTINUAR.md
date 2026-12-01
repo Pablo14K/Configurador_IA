@@ -129,9 +129,8 @@ se bajó sólo el SKILL.md de cada candidata (raw `HEAD`) para leer su descripci
 bancos de pruebas (hay uno de skills maliciosas, `MalSkillBench`), dos Haiku preseleccionaron 50, se clonaron al commit y
 un Sonnet eligió con `criterio_v3`. Las de plagio y detección terminan con «Es una estimación: no prueba plagio ni uso de
 IA; revísalo a mano.». **Límite**: con el 60 % de programación, hoy entran como mucho 7 skills más de documentos sin sumar
-de programación. **Ojo**: «Buscar catálogo nuevo» compara sólo la fecha `revisadoEl`; dos catálogos del mismo día no se
-distinguen, así que un catálogo publicado el mismo día que el que trae la app no le llega (hay que esperar al día siguiente
-para publicarlo con fecha nueva, o entregarlo en el APK).
+de programación. Desde la 0.19.0 el catálogo tiene `edicion` y las apps ordenan las versiones
+por (`revisadoEl`, `edicion`), así que se puede publicar varias veces el mismo día.
 
 **Estrellas y descargas (0.17.0)**: `estrellas` (del repositorio entero) y `descargas` (de cada skill) en cada entrada y
 `metricasAl` en el catálogo; la app no se conecta a esos sitios. Cómo se midieron: estrellas de GitHub con la búsqueda
@@ -144,6 +143,14 @@ pide una cuenta de Vercel y `robots.txt` excluye `/api/`, así que se leen las p
 conoce skills de GitHub. Al publicar un catálogo con números nuevos, actualizar `metricasAl`. El filtro vive en
 `datos/FiltroSkills.kt` (orden «Recomendadas» = log10(1+estrellas) + log10(1+descargas)) y la hoja en
 `componentes/HojaFiltrosSkills.kt`; se guarda en Ajustes (`filtroSkills`, JSON). `FiltroSkillsTest`, `FiltrosCapturasTest`.
+
+**Publicar skills nuevas sin APK (0.19.0)**: en la pestaña Skills, deslizar la lista hacia abajo desde arriba muestra una
+rueda de carga y baja `skills/skills_terceros.json` de `main` (el mismo flujo que «Buscar catálogo nuevo», sin el aviso de
+Internet porque el gesto ya lo pide). Para que las apps lo tomen, cada publicación **sube `edicion` en 1** (y `revisadoEl` a
+la fecha del día; `metricasAl` si se midió de nuevo); si sólo se corrige un texto, también. Pasos: armar y verificar el
+catálogo como siempre (sha256 contra cada sitio, `control.py`, validador en las pruebas), subir `edicion`, commitear y
+pushear a `main`. Sólo hace falta un APK nuevo cuando cambia el formato del catálogo o el código de la app.
+`ActualizarListaTest` prueba el gesto.
 
 ## Temas y animaciones (0.14.0)
 

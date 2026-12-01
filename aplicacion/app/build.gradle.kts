@@ -14,8 +14,8 @@ android {
         applicationId = "ia.configurador.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 29
-        versionName = "0.18.0"
+        versionCode = 30
+        versionName = "0.19.0"
     }
 
     // Uso cerrado (decisión del usuario, 01/12/2026): sin clave propia, la versión de publicación se firma con la clave de
