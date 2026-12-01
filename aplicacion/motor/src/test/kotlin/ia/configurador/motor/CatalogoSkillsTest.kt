@@ -94,13 +94,13 @@ class CatalogoSkillsTest {
     }
 
     @Test
-    fun cuotaDeProgramacionDesdeLasCincuentaSkills() {
+    fun sinProporcionObligatoriaEntreCategorias() {
+        // Hasta la 0.19.2 se exigía 60 % de programación; el usuario la levantó al pedir llegar a 1000 (01/12/2026).
         fun catalogo(cantidad: Int, programacion: Int) = incluido.copy(skills = List(cantidad) {
             muestra.copy(id = "skill_$it", categoria = if (it < programacion) "diseno" else "escritura")
         })
-        assertTrue(ValidadorSkills.validar(catalogo(49, 0)).isEmpty())
-        assertTrue(ValidadorSkills.validar(catalogo(50, 29)).any { it.ruta == "skills" })
-        assertTrue(ValidadorSkills.validar(catalogo(50, 30)).isEmpty())
+        assertTrue(ValidadorSkills.validar(catalogo(50, 0)).isEmpty())
+        assertTrue(ValidadorSkills.validar(catalogo(1000, 100)).isEmpty())
     }
 
     @Test

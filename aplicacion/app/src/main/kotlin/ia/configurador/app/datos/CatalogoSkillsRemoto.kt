@@ -24,8 +24,10 @@ internal const val URL_CATALOGO = "https://raw.githubusercontent.com/$REPOSITORI
 internal const val CATALOGO_NO_ENCONTRADO = "No se encontró el catálogo en el repositorio de la app. Si el repositorio " +
     "es privado, GitHub no deja leerlo sin una cuenta: hace falta que sea público."
 private const val ARCHIVO_CATALOGO = "skills_terceros.json"
-private const val LIMITE_CATALOGO = 5 * 1024 * 1024
-private const val CATALOGO_GRANDE = "El catálogo supera el límite de 5 MB."
+// Con 1000 skills el catálogo pesa unos 2,5 MB: los topes dejan lugar para crecer sin abrir la puerta a archivos enormes.
+private const val LIMITE_CATALOGO = 16 * 1024 * 1024
+internal const val MAXIMO_SKILLS = 5000
+private const val CATALOGO_GRANDE = "El catálogo supera el límite de 16 MB."
 private val accesoCatalogo = Any()
 
 internal sealed interface ResultadoCatalogo {
@@ -117,7 +119,7 @@ private fun decodificarCatalogo(bytes: ByteArray): CatalogoSkills? = try {
 
 private fun problemaCatalogo(catalogo: CatalogoSkills): String? {
     if (catalogo.formato != 1) return "El formato del catálogo no es compatible con esta versión de la app."
-    if (catalogo.skills.size > 1000) return "El catálogo supera el límite de 1000 skills."
+    if (catalogo.skills.size > MAXIMO_SKILLS) return "El catálogo supera el límite de $MAXIMO_SKILLS skills."
     val fecha = try {
         LocalDate.parse(catalogo.revisadoEl)
     } catch (_: DateTimeParseException) {

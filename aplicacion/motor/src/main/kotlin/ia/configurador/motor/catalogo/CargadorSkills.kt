@@ -111,9 +111,7 @@ object ValidadorSkills {
                     add(ProblemaCatalogo("$ruta.archivos[$j].sha256", "Usa 64 dígitos hexadecimales."))
             }
         }
-        val cantidad = c.skills.size.toLong()
-        val programacion = c.skills.count { categorias[it.categoria]?.grupo == "programacion" }.toLong()
-        if (cantidad >= 50 && programacion * 5 < cantidad * 3)
-            add(ProblemaCatalogo("skills", "Al menos el 60 % debe pertenecer al grupo programacion."))
+        // Hasta la 0.19.2 se exigía al menos 60 % del grupo programación; el usuario lo levantó al pedir llegar a 1000
+        // skills (01/12/2026): ya no hay proporción obligatoria entre categorías.
     }
 }
