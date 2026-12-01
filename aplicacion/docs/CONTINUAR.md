@@ -123,6 +123,16 @@ del copyright de LICENSE es un autor conocido de GitHub, o el repositorio replic
 agentes Haiku → selección y textos por un agente Sonnet con `criterio_v3` → verificación de sha256 bajando de cada sitio y
 `control.py`. Codeberg responde 429 si se le piden muchos archivos seguidos: reintentar con pausa.
 
+**Tutoría, plagio y detección de IA (0.18.0)**: 15 skills en «documentos». Búsqueda: `gh api -X GET search/code -f
+q='plagiarism filename:SKILL.md'` (y tutor, socratic, rubric, academic integrity, turnitin, gptzero…) más los inventarios;
+se bajó sólo el SKILL.md de cada candidata (raw `HEAD`) para leer su descripción, se descartaron espejos, recopilaciones y
+bancos de pruebas (hay uno de skills maliciosas, `MalSkillBench`), dos Haiku preseleccionaron 50, se clonaron al commit y
+un Sonnet eligió con `criterio_v3`. Las de plagio y detección terminan con «Es una estimación: no prueba plagio ni uso de
+IA; revísalo a mano.». **Límite**: con el 60 % de programación, hoy entran como mucho 7 skills más de documentos sin sumar
+de programación. **Ojo**: «Buscar catálogo nuevo» compara sólo la fecha `revisadoEl`; dos catálogos del mismo día no se
+distinguen, así que un catálogo publicado el mismo día que el que trae la app no le llega (hay que esperar al día siguiente
+para publicarlo con fecha nueva, o entregarlo en el APK).
+
 **Estrellas y descargas (0.17.0)**: `estrellas` (del repositorio entero) y `descargas` (de cada skill) en cada entrada y
 `metricasAl` en el catálogo; la app no se conecta a esos sitios. Cómo se midieron: estrellas de GitHub con la búsqueda
 (`gh api -X GET search/repositories -f q='repo:a/b repo:c/d …'`, varios por consulta y pausas: `gh api repos/…` no tiene

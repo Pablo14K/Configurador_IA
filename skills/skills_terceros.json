@@ -13367,6 +13367,174 @@
       "descargas": 58033
     },
     {
+      "id": "citation_support_audit",
+      "titulo": "Auditar citas y respaldo",
+      "repositorio": "MicheleGarbelotto/source-checker",
+      "nombreRepositorio": "source-checker",
+      "ruta": "skills/citation-support-audit",
+      "commit": "9c4a41c85d808ff46d6b74c81535044f67914228",
+      "descripcion": "Revisa si las citas de un documento resuelven bien, están bien ubicadas y respaldan de verdad cada afirmación, según las fuentes que se aporten. Funciona con fuentes incompletas y requiere Python 3.11. Recomienda correcciones sin aplicarlas.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://github.com/MicheleGarbelotto/source-checker/tree/9c4a41c85d808ff46d6b74c81535044f67914228/skills/citation-support-audit",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 5056,
+          "sha256": "2de6f87f9b913b8af5de622414c3b93889d2f7be499e69439c086614c93f6876"
+        },
+        {
+          "ruta": "LICENSE.txt",
+          "tam": 1075,
+          "sha256": "1256902e61d43373b0757c3e3dbdfc0b400fe011d8ad63c7c6527e79c0490e85"
+        },
+        {
+          "ruta": "references/methodology-and-attribution.md",
+          "tam": 4972,
+          "sha256": "e66adde8ee25f5e6ddd660716568ada0a8a8bdfe442edcc4425283d4781328f1"
+        },
+        {
+          "ruta": "references/metrics-and-rules.md",
+          "tam": 8373,
+          "sha256": "1619e018f18c0f629ec5af085710787712bfb2fd00cee6f8c5f49d37ba83aea5"
+        },
+        {
+          "ruta": "references/report-template.md",
+          "tam": 6647,
+          "sha256": "902c071b02b6d03035596dba2cbcf329ea4f12d48913563a61556191ceeb9591"
+        },
+        {
+          "ruta": "references/source-corpus.md",
+          "tam": 11471,
+          "sha256": "e2140cb1f9d0af7e787f3abdd2f398ce2417ef4b8c7526f5e2de64c2443f6c7a"
+        },
+        {
+          "ruta": "agents/openai.yaml",
+          "tam": 250,
+          "sha256": "461900abd854064ee3c42592cec849f3c83092bd414d4d5f42817db2e9772cd1"
+        },
+        {
+          "ruta": "scripts/source_corpus.py",
+          "tam": 203,
+          "sha256": "a52bc715103f536026dfe9966becc435530fd9f2b46998a7f05c5c9a6b25312e"
+        },
+        {
+          "ruta": "scripts/source_checker/cli.py",
+          "tam": 28492,
+          "sha256": "487ef65fa87a0822b0afa900d19be923706f52858bc9c7231b9578d024005218"
+        },
+        {
+          "ruta": "scripts/source_checker/model.py",
+          "tam": 2055,
+          "sha256": "ca29558f9b926f6bfc01c7cca16fbce89513c4100f380ab1048dce7334b81fe5"
+        },
+        {
+          "ruta": "scripts/source_checker/normalize.py",
+          "tam": 300,
+          "sha256": "a6f5708b1c543c0fe0616e5d9d3adcd621da79bb153453a165dd7690c08f5d58"
+        },
+        {
+          "ruta": "scripts/source_checker/__init__.py",
+          "tam": 278,
+          "sha256": "55436f4a445504eb65676d01e73cde4ed243da42a1314ed75e0c01ef1506b518"
+        },
+        {
+          "ruta": "scripts/source_checker/mapping.py",
+          "tam": 8798,
+          "sha256": "fd1f8135df7168964c93fbe4046f2d99176d68a63e39eb574297d60aa945d18b"
+        },
+        {
+          "ruta": "scripts/source_checker/citations.py",
+          "tam": 1147,
+          "sha256": "c03cfd12915ac655aea28a707c6f7a42214e50559f2e45dd3430cc1578f42a05"
+        },
+        {
+          "ruta": "scripts/source_checker/cache.py",
+          "tam": 9445,
+          "sha256": "b8f8c5911abf30ad4b82d4ca13657662c0d4c5b1e4f0ba4cd40967eabd04f13f"
+        },
+        {
+          "ruta": "scripts/source_checker/manifest.py",
+          "tam": 12252,
+          "sha256": "015ea720d1d0f08bac840a82f095d9e1550ec3bd9e1b072055a2201d5ee6630c"
+        },
+        {
+          "ruta": "scripts/source_checker/extractors/latex.py",
+          "tam": 2842,
+          "sha256": "2dd108528e2ceb1b74e9c4551c4429fd4775a385b93978f308601874e98134cc"
+        },
+        {
+          "ruta": "scripts/source_checker/extractors/__init__.py",
+          "tam": 4131,
+          "sha256": "7516240edcb0020a8404907b1e0cd34c1fac5bfdd23a81f8c5fe5928061e893b"
+        },
+        {
+          "ruta": "scripts/source_checker/extractors/office.py",
+          "tam": 7778,
+          "sha256": "356ab635be7ea1e74cf3c37514ea358f044edc15dc7f93d27ef82d922b02f949"
+        },
+        {
+          "ruta": "scripts/source_checker/extractors/markup.py",
+          "tam": 4777,
+          "sha256": "68098fcc1f238005a7a87f4b9269748a96494944d5838f1992e1bca540f32ebe"
+        },
+        {
+          "ruta": "scripts/source_checker/extractors/html.py",
+          "tam": 5928,
+          "sha256": "1c7cab0cb1cb24e319e3e73d01153a4e7d5fec0ccd80cf51ec3a297017463240"
+        },
+        {
+          "ruta": "scripts/source_checker/extractors/pdf.py",
+          "tam": 3684,
+          "sha256": "3f66211fee65ab6cfb86000a840b1ea86e2d5da946a0af58c05dc7685a12e715"
+        },
+        {
+          "ruta": "scripts/source_checker/resolvers/exports.py",
+          "tam": 712,
+          "sha256": "d15497f4aea634c7f260717f6ca28458fefa443d736679d5803e5b08ceff3c7a"
+        },
+        {
+          "ruta": "scripts/source_checker/resolvers/__init__.py",
+          "tam": 406,
+          "sha256": "c029ee964a671aafba2ac2bcb9856d3f796aaa729610ed379b9b1b98c3974fd6"
+        },
+        {
+          "ruta": "scripts/source_checker/resolvers/local.py",
+          "tam": 1367,
+          "sha256": "29ccd0085eaf70dc0f3ab1be6d3d88eb677f2164a156efb5599265c97f317252"
+        },
+        {
+          "ruta": "scripts/source_checker/resolvers/zotero.py",
+          "tam": 8211,
+          "sha256": "75ea2db68b7e2acc83afc3af361159adfe219975aaff2252b2f42ee799f5304c"
+        },
+        {
+          "ruta": "scripts/source_checker/bibliography/__init__.py",
+          "tam": 5718,
+          "sha256": "7a2fcd29d0ebbf687e601b7dfec0d8a643a98103e13b265b0e5712f26f0891d3"
+        },
+        {
+          "ruta": "scripts/source_checker/bibliography/ris.py",
+          "tam": 1933,
+          "sha256": "5398c3012c2e73bf0d5b9358795619d88bfa084e31ef540d1789b410b9191b81"
+        },
+        {
+          "ruta": "scripts/source_checker/bibliography/bibtex.py",
+          "tam": 6663,
+          "sha256": "67eda2bf8c737be4c9d82f7159edf54550f2ff56317202277ef18610b4326f7e"
+        },
+        {
+          "ruta": "scripts/source_checker/bibliography/csl_json.py",
+          "tam": 3169,
+          "sha256": "16b69ad184bedab3ba041e92ca95b4a99494caa0db8b3b6555c5a8f5866506fc"
+        }
+      ],
+      "traeScripts": true,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 0
+    },
+    {
       "id": "avoid_ai_writing",
       "titulo": "Auditar patrones de IA",
       "repositorio": "conorbronsdon/avoid-ai-writing",
@@ -13415,6 +13583,344 @@
       "evadeDeteccion": true,
       "estrellas": 6446,
       "descargas": 5733
+    },
+    {
+      "id": "plagiarism_audit",
+      "titulo": "Auditar similitud con fuentes",
+      "repositorio": "MicheleGarbelotto/source-checker",
+      "nombreRepositorio": "source-checker",
+      "ruta": "skills/plagiarism-audit",
+      "commit": "9c4a41c85d808ff46d6b74c81535044f67914228",
+      "descripcion": "Compara un documento con un conjunto de fuentes que la persona define y calcula la similitud con numerador y denominador, incluida la paráfrasis cercana. Requiere Python 3.11. Es una estimación: no prueba plagio ni uso de IA; revísalo a mano.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://github.com/MicheleGarbelotto/source-checker/tree/9c4a41c85d808ff46d6b74c81535044f67914228/skills/plagiarism-audit",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 5315,
+          "sha256": "f09742bc95721c83d5357e8eeb1c10cfa2e158813ee59c1dbfefb32e830cae06"
+        },
+        {
+          "ruta": "LICENSE.txt",
+          "tam": 1075,
+          "sha256": "1256902e61d43373b0757c3e3dbdfc0b400fe011d8ad63c7c6527e79c0490e85"
+        },
+        {
+          "ruta": "references/methodology-and-attribution.md",
+          "tam": 5689,
+          "sha256": "e20139bc25af25092b715ad10dd18b52caac0469a75a1c4d58d824a08bd6a93f"
+        },
+        {
+          "ruta": "references/metrics-and-rules.md",
+          "tam": 11268,
+          "sha256": "a45b048dff8719ec985076d1f8316dcd7633c6a2ecd0ba7740346d7d1dd997f9"
+        },
+        {
+          "ruta": "references/report-template.md",
+          "tam": 11308,
+          "sha256": "3f3994a24358d33766cc3aee390237238b30227876c0081724cc03755153f8b8"
+        },
+        {
+          "ruta": "references/source-corpus.md",
+          "tam": 12676,
+          "sha256": "d76eec2deaed8d82da6d38f7797c1fc763f94639f03ab0680fec0638573cce0d"
+        },
+        {
+          "ruta": "agents/openai.yaml",
+          "tam": 262,
+          "sha256": "b9e4e182d5975e3fede1595d01753afbbcc79743ad6112dd6721753cb41089ac"
+        },
+        {
+          "ruta": "scripts/source_corpus.py",
+          "tam": 203,
+          "sha256": "a52bc715103f536026dfe9966becc435530fd9f2b46998a7f05c5c9a6b25312e"
+        },
+        {
+          "ruta": "scripts/source_checker/cli.py",
+          "tam": 28492,
+          "sha256": "487ef65fa87a0822b0afa900d19be923706f52858bc9c7231b9578d024005218"
+        },
+        {
+          "ruta": "scripts/source_checker/model.py",
+          "tam": 2055,
+          "sha256": "ca29558f9b926f6bfc01c7cca16fbce89513c4100f380ab1048dce7334b81fe5"
+        },
+        {
+          "ruta": "scripts/source_checker/normalize.py",
+          "tam": 300,
+          "sha256": "a6f5708b1c543c0fe0616e5d9d3adcd621da79bb153453a165dd7690c08f5d58"
+        },
+        {
+          "ruta": "scripts/source_checker/__init__.py",
+          "tam": 278,
+          "sha256": "55436f4a445504eb65676d01e73cde4ed243da42a1314ed75e0c01ef1506b518"
+        },
+        {
+          "ruta": "scripts/source_checker/mapping.py",
+          "tam": 8798,
+          "sha256": "fd1f8135df7168964c93fbe4046f2d99176d68a63e39eb574297d60aa945d18b"
+        },
+        {
+          "ruta": "scripts/source_checker/citations.py",
+          "tam": 1147,
+          "sha256": "c03cfd12915ac655aea28a707c6f7a42214e50559f2e45dd3430cc1578f42a05"
+        },
+        {
+          "ruta": "scripts/source_checker/cache.py",
+          "tam": 9445,
+          "sha256": "b8f8c5911abf30ad4b82d4ca13657662c0d4c5b1e4f0ba4cd40967eabd04f13f"
+        },
+        {
+          "ruta": "scripts/source_checker/manifest.py",
+          "tam": 12252,
+          "sha256": "015ea720d1d0f08bac840a82f095d9e1550ec3bd9e1b072055a2201d5ee6630c"
+        },
+        {
+          "ruta": "scripts/source_checker/extractors/latex.py",
+          "tam": 2842,
+          "sha256": "2dd108528e2ceb1b74e9c4551c4429fd4775a385b93978f308601874e98134cc"
+        },
+        {
+          "ruta": "scripts/source_checker/extractors/__init__.py",
+          "tam": 4131,
+          "sha256": "7516240edcb0020a8404907b1e0cd34c1fac5bfdd23a81f8c5fe5928061e893b"
+        },
+        {
+          "ruta": "scripts/source_checker/extractors/office.py",
+          "tam": 7778,
+          "sha256": "356ab635be7ea1e74cf3c37514ea358f044edc15dc7f93d27ef82d922b02f949"
+        },
+        {
+          "ruta": "scripts/source_checker/extractors/markup.py",
+          "tam": 4777,
+          "sha256": "68098fcc1f238005a7a87f4b9269748a96494944d5838f1992e1bca540f32ebe"
+        },
+        {
+          "ruta": "scripts/source_checker/extractors/html.py",
+          "tam": 5928,
+          "sha256": "1c7cab0cb1cb24e319e3e73d01153a4e7d5fec0ccd80cf51ec3a297017463240"
+        },
+        {
+          "ruta": "scripts/source_checker/extractors/pdf.py",
+          "tam": 3684,
+          "sha256": "3f66211fee65ab6cfb86000a840b1ea86e2d5da946a0af58c05dc7685a12e715"
+        },
+        {
+          "ruta": "scripts/source_checker/resolvers/exports.py",
+          "tam": 712,
+          "sha256": "d15497f4aea634c7f260717f6ca28458fefa443d736679d5803e5b08ceff3c7a"
+        },
+        {
+          "ruta": "scripts/source_checker/resolvers/__init__.py",
+          "tam": 406,
+          "sha256": "c029ee964a671aafba2ac2bcb9856d3f796aaa729610ed379b9b1b98c3974fd6"
+        },
+        {
+          "ruta": "scripts/source_checker/resolvers/local.py",
+          "tam": 1367,
+          "sha256": "29ccd0085eaf70dc0f3ab1be6d3d88eb677f2164a156efb5599265c97f317252"
+        },
+        {
+          "ruta": "scripts/source_checker/resolvers/zotero.py",
+          "tam": 8211,
+          "sha256": "75ea2db68b7e2acc83afc3af361159adfe219975aaff2252b2f42ee799f5304c"
+        },
+        {
+          "ruta": "scripts/source_checker/bibliography/__init__.py",
+          "tam": 5718,
+          "sha256": "7a2fcd29d0ebbf687e601b7dfec0d8a643a98103e13b265b0e5712f26f0891d3"
+        },
+        {
+          "ruta": "scripts/source_checker/bibliography/ris.py",
+          "tam": 1933,
+          "sha256": "5398c3012c2e73bf0d5b9358795619d88bfa084e31ef540d1789b410b9191b81"
+        },
+        {
+          "ruta": "scripts/source_checker/bibliography/bibtex.py",
+          "tam": 6663,
+          "sha256": "67eda2bf8c737be4c9d82f7159edf54550f2ff56317202277ef18610b4326f7e"
+        },
+        {
+          "ruta": "scripts/source_checker/bibliography/csl_json.py",
+          "tam": 3169,
+          "sha256": "16b69ad184bedab3ba041e92ca95b4a99494caa0db8b3b6555c5a8f5866506fc"
+        }
+      ],
+      "traeScripts": true,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 0,
+      "descargas": 1
+    },
+    {
+      "id": "text_plagiarism",
+      "titulo": "Buscar texto copiado publicado",
+      "repositorio": "alvarobernal2412/research-scanners",
+      "nombreRepositorio": "research-scanners",
+      "ruta": "skills/text-plagiarism",
+      "commit": "2279913e330d46ae03e48e59edd5f6808a09f7d9",
+      "descripcion": "Busca en artículos de acceso abierto pasajes copiados palabra por palabra y revisa si llevan comillas o cita. Requiere Python (pypdf y python-docx); sólo usa la red con tu aprobación de cada envío. Es una estimación: no prueba plagio ni uso de IA; revísalo a mano.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "Apache-2.0",
+      "enlace": "https://github.com/alvarobernal2412/research-scanners/tree/2279913e330d46ae03e48e59edd5f6808a09f7d9/skills/text-plagiarism",
+      "archivos": [
+        {
+          "ruta": "requirements.txt",
+          "tam": 18,
+          "sha256": "057c4e70503fbaccea3ae1a2a5391b4011b8b9134e806428b24b855e58eb6aae"
+        },
+        {
+          "ruta": "SKILL.md",
+          "tam": 9685,
+          "sha256": "e9c050ed63f18427ef6992bc038ea43e436b49676ba4c0705883400dba4b5923"
+        },
+        {
+          "ruta": "README.md",
+          "tam": 14444,
+          "sha256": "e99cd28297031cf4f22fd85cac56b75cd00ed1862696419e8222d8522145265c"
+        },
+        {
+          "ruta": "references/privacy-and-approval.md",
+          "tam": 4265,
+          "sha256": "f77ce0df4f1190101b34451c554e774b248c59e2cec495fcd2d9dbaa3f1f496c"
+        },
+        {
+          "ruta": "references/backends.md",
+          "tam": 3252,
+          "sha256": "7ce2967828a7290200e51301de61c716e86fabf22201a2308547f35203b74f00"
+        },
+        {
+          "ruta": "references/report-format.md",
+          "tam": 4257,
+          "sha256": "7aa514416dbb7e95b33d0c27fd8d028363d3539460568fff11d65d93e3bf6dc8"
+        },
+        {
+          "ruta": "scripts/common.py",
+          "tam": 680,
+          "sha256": "aa0a6bc6d724a3d4e4547a83b4c412ce658b9a9aaa1dc1bb14d2e89241b71fc0"
+        },
+        {
+          "ruta": "scripts/open_tier.py",
+          "tam": 18955,
+          "sha256": "6551191fc21aa1eee7fbaebbb664ef0f87fcd26d560e88df8d675793dec44a87"
+        },
+        {
+          "ruta": "scripts/extract.py",
+          "tam": 16965,
+          "sha256": "80b0d044c7a24ce1c3864885b64550cd3adee2192909e9f8884e0a6bb4fd7e5c"
+        },
+        {
+          "ruta": "scripts/attribute.py",
+          "tam": 7785,
+          "sha256": "265b314de98ccf6fc35824e4d58cf6b17b0b48de7624deb4f55afbfb18f4381f"
+        },
+        {
+          "ruta": "scripts/report.py",
+          "tam": 18106,
+          "sha256": "7ecc24657d03db8aeeb91352c1b622d8af440087783754ff4cad780111cfa15f"
+        },
+        {
+          "ruta": "scripts/verify.py",
+          "tam": 11775,
+          "sha256": "45d785db1b21206df8de0475ce4ee05ab85161fbb6093b4c369fbd922770f54b"
+        },
+        {
+          "ruta": "scripts/hits.py",
+          "tam": 577,
+          "sha256": "4c78e885be28ce816338ba04b43e9512fc62d9f937b6af6b4367d29a3c8539dd"
+        },
+        {
+          "ruta": "scripts/compare.py",
+          "tam": 7036,
+          "sha256": "95714db2404232e80f3ac17da378752948340467cc1b468789313e4e7532988e"
+        },
+        {
+          "ruta": "scripts/be_books_web.py",
+          "tam": 3624,
+          "sha256": "553b1033c1b343cb30a0484f5056312b8d38aff6af35c8675bdcdb9202fc20f2"
+        },
+        {
+          "ruta": "scripts/sections.py",
+          "tam": 7820,
+          "sha256": "00f4b408e8c43860d33d8f6761452f9c321970b560864442714567d118ae000d"
+        },
+        {
+          "ruta": "scripts/be_openalex.py",
+          "tam": 3352,
+          "sha256": "175b71eb4b6ba6c27a9ab0ebe2f8c589ed4d02935b8a03043cf9033c67605284"
+        },
+        {
+          "ruta": "scripts/be_europepmc.py",
+          "tam": 2426,
+          "sha256": "09b169eb6fbf231f5202700d2420466587bc172ba62ea3399aa963e9af894643"
+        },
+        {
+          "ruta": "scripts/findings.py",
+          "tam": 12748,
+          "sha256": "e590d3fcefb5081ce46d1dda700b33b756a3a77eea8a06d633c0f47ca3f1bb80"
+        },
+        {
+          "ruta": "scripts/acquire.py",
+          "tam": 12490,
+          "sha256": "ee49d04d33a1f08a6ccaf75d46635c224d8f2fa664280362e2d65f066e1f8122"
+        },
+        {
+          "ruta": "scripts/strict.py",
+          "tam": 11067,
+          "sha256": "ed64eac06df9a51b093f3489191632ba9404f744b7f420062ff5d0534ceff733"
+        },
+        {
+          "ruta": "scripts/evaluate.py",
+          "tam": 10864,
+          "sha256": "3907693b3b1cf083b52202aae0143316b9ddc7bf44b8f9d7b0d783fc4a874ccb"
+        },
+        {
+          "ruta": "scripts/prepare.py",
+          "tam": 4672,
+          "sha256": "78c1fbf27183ceec9c118eb0d37242b56d5cd65f0ff5ac092b85e9b88f15942b"
+        },
+        {
+          "ruta": "scripts/be_core.py",
+          "tam": 2178,
+          "sha256": "df550542c4b045f21cf6bac65be6ddc27f8672c0cba2fe346351c45969a67b10"
+        },
+        {
+          "ruta": "scripts/approval.py",
+          "tam": 11923,
+          "sha256": "3a0d15005294f10495ee68c1b6509e1016131e52a2365983c96f3da4676b0c3d"
+        },
+        {
+          "ruta": "scripts/corpus.py",
+          "tam": 17025,
+          "sha256": "c6c8c870f921c2d09f0ce06114247105b12281550a241f226476f358e250abbe"
+        },
+        {
+          "ruta": "scripts/net.py",
+          "tam": 14210,
+          "sha256": "06faf42477eddbc2a9885a2fa4df52f64b6d9813dae264b82eb4700ab0113277"
+        },
+        {
+          "ruta": "scripts/refs.py",
+          "tam": 17982,
+          "sha256": "6dbf29409456434cce96bf928c8e8766f4be95f4a47a34c34386bcaaea3ec392"
+        },
+        {
+          "ruta": "scripts/textnorm.py",
+          "tam": 7633,
+          "sha256": "a349d1bd8c3669a5e1471299a358e6fcb6109167a6b1e15b8186f5f02c5370a3"
+        },
+        {
+          "ruta": "data/common_words.txt",
+          "tam": 4150,
+          "sha256": "a8c0582f11b66854f99dc249c3b1cb594c8c8ebfae5b5eb1fdf21e7915469c60"
+        }
+      ],
+      "traeScripts": true,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 0,
+      "descargas": 1
     },
     {
       "id": "notion_knowledge_capture",
@@ -13680,6 +14186,100 @@
       "revisadoEl": "2026-11-29",
       "estrellas": 174,
       "descargas": 746
+    },
+    {
+      "id": "rubric",
+      "titulo": "Crear rúbricas de evaluación",
+      "repositorio": "Jellypod-Inc/school-skills",
+      "nombreRepositorio": "school-skills",
+      "ruta": "skills/rubric",
+      "commit": "cd484795e924e454caafd13ddc25c1ec76c48718",
+      "descripcion": "Convierte el enunciado de una tarea en una rúbrica analítica u holística con todas las celdas redactadas, alineada a Bloom, DOK u otros estándares, en tabla Markdown y CSV. No califica trabajos de estudiantes.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://github.com/Jellypod-Inc/school-skills/tree/cd484795e924e454caafd13ddc25c1ec76c48718/skills/rubric",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 14682,
+          "sha256": "3bf1ea9e02f5b9b3d36488130bb0303782e84fbd470eec36bcc6d245264b314c"
+        },
+        {
+          "ruta": "references/frameworks.md",
+          "tam": 5308,
+          "sha256": "87aca8625289443ee84e6418b590f650a4ef732fb60e0a9db938205c49062e15"
+        },
+        {
+          "ruta": "references/standards-crosswalk.md",
+          "tam": 4974,
+          "sha256": "bf476afa0d880f6c853f75698ea6f0da4891782c4603ca3d49b408df786b794e"
+        },
+        {
+          "ruta": "references/taxonomies.md",
+          "tam": 5717,
+          "sha256": "177e8d15e8121f3847afc6b6ef44b618578a84600e70cd2859b090d34db781ab"
+        },
+        {
+          "ruta": "references/criterion-writing.md",
+          "tam": 4304,
+          "sha256": "beee1e21b8d853ea989d3d4cbf2c40ccd1f805deefedcb5dd34f6b226a2b5bd5"
+        },
+        {
+          "ruta": "references/descriptor-phrasing.md",
+          "tam": 5790,
+          "sha256": "357196a8c5fe801f56f95e51887fbe6afa99e82fd0e6a93d8eac43efc4cb90d4"
+        },
+        {
+          "ruta": "references/examples/coding-project-college.md",
+          "tam": 3526,
+          "sha256": "2253c391a384df237730a87eaafa639e38c038f7cacb61cc5a6c2ac310af4a9a"
+        },
+        {
+          "ruta": "references/examples/math-problem-set-6-8.md",
+          "tam": 3110,
+          "sha256": "2c4759df784d812185ef042c5b13a20e01a29729138800674b1cefe49a58cac5"
+        },
+        {
+          "ruta": "references/examples/narrative-essay-9-12.md",
+          "tam": 2351,
+          "sha256": "220f1f05d53639961cb4b8e86513a418811f3d7c51e8968ef3f41183e27b035d"
+        },
+        {
+          "ruta": "references/examples/grad-thesis-proposal.md",
+          "tam": 5527,
+          "sha256": "227437c74cafb5701edaa536660a8d854fc161e9f5e21f0715fd8d06dd83626e"
+        },
+        {
+          "ruta": "references/examples/lab-report-ap-bio.md",
+          "tam": 3455,
+          "sha256": "dd94291958d6e9ede874d47a862c7def6b4864b0c7de1d022b01c3958216b466"
+        },
+        {
+          "ruta": "references/examples/group-presentation-7.md",
+          "tam": 4076,
+          "sha256": "7e8043f6b81cc555ff1a8295b5e49481568e21d31ae91d913ea4838f06677376"
+        },
+        {
+          "ruta": "references/examples/art-portfolio-6-8.md",
+          "tam": 2838,
+          "sha256": "0006c4a552cd472bef885c49b304663b406b5ce105432c5de82e66f4a2179fe0"
+        },
+        {
+          "ruta": "references/examples/kindergarten-letter-formation.md",
+          "tam": 1972,
+          "sha256": "4585cc1e056fd4b84144651600e1dc11ad47c84d5f61dd5e9311c152898c2612"
+        },
+        {
+          "ruta": "evals/evals.json",
+          "tam": 5553,
+          "sha256": "0829dca0ff4c02121d8dbd62c61d7e98608430b0fc14fe4e8b9f70f60a2285fa"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 14,
+      "descargas": 7
     },
     {
       "id": "docx",
@@ -14491,6 +15091,30 @@
       "descargas": 79
     },
     {
+      "id": "student_feedback",
+      "titulo": "Devoluciones a estudiantes",
+      "repositorio": "mohitagw15856/pm-claude-skills",
+      "nombreRepositorio": "pm-claude-skills",
+      "ruta": "skills/student-feedback",
+      "commit": "1023c6d63562e3f4b511c54c5d371baa39555968",
+      "descripcion": "Redacta comentarios concretos sobre el trabajo de un estudiante: fortalezas específicas, uno a tres cambios prioritarios con ejemplo y un próximo paso accionable, en tono motivador.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://github.com/mohitagw15856/pm-claude-skills/tree/1023c6d63562e3f4b511c54c5d371baa39555968/skills/student-feedback",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 3002,
+          "sha256": "4012696b88b02b0f74cbca7bb3b67799cd8ed04ec9007ba344d55b4a00dcb141"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 1628,
+      "descargas": 13
+    },
+    {
       "id": "ai_check",
       "titulo": "Diagnosticar señales de escritura IA",
       "repositorio": "harshaneel/humanize",
@@ -14513,6 +15137,30 @@
       "revisadoEl": "2026-11-30",
       "estrellas": 657,
       "descargas": 184
+    },
+    {
+      "id": "error_analysis_protocol",
+      "titulo": "Diagnóstico de errores",
+      "repositorio": "GarethManning/education-agent-skills",
+      "nombreRepositorio": "education-agent-skills",
+      "ruta": "skills/self-regulated-learning/error-analysis-protocol",
+      "commit": "135d6275e7db0657d70b147f46d3191c5430677d",
+      "descripcion": "Clasifica los errores de un estudiante en conceptuales, de procedimiento o por descuido, propone preguntas para confirmarlo y una respuesta distinta para cada tipo, con una guía de autoanálisis para el estudiante.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "CC-BY-SA-4.0",
+      "enlace": "https://github.com/GarethManning/education-agent-skills/tree/135d6275e7db0657d70b147f46d3191c5430677d/skills/self-regulated-learning/error-analysis-protocol",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 19343,
+          "sha256": "c58a67e286c73a607ec7d24b86c6ec4a855829d43c5d32d094c387e46d2647b7"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 1056,
+      "descargas": 212
     },
     {
       "id": "flowchart_creator",
@@ -14970,6 +15618,49 @@
       "descargas": 210
     },
     {
+      "id": "homework_coach",
+      "titulo": "Entrenador de tareas",
+      "repositorio": "jcutrono/homework-coach",
+      "nombreRepositorio": "homework-coach",
+      "ruta": "",
+      "commit": "51f182d046f8a2500860f1f46284329e2d2f9352",
+      "descripcion": "Acompaña a un estudiante en una tarea sin hacérsela: mapea el enunciado, usa una escalera de pistas, hace defender posiciones y verifica que entienda. Cierra con un resumen de aprendizaje. Respeta la política de IA del docente.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://github.com/jcutrono/homework-coach/tree/51f182d046f8a2500860f1f46284329e2d2f9352",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 4516,
+          "sha256": "e8934671dd1027c0f38870407685d7c37d76a7e27cea464825cd38f25dd26d9d"
+        },
+        {
+          "ruta": "LICENSE",
+          "tam": 1065,
+          "sha256": "98be9de01f45f30e592df340c83a652f76d7bd1e249cd6fe299b7d765f281115"
+        },
+        {
+          "ruta": "references/defend-a-position.md",
+          "tam": 1633,
+          "sha256": "0e0e0f59f8c47dcbd94a01eac8b5a6e1d04b3fd635e7509c37f03da3385266c9"
+        },
+        {
+          "ruta": "references/hint-ladder.md",
+          "tam": 1307,
+          "sha256": "a52e77767e454e94ef25d78e8d505b8aef668b086599c3b2180217b39a841054"
+        },
+        {
+          "ruta": "templates/learning-summary.md",
+          "tam": 654,
+          "sha256": "df0844b1e0b80034358391c50af0a4127f2f218ae2d5106673466c583a1a3bb7"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 4
+    },
+    {
       "id": "ghostwriter",
       "titulo": "Escribir con voz propia",
       "repositorio": "mblode/agent-skills",
@@ -15196,6 +15887,144 @@
       "revisadoEl": "2026-11-29",
       "estrellas": 12,
       "descargas": 9
+    },
+    {
+      "id": "detecteer",
+      "titulo": "Estimar IA en neerlandés",
+      "repositorio": "David-VeloService/ai-detector-nl",
+      "nombreRepositorio": "ai-detector-nl",
+      "ruta": "",
+      "commit": "702e38024f054918b6e69abd4326c275816117c8",
+      "descripcion": "Estima si un texto en neerlandés o inglés parece escrito por IA, con índice de 0 a 100 y frases marcadas. El texto de la skill está en neerlandés; la capa opcional instala transformers y baja un modelo. Es una estimación: no prueba plagio ni uso de IA; revísalo a mano.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://github.com/David-VeloService/ai-detector-nl/tree/702e38024f054918b6e69abd4326c275816117c8",
+      "archivos": [
+        {
+          "ruta": "config.example.json",
+          "tam": 642,
+          "sha256": "6fc2bbd177ad8ea25b487ef2e854c88b9c0c9d03ba8567131e0b71788618e929"
+        },
+        {
+          "ruta": "genereer_ai_data.py",
+          "tam": 3087,
+          "sha256": "e4fc04301b4c5d125a0f3563058b822ebca30fdf20a23ae853accaa48a468bc5"
+        },
+        {
+          "ruta": "calibrate.py",
+          "tam": 7988,
+          "sha256": "651b3bc6e5c2ccac414d761a086a396f65c7ec1dddfbf2ca853eefdd78279067"
+        },
+        {
+          "ruta": "SKILL.md",
+          "tam": 10730,
+          "sha256": "5d42ea1ce0d1a7fa318be73b3aa797daeb2b784b974d0f2e2a9d51883049fd84"
+        },
+        {
+          "ruta": "README.md",
+          "tam": 7829,
+          "sha256": "6d309d88b397a84ae4cc0245f6694ebc0ce0cb1d279d28c7225378846fb71a16"
+        },
+        {
+          "ruta": "prompts_breed.txt",
+          "tam": 1360,
+          "sha256": "b12cb3c7d5fb959a2fb92a758b449de64999df4f7ef851e2992c1387eb8c9ed5"
+        },
+        {
+          "ruta": "LICENSE",
+          "tam": 1071,
+          "sha256": "1563c113ca6a8219ac2b81edb9727f2046054dfb64a093a0f2b81a03fd53463f"
+        },
+        {
+          "ruta": "detect_stats.py",
+          "tam": 23418,
+          "sha256": "ea4398d19e5aa54acf9fad00bbbd4ef53d02f9088fb849ada1c1ec47568d3d58"
+        },
+        {
+          "ruta": ".gitignore",
+          "tam": 848,
+          "sha256": "b9f674d310f342aeb857e1831df19976b6cbf737535a76cba403d603b8fcd0d9"
+        },
+        {
+          "ruta": "detect_perplexity.py",
+          "tam": 9319,
+          "sha256": "c79accefc30e42f0293b2796d7079a39ac19891dc0a257e898cd5a0088fdfec5"
+        },
+        {
+          "ruta": "model_features.py",
+          "tam": 3403,
+          "sha256": "65bb6774f8da8d66df4cd4d08e574e24b537ec6f587e6688dc5c7c48ce58d261"
+        },
+        {
+          "ruta": "analyse_fouten.py",
+          "tam": 5543,
+          "sha256": "6019f5d546f4042668f3e2f6047037c9b4143763c8504ec218200f720ca62339"
+        },
+        {
+          "ruta": "evaluate.py",
+          "tam": 6325,
+          "sha256": "e3e44664227d75222e0890c1ee92edc75426ac04cbe6ce7ce0c42e0cca61ac76"
+        },
+        {
+          "ruta": "prompts_hbo.txt",
+          "tam": 1628,
+          "sha256": "46f3f52886feb7f429dde1b8c146639de937a60de16131e9a07d506abe8e1a97"
+        },
+        {
+          "ruta": "features.py",
+          "tam": 3816,
+          "sha256": "d8264e4a94694a6ec1c0f60b13efc6e18deca4bb3c81bddecccf365c9638e66f"
+        },
+        {
+          "ruta": "training_data/README.md",
+          "tam": 2781,
+          "sha256": "bd5a9a603dd7f4dbc9ebcbb09b6cf8d19f83e4ca1829f571535e7a726e150e2e"
+        },
+        {
+          "ruta": "training_data/manifest.example.json",
+          "tam": 1154,
+          "sha256": "ba371b2407c845a95e0b4e0d6c4d1b7bed22c78155b78d0fc63050f01f80eee8"
+        },
+        {
+          "ruta": "training_data/human/.gitkeep",
+          "tam": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "ruta": "training_data/test/human/.gitkeep",
+          "tam": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "ruta": "training_data/test/ai_generated/.gitkeep",
+          "tam": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "ruta": "training_data/ai_generated/.gitkeep",
+          "tam": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "ruta": "canary/README.md",
+          "tam": 938,
+          "sha256": "840a6b8c42bbae355e88920dcee3235981e689fc5bb590838cb9f2789b206559"
+        },
+        {
+          "ruta": "canary/voorbeeld-ai.md",
+          "tam": 1858,
+          "sha256": "1752ecbf224197d84e97b4497b6f211697d71811e8d5ed7a4a956865400a2052"
+        },
+        {
+          "ruta": "canary/voorbeeld-mens.md",
+          "tam": 1505,
+          "sha256": "fa74f69531a25e5eb1c94c56300e821d3d33d5ee3d380ce9ef77460e5a208c36"
+        }
+      ],
+      "traeScripts": true,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 1
     },
     {
       "id": "systems_paper_writing",
@@ -15536,6 +16365,54 @@
       "revisadoEl": "2026-11-30",
       "estrellas": 469,
       "descargas": 749
+    },
+    {
+      "id": "apa7",
+      "titulo": "Formato APA séptima edición",
+      "repositorio": "KalarisLabs/research-agent-skills",
+      "nombreRepositorio": "research-agent-skills",
+      "ruta": "skills/apa7",
+      "commit": "28c7166961126d29363471e29d3bec9008997724",
+      "descripcion": "Guía para dar formato APA 7.ª edición a trabajos y tesis: portada, encabezados, citas en el texto y lista de referencias, incluidas las herramientas de IA. No requiere instalar nada. Las reglas de la universidad o de la revista prevalecen.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://github.com/KalarisLabs/research-agent-skills/tree/28c7166961126d29363471e29d3bec9008997724/skills/apa7",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 5858,
+          "sha256": "3ad635163ded623149ffadd7f47970178c83cb1412afa8ac26c5c0ac4a37c070"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 218,
+      "descargas": 264
+    },
+    {
+      "id": "quiz_generator",
+      "titulo": "Generar cuestionarios",
+      "repositorio": "SkillMedev/skills",
+      "nombreRepositorio": "skills",
+      "ruta": "skills/quiz-generator",
+      "commit": "97a13607d669157a4a16d5ba79b77f208319f7b9",
+      "descripcion": "Redacta cuestionarios con una distribución declarada de niveles de Bloom, distractores basados en errores comunes y clave de respuestas con justificación, más una tabla resumen por pregunta.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://github.com/SkillMedev/skills/tree/97a13607d669157a4a16d5ba79b77f208319f7b9/skills/quiz-generator",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 6109,
+          "sha256": "1468c2b01a625c020039981aa54fbc665c636d50ba82356b81b0f94cdfea0d22"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 28,
+      "descargas": 2
     },
     {
       "id": "master_claude_for_legal",
@@ -17367,6 +18244,34 @@
       "descargas": 999
     },
     {
+      "id": "ai_text_detector",
+      "titulo": "Informe de señales de IA",
+      "repositorio": "rmichak/claude-skills",
+      "nombreRepositorio": "claude-skills",
+      "ruta": "ai-text-detector",
+      "commit": "c66193314d16eec4c1ed2ef685616a31afc5da1a",
+      "descripcion": "Analiza trabajos escritos de estudiantes y entrega un informe por entrega con una banda de preocupación (baja a fuerte), pasajes citados y próximo paso. No usa servicios externos; guarda los informes en una carpeta ai-review. Es una estimación: no prueba plagio ni uso de IA; revísalo a mano.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://github.com/rmichak/claude-skills/tree/c66193314d16eec4c1ed2ef685616a31afc5da1a/ai-text-detector",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 9109,
+          "sha256": "ecddc9feaf7767e23f2f6189cc78325947869de1535d517048f11240419be2bc"
+        },
+        {
+          "ruta": "references/signals.md",
+          "tam": 12195,
+          "sha256": "2f25b4e213325b677b243a8b434938843b63056b10427606e6796b2032a70610"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 1
+    },
+    {
       "id": "recommendation_canvas",
       "titulo": "Lienzo de recomendación de IA",
       "repositorio": "deanpeters/Product-Manager-Skills",
@@ -17476,6 +18381,30 @@
       "revisadoEl": "2026-11-29",
       "estrellas": 28425,
       "descargas": 3253
+    },
+    {
+      "id": "ai_learning_boundary_mapper",
+      "titulo": "Límites de IA en tareas",
+      "repositorio": "GarethManning/education-agent-skills",
+      "nombreRepositorio": "education-agent-skills",
+      "ruta": "skills/ai-literacy/ai-learning-boundary-mapper",
+      "commit": "f1a496e012e9efe3fe2969d238b667d0bf710653",
+      "descripcion": "Analiza una tarea componente por componente para ver dónde la IA ayuda y dónde reemplaza el aprendizaje, y propone una política de uso específica y cambios en el diseño de la tarea.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "CC-BY-SA-4.0",
+      "enlace": "https://github.com/GarethManning/education-agent-skills/tree/f1a496e012e9efe3fe2969d238b667d0bf710653/skills/ai-literacy/ai-learning-boundary-mapper",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 24007,
+          "sha256": "06c952800aa5430c50624f8127d8768647561c84d0711b1c776ff52ba3ba4796"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 1056,
+      "descargas": 170
     },
     {
       "id": "bibtex_hygiene",
@@ -19373,6 +20302,30 @@
       "descargas": 70
     },
     {
+      "id": "retrieve_first_gate",
+      "titulo": "Recordar antes de explicar",
+      "repositorio": "GarethManning/education-agent-skills",
+      "nombreRepositorio": "education-agent-skills",
+      "ruta": "skills/student-learning/retrieve-first-gate",
+      "commit": "135d6275e7db0657d70b147f46d3191c5430677d",
+      "descripcion": "Antes de explicar, pide al estudiante un intento de recuerdo libre y una confianza de 0 a 100, y apoya la ayuda en lo que falta o está mal. Incluye un arranque suave si dice que no sabe nada.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "CC-BY-SA-4.0",
+      "enlace": "https://github.com/GarethManning/education-agent-skills/tree/135d6275e7db0657d70b147f46d3191c5430677d/skills/student-learning/retrieve-first-gate",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 16907,
+          "sha256": "b8541e654e834f6dc4d287b982fba701237169df055a8fe2d6385986995d6be4"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 1056,
+      "descargas": 170
+    },
+    {
       "id": "aigc_detector",
       "titulo": "Reducir IA en tesis académicas",
       "repositorio": "free-revalution/AIGC-Detector-Pro",
@@ -20475,6 +21428,62 @@
       "revisadoEl": "2026-11-29",
       "estrellas": 29242,
       "descargas": 4368
+    },
+    {
+      "id": "writing_tutor",
+      "titulo": "Tutor de escritura",
+      "repositorio": "hermes-hq/hodios-dist",
+      "nombreRepositorio": "hodios-dist",
+      "ruta": "skills/writing-tutor",
+      "commit": "88b52b644545aeffbc9bc01fc2864e993b2a3dad",
+      "descripcion": "Actúa como tutor de un centro de escritura: ayuda a construir argumento y voz propios, cuestiona la tesis y la evidencia y enseña a revisar. No escribe la tarea ni partes de ella.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "CC0-1.0",
+      "enlace": "https://github.com/hermes-hq/hodios-dist/tree/88b52b644545aeffbc9bc01fc2864e993b2a3dad/skills/writing-tutor",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 4555,
+          "sha256": "787afd00f2c284d9927fa4d7a4535a1ddd5c5f6f84a46409b92dcb815c3a2dd1"
+        },
+        {
+          "ruta": "agents/openai.yaml",
+          "tam": 303,
+          "sha256": "727cdd28c7df2ec1594f54effcf461bb57b5544353d2183dae81c7e48c0183d0"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 2
+    },
+    {
+      "id": "study_tutor",
+      "titulo": "Tutor de estudio",
+      "repositorio": "CarlosCaPe/octorato",
+      "nombreRepositorio": "octorato",
+      "ruta": "skills/study-tutor",
+      "commit": "4539687fcc5d41670d1bb69faaf6da01d1381a4c",
+      "descripcion": "Arma un plan de estudio hacia la fecha del examen, explica con los apuntes del estudiante, hace preguntas de recuerdo activo y registra lo que aún falla. No escribe trabajos calificados y detiene la sesión si hay señales de riesgo.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://github.com/CarlosCaPe/octorato/tree/4539687fcc5d41670d1bb69faaf6da01d1381a4c/skills/study-tutor",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 3449,
+          "sha256": "5bfdedd49564fcfc577a99d0d33a92d47a06914fb907a0842d54a7b98793ff49"
+        },
+        {
+          "ruta": "skill.json",
+          "tam": 384,
+          "sha256": "e2ba2bb3a0c71d825e5ebd2ba952da18eca0f811b217184ce7d1a508bca28e9a"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "estrellas": 18
     },
     {
       "id": "source_verification",
