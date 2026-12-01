@@ -13,7 +13,10 @@ import ia.configurador.app.datos.TemaVisual
 import ia.configurador.app.datos.ValoresAjustes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.Channel
+import ia.configurador.app.datos.FiltroSkills
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -34,7 +37,17 @@ class AjustesViewModel internal constructor(
     fun alternarSkillFavorita(id: String) = guardar { ajustes.alternarSkillFavorita(id) }
     fun cambiarTemaVisual(visual: TemaVisual) = guardar { ajustes.cambiarTemaVisual(visual) }
     fun cambiarAnimaciones(activar: Boolean) = guardar { ajustes.cambiarAnimaciones(activar) }
-    fun cambiarFiltroSkills(filtro: ia.configurador.app.datos.FiltroSkills) = guardar { ajustes.cambiarFiltroSkills(filtro) }
+    // Filtro de skills de esta sesión (pedido del usuario, 01/12/2026): sigue al cambiar de pestaña o girar el teléfono y
+    // vuelve a «Recomendadas» sin filtros cada vez que la app se cierra y se abre (no se guarda en el teléfono).
+    private val filtro = MutableStateFlow(FiltroSkills())
+    val filtroSkills = filtro.asStateFlow()
+    fun cambiarFiltroSkills(nuevo: FiltroSkills) {
+        filtro.value = nuevo
+    }
+
+    init {
+        guardar { ajustes.olvidarFiltroGuardado() }
+    }
     fun aceptarDocumentosLegales() = guardar {
         ajustes.aceptarDocumentosLegales(VERSION_LEGAL, java.time.LocalDate.now().toString())
     }

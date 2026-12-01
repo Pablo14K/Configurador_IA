@@ -132,7 +132,7 @@ internal fun ListaSkills(
     acciones: @Composable (SkillCatalogada) -> Unit,
 ) {
     var consulta by rememberSaveable { mutableStateOf("") }
-    // Filtro guardado en Ajustes (pedido del usuario, 01/12/2026); sin proveedor (vistas previas), queda en memoria.
+    // Filtro de la sesión (vive en AjustesViewModel, no se guarda en el teléfono); sin proveedor, queda en esta pantalla.
     val preferenciaFiltro = LocalFiltroSkills.current
     var filtro by remember(preferenciaFiltro.filtro) { mutableStateOf(preferenciaFiltro.filtro) }
     val cambiarFiltro: (FiltroSkills) -> Unit = { nuevo ->
@@ -349,7 +349,7 @@ internal data class FavoritasSkills(val ids: Set<String> = emptySet(), val alter
 
 internal val LocalFavoritasSkills = compositionLocalOf { FavoritasSkills() }
 
-/** Filtro del catálogo guardado en Ajustes; [cambiar] lo guarda. */
+/** Filtro del catálogo de esta sesión; [cambiar] lo reemplaza. */
 internal data class PreferenciaFiltroSkills(val filtro: FiltroSkills = FiltroSkills(), val cambiar: (FiltroSkills) -> Unit = {})
 
 internal val LocalFiltroSkills = compositionLocalOf { PreferenciaFiltroSkills() }

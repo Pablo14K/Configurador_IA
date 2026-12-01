@@ -142,7 +142,9 @@ Codeberg con `https://codeberg.org/api/v1/repos/<repo>` (`stars_count`) y de Hug
 pide una cuenta de Vercel y `robots.txt` excluye `/api/`, así que se leen las páginas, a ritmo pausado. skills.sh sólo
 conoce skills de GitHub. Al publicar un catálogo con números nuevos, actualizar `metricasAl`. El filtro vive en
 `datos/FiltroSkills.kt` (orden «Recomendadas» = log10(1+estrellas) + log10(1+descargas)) y la hoja en
-`componentes/HojaFiltrosSkills.kt`; se guarda en Ajustes (`filtroSkills`, JSON). `FiltroSkillsTest`, `FiltrosCapturasTest`.
+`componentes/HojaFiltrosSkills.kt`. Desde la 0.19.2 el filtro dura sólo la sesión (pedido del usuario): vive en
+`AjustesViewModel.filtroSkills`, sigue al cambiar de pestaña o girar el teléfono y vuelve a lo de fábrica al cerrar y abrir
+la app; `Ajustes.olvidarFiltroGuardado()` borra el que guardaban la 0.17.0 a la 0.19.1. `FiltroSesionTest`. `FiltroSkillsTest`, `FiltrosCapturasTest`.
 
 **Publicar skills nuevas sin APK (0.19.0)**: en la pestaña Skills, deslizar la lista hacia abajo desde arriba muestra una
 rueda de carga y baja `skills/skills_terceros.json` de `main`, sin el aviso de Internet porque el gesto ya lo pide. Desde la

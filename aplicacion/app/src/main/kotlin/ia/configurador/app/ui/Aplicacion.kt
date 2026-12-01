@@ -225,8 +225,9 @@ private fun Navegacion(
     val favoritasSkills = remember(valores.skillsFavoritas, ajustes) {
         FavoritasSkills(valores.skillsFavoritas, ajustes::alternarSkillFavorita)
     }
-    val filtroSkills = remember(valores.filtroSkills, ajustes) {
-        PreferenciaFiltroSkills(valores.filtroSkills, ajustes::cambiarFiltroSkills)
+    val filtroSesion by ajustes.filtroSkills.collectAsStateWithLifecycle()
+    val filtroSkills = remember(filtroSesion, ajustes) {
+        PreferenciaFiltroSkills(filtroSesion, ajustes::cambiarFiltroSkills)
     }
     CompositionLocalProvider(
         LocalAvisoSkills provides avisoSkills, LocalFavoritasSkills provides favoritasSkills,

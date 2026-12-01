@@ -9,7 +9,6 @@ import ia.configurador.motor.catalogo.CargadorSkills
 import ia.configurador.motor.catalogo.ValidadorSkills
 import ia.configurador.motor.modelo.CatalogoSkills
 import ia.configurador.motor.modelo.CategoriaSkill
-import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -58,16 +57,12 @@ class FiltroSkillsTest {
     }
 
     @Test
-    fun cuentaLosAjustesCambiadosYSeGuardaComoTexto() {
+    fun cuentaLosAjustesCambiados() {
         assertEquals(0, FiltroSkills().activos)
         val filtro = FiltroSkills(OrdenSkills.NOMBRE, setOf("diseno"), 100, 1_000, true)
         assertEquals(5, filtro.activos)
         assertTrue(filtro.recortan)
         assertTrue(!FiltroSkills(orden = OrdenSkills.NOMBRE).recortan)
-        val json = Json { ignoreUnknownKeys = true }
-        assertEquals(filtro, json.decodeFromString<FiltroSkills>(json.encodeToString(filtro)))
-        // Un campo desconocido (de una versión futura) no rompe la lectura.
-        assertEquals(FiltroSkills(minEstrellas = 10), json.decodeFromString<FiltroSkills>("""{"minEstrellas":10,"otro":1}"""))
     }
 
     @Test

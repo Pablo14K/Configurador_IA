@@ -6,11 +6,10 @@ import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.util.Locale
 import kotlin.math.log10
-import kotlinx.serialization.Serializable
 
 /*
  * Filtro del catálogo de skills (pedido del usuario, 01/12/2026): un botón «Filtros» con orden, categorías, mínimos de
- * estrellas y de descargas y sólo favoritas. Se guarda en Ajustes y se puede restablecer.
+ * estrellas y de descargas y sólo favoritas. Dura lo que la sesión: al cerrar y abrir la app vuelve a lo de fábrica.
  */
 
 enum class OrdenSkills(val etiqueta: String, val explicacion: String) {
@@ -23,7 +22,6 @@ enum class OrdenSkills(val etiqueta: String, val explicacion: String) {
     NOMBRE("Nombre", "En orden alfabético."),
 }
 
-@Serializable
 data class FiltroSkills(
     val orden: OrdenSkills = OrdenSkills.RECOMENDADAS,
     /** Ids de categorías; vacío = todas. */
