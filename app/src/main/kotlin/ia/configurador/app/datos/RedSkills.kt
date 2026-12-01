@@ -23,6 +23,10 @@ internal open class FalloDescargaSkill(mensaje: String) : IOException(mensaje)
 internal class SinConexionSkill : FalloDescargaSkill(SKILL_SIN_CONEXION)
 internal class FuenteRedirigida : FalloDescargaSkill("La fuente redirigió el archivo: no se instala")
 internal class DescargaDemasiadoGrande : FalloDescargaSkill(SKILL_ARCHIVO_GRANDE)
+/** La fuente respondió 404 o 410: el archivo pedido no está (o el repositorio no es público). */
+internal class ArchivoNoEncontrado : FalloDescargaSkill(
+    "$SKILL_CAMBIADA. La fuente ya no ofrece el archivo revisado. Espera una actualización del catálogo.",
+)
 
 internal const val SKILL_CAMBIADA = "El archivo cambió desde la revisión: no se instala"
 internal const val SKILL_SIN_CONEXION =
@@ -48,10 +52,7 @@ internal object RedSkillsGitHub : RedSkills {
                 when (conexion.responseCode) {
                     HttpURLConnection.HTTP_OK -> Unit
                     in 300..399 -> throw FuenteRedirigida()
-                    HttpURLConnection.HTTP_NOT_FOUND, HttpURLConnection.HTTP_GONE ->
-                        throw FalloDescargaSkill(
-                            "$SKILL_CAMBIADA. La fuente ya no ofrece el archivo revisado. Espera una actualización del catálogo.",
-                        )
+                    HttpURLConnection.HTTP_NOT_FOUND, HttpURLConnection.HTTP_GONE -> throw ArchivoNoEncontrado()
                     else -> throw FalloDescargaSkill(SKILL_SERVIDOR)
                 }
                 if ((conexion.getHeaderField("Content-Length")?.toLongOrNull() ?: 0L) > limiteBytes)

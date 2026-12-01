@@ -15,8 +15,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
-internal const val REPOSITORIO_CATALOGO = "pablo14k/configurador-ia-catalogo"
-internal const val URL_CATALOGO = "https://raw.githubusercontent.com/$REPOSITORIO_CATALOGO/main/skills_terceros.json"
+// El catálogo se lee del mismo repositorio de la app (decisión del usuario, 01/12/2026): el archivo que está en `main` es el
+// que reciben las apps instaladas. GitHub sólo lo entrega sin cuenta si el repositorio es público.
+internal const val REPOSITORIO_CATALOGO = "Pablo14K/Configurador_IA"
+internal const val RUTA_CATALOGO = "motor/src/main/resources/catalogo/skills_terceros.json"
+internal const val URL_CATALOGO = "https://raw.githubusercontent.com/$REPOSITORIO_CATALOGO/main/$RUTA_CATALOGO"
+internal const val CATALOGO_NO_ENCONTRADO = "No se encontró el catálogo en el repositorio de la app. Si el repositorio " +
+    "es privado, GitHub no deja leerlo sin una cuenta: hace falta que sea público."
 private const val ARCHIVO_CATALOGO = "skills_terceros.json"
 private const val LIMITE_CATALOGO = 5 * 1024 * 1024
 private const val CATALOGO_GRANDE = "El catálogo supera el límite de 5 MB."
@@ -51,6 +56,8 @@ internal suspend fun buscarCatalogoNuevo(red: RedSkills, actual: CatalogoSkills,
         red.bajar(URL_CATALOGO, LIMITE_CATALOGO)
     } catch (_: DescargaDemasiadoGrande) {
         return ResultadoCatalogo.Invalido(CATALOGO_GRANDE)
+    } catch (_: ArchivoNoEncontrado) {
+        return ResultadoCatalogo.Invalido(CATALOGO_NO_ENCONTRADO)
     } catch (error: FuenteRedirigida) {
         return ResultadoCatalogo.Invalido(error.message.orEmpty())
     } catch (error: IOException) {

@@ -3,6 +3,7 @@ package ia.configurador.app
 import ia.configurador.app.datos.FuenteRedirigida
 import ia.configurador.app.datos.RedSkills
 import ia.configurador.app.datos.ResultadoCatalogo
+import ia.configurador.app.datos.ArchivoNoEncontrado
 import ia.configurador.app.datos.URL_CATALOGO
 import ia.configurador.app.datos.buscarCatalogoNuevo
 import ia.configurador.app.datos.catalogoSkillsLocal
@@ -31,6 +32,16 @@ class CatalogoSkillsRemotoTest {
     )
     private val carpeta get() = temporal.root
     private val archivo get() = File(carpeta, "skills_terceros.json")
+
+    @Test
+    fun leeElCatalogoDelMismoRepositorioDeLaApp() {
+        assertEquals(
+            "https://raw.githubusercontent.com/Pablo14K/Configurador_IA/main/motor/src/main/resources/catalogo/skills_terceros.json",
+            URL_CATALOGO,
+        )
+        // Es el mismo archivo que se empaqueta en la app.
+        assertTrue(File("../" + ia.configurador.app.datos.RUTA_CATALOGO).isFile)
+    }
 
     @Test
     fun descargaGuardaActivaYPermiteRestaurarElIncluido() = runTest {
@@ -78,6 +89,7 @@ class CatalogoSkillsRemotoTest {
             red(siguiente.copy(revisadoEl = "2026-02-30")) to "fecha de revisión",
             RedSkillsFalsa(mapOf(URL_CATALOGO to "{".encodeToByteArray())) to "no se pudo leer",
             RedSkillsFalsa(fallo = FuenteRedirigida()) to "La fuente redirigió el archivo",
+            RedSkillsFalsa(fallo = ArchivoNoEncontrado()) to "hace falta que sea público",
         )
         for ((red, motivo) in casos) {
             val resultado = buscarCatalogoNuevo(red, nuevo, carpeta) as ResultadoCatalogo.Invalido
