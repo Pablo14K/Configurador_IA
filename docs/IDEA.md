@@ -125,11 +125,13 @@ verificó.
   restricciones del proveedor o similar, se avisa y no se incluye tal cual.
 - Cada archivo generado lleva una línea fija: *estas reglas ordenan la forma de trabajo y no reemplazan las políticas del
   proveedor*.
-- **Internet sólo para el catálogo de skills de terceros** (decisión del usuario, 29/11/2026): la app se conecta a
-  `raw.githubusercontent.com` únicamente cuando se descarga o agrega una skill del catálogo, y sólo baja los archivos del
-  commit revisado, comprobados uno por uno con su sha256. No envía nada de lo que el usuario escribe: eso queda en el
-  teléfono. Las skills del catálogo se eligen por lo que ayudan a trabajar; ninguna busca saltar la seguridad del agente,
-  evadir detectores de IA o de plagio, ni ocultar el uso de IA donde hay que declararlo.
+- **Internet sólo para el catálogo de skills de terceros** (decisiones del usuario, 29/11 y 01/12/2026): la app se conecta
+  únicamente cuando se descarga o agrega una skill del catálogo (al sitio donde está publicada: `raw.githubusercontent.com`,
+  `gitlab.com`, `codeberg.org` o `huggingface.co`) y sólo baja los archivos del commit revisado, comprobados uno por uno con
+  su sha256; o cuando la persona toca «Buscar catálogo nuevo» (la lista publicada en el repositorio público del catálogo,
+  validada igual que la incluida). No envía nada de lo que el usuario escribe: eso queda en el teléfono. Las skills del
+  catálogo se eligen por lo que ayudan a trabajar; ninguna busca saltar la seguridad del agente. Las que buscan que un texto
+  no parezca de IA están habilitadas (30/11/2026), marcadas y con aviso al entregar.
 
 ## 7. Destinos y qué trae el zip
 
@@ -250,10 +252,11 @@ Para cada herramienta marcada (Codex de ejemplo):
 3. **Lista de comprobación post-instalación**: qué preguntarle a la IA para confirmar que tomó las reglas.
 4. **Archivo de continuación** (`CONTINUAR.md`) como archivo opcional del zip, con su plantilla.
 5. **Historial de cada configuración**: qué cambió y cuándo, como las notas fechadas de tu guía.
-6. **Compartir una configuración por QR**, sin Internet (el perfil comprimido).
+6. **Compartir una configuración por QR**, sin Internet (el perfil comprimido). Hecho en la 0.16.0.
 7. **Modo «pulir con IA»** (fase posterior): con la clave del propio usuario, una IA revisa la redacción. Pide permiso de
    Internet, por eso no va en la v1.
-8. **Catálogo actualizable** desde el repositorio, para que los modelos nuevos lleguen sin actualizar la app.
+8. **Catálogo actualizable** desde el repositorio, para que los modelos nuevos lleguen sin actualizar la app. Hecho para el
+   catálogo de skills en la 0.16.0.
 9. **Versión de escritorio/web** más adelante con Compose Multiplatform, reutilizando el motor.
 
 ## 13. Decisiones abiertas

@@ -1,6 +1,6 @@
 {
   "formato": 1,
-  "revisadoEl": "2026-11-30",
+  "revisadoEl": "2026-12-01",
   "categorias": [
     {
       "id": "programacion",
@@ -699,6 +699,59 @@
       "revisadoEl": "2026-11-29"
     },
     {
+      "id": "supply_chain_audit",
+      "titulo": "Auditoría de la cadena de suministro",
+      "repositorio": "michaelkalber/ai-toolkit",
+      "nombreRepositorio": "ai-toolkit",
+      "ruta": "skills/supply-chain-audit",
+      "commit": "94054506bac7071cc9a4151b9249a3d97cb8e8ee",
+      "descripcion": "Revisa dependencias de NuGet, npm y pip: vulnerabilidades con riesgo ajustado al contexto, compatibilidad de licencias y salud del mantenimiento. Usa los escáneres de cada ecosistema que estén instalados.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/michaelkalber/ai-toolkit/src/commit/94054506bac7071cc9a4151b9249a3d97cb8e8ee/skills/supply-chain-audit",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 5614,
+          "sha256": "dd5d5bd0ad48848987253117924e2ea4e96aa7d7a324136a2bb1bd37bb1b378f"
+        },
+        {
+          "ruta": "references/license-matrix.md",
+          "tam": 15112,
+          "sha256": "59a87b282e3e2b344667b870dbacbdc1173971bcfe04b50b841b3b0f4176794d"
+        },
+        {
+          "ruta": "references/vulnerability-sources.md",
+          "tam": 22692,
+          "sha256": "5a8addbd1a627c849a069ae8551b4a2d3a52e2d268d5c0e81ec88046f561623d"
+        },
+        {
+          "ruta": "references/operating-guide.md",
+          "tam": 1485,
+          "sha256": "c9313b3131238d41a05ea681cd121d44ab9f741ba1c1040b8fe78ea27cced232"
+        },
+        {
+          "ruta": "references/nuget-executive-summary-templates.md",
+          "tam": 6792,
+          "sha256": "b5a4fc56dc514a3eb6f4258936961be643cc79f620494f9fb6f2c85f6bdf3585"
+        },
+        {
+          "ruta": "references/nuget-severity-guidelines.md",
+          "tam": 5904,
+          "sha256": "0c41c25adba7af6627c5036e435fb39f1cf549f4d416e05b346b456928e7e6c3"
+        },
+        {
+          "ruta": "references/nuget-security-review.md",
+          "tam": 6070,
+          "sha256": "365f7a416caefd3ecfb6738fc0ff7fbe4e3d5b07dae156a7790fe73ffdfac169"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
       "id": "auditing_compose_performance",
       "titulo": "Auditoría de rendimiento Compose",
       "repositorio": "skydoves/compose-performance-skills",
@@ -847,6 +900,29 @@
       "revisadoEl": "2026-11-30"
     },
     {
+      "id": "benchmark",
+      "titulo": "Benchmarks reproducibles",
+      "repositorio": "ddx/skills",
+      "nombreRepositorio": "skills",
+      "ruta": "tooling/benchmark",
+      "commit": "b2a76e22ef64f42f107d5cf5bc678f9652b5f0f2",
+      "descripcion": "Guía una medición de rendimiento confiable, local o por SSH: pregunta precisa, calentamiento, alternancia A/B, repeticiones y reporte con variación. Funciona mejor junto a choose-instance y tune-os-for-benchmark del mismo repositorio.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "CC0-1.0",
+      "enlace": "https://codeberg.org/ddx/skills/src/commit/b2a76e22ef64f42f107d5cf5bc678f9652b5f0f2/tooling/benchmark",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 5695,
+          "sha256": "e1111325fee6f9eb19df1ceea7240ac312039b7ae7bdbcba8a9105a3e3a40994"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
       "id": "unreal_blueprints",
       "titulo": "Blueprints en Unreal 5",
       "repositorio": "gamedev-skills/awesome-gamedev-agent-skills",
@@ -872,6 +948,79 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-30"
+    },
+    {
+      "id": "tdd_loop",
+      "titulo": "Bucle TDD con cortes verticales",
+      "repositorio": "michaelkalber/ai-toolkit",
+      "nombreRepositorio": "ai-toolkit",
+      "ruta": "skills/tdd-loop",
+      "commit": "94054506bac7071cc9a4151b9249a3d97cb8e8ee",
+      "descripcion": "Ciclo rojo-verde-refactor con pruebas de comportamiento insensibles a la estructura y prohibición de acumular pruebas sin implementar. Incluye modismos por lenguaje (.NET, Python, PHP, TypeScript). Funciona mejor junto a evaluate-tests del mismo repositorio.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/michaelkalber/ai-toolkit/src/commit/94054506bac7071cc9a4151b9249a3d97cb8e8ee/skills/tdd-loop",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 4377,
+          "sha256": "9a718bee7ee50aa51f13380461c7703376d9eac05a0d4bffba1c22b65d7bb89a"
+        },
+        {
+          "ruta": "references/green-python-idioms.md",
+          "tam": 4096,
+          "sha256": "f9440ebaad7ac7855693012bb571c82c7093e31393434f109a607cc7c90bb78a"
+        },
+        {
+          "ruta": "references/phase-transitions.md",
+          "tam": 3828,
+          "sha256": "8ac650693560e019696859412157e297afa76192ff7d36e87c39828d0427ff28"
+        },
+        {
+          "ruta": "references/green-minimal-patterns.md",
+          "tam": 4351,
+          "sha256": "3e566529a9f7772f6560ee3bf2a5b1b687a62751600bdbfae4e4e84204623c73"
+        },
+        {
+          "ruta": "references/green-dotnet-idioms.md",
+          "tam": 4130,
+          "sha256": "afdb2f830c0b6e20474ceb89321b5bc19cc3b7d7734862976c092b8dddc82cc1"
+        },
+        {
+          "ruta": "references/green-typescript-idioms.md",
+          "tam": 5437,
+          "sha256": "addaf915099c37fdc8e985839800fa2dd84557055465bc89b35c818f0dc9088c"
+        },
+        {
+          "ruta": "references/refactoring-catalog.md",
+          "tam": 7820,
+          "sha256": "fa1814f01879b0039bc622da9deebed056588519e7e36a19a8a14eff62f4a2f8"
+        },
+        {
+          "ruta": "references/green-php-idioms.md",
+          "tam": 5874,
+          "sha256": "4af293255eb7837cf81533d7cbe32e49916f4ded643d777799a391b2d6e32ef3"
+        },
+        {
+          "ruta": "references/code-smells.md",
+          "tam": 6538,
+          "sha256": "cb624adeef45cfbbce6bcec06336327216f046a54c343d99cf4ec542add40d42"
+        },
+        {
+          "ruta": "references/state-management.md",
+          "tam": 5110,
+          "sha256": "31410341b80e9d24a5c63ad7985e1baf71b3b86dccec84b2d9b53ce8f04e3594"
+        },
+        {
+          "ruta": "references/behavioral-examples.md",
+          "tam": 4289,
+          "sha256": "eaaa13aef53524b9db272f3599e11ed467e1d550d620bfa00049977eff525755"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
     },
     {
       "id": "email_best_practices",
@@ -949,6 +1098,54 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "real_python_best_practices",
+      "titulo": "Buenas prácticas de Python",
+      "repositorio": "furansa/agent-skills",
+      "nombreRepositorio": "agent-skills",
+      "ruta": "real-python-best-practices",
+      "commit": "ee5f2b1a23c8ee38e808bb3fe772fc462789beda",
+      "descripcion": "Escribe y revisa Python con la guía de buenas prácticas de Real Python: estilo, diseño, robustez, pruebas y empaquetado. Incluye una lista de revisión por severidad y un script de auditoría que sólo lee archivos y usa la biblioteca estándar.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/furansa/agent-skills/src/commit/ee5f2b1a23c8ee38e808bb3fe772fc462789beda/real-python-best-practices",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 14888,
+          "sha256": "c939d65290e668d8e188c8d9b42caf20c370151c8f641bc3bc29d91261ae0d1f"
+        },
+        {
+          "ruta": "references/design.md",
+          "tam": 12237,
+          "sha256": "d8b685ba9ab749a5a312fe614ce052e0ad923feca76c8f1122ad17bf67f11119"
+        },
+        {
+          "ruta": "references/style_and_idioms.md",
+          "tam": 15917,
+          "sha256": "2f77531593807b15b00c63d23f5b796e550d3cb8d56b2629af1955e192da784a"
+        },
+        {
+          "ruta": "references/robustness.md",
+          "tam": 15077,
+          "sha256": "fd69fd741642f66193965960f5c4544af6c768c19fa6d1563c962d03e485c7f9"
+        },
+        {
+          "ruta": "references/testing_project_and_tooling.md",
+          "tam": 14405,
+          "sha256": "cfcff5848ca46f8c10357b753af5d6672a858e4db23339983612c939090869ea"
+        },
+        {
+          "ruta": "scripts/quick_audit.py",
+          "tam": 43961,
+          "sha256": "584beb39e34a7844d08988d07ed14569802248e456c74a340d58f5db628c8eb2"
+        }
+      ],
+      "traeScripts": true,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
     },
     {
       "id": "unreal_best_practices",
@@ -1482,6 +1679,34 @@
       "revisadoEl": "2026-11-30"
     },
     {
+      "id": "build_test_release",
+      "titulo": "Compilar, probar y publicar",
+      "repositorio": "mutablecc/ai-agent-coding",
+      "nombreRepositorio": "ai-agent-coding",
+      "ruta": "agents/skills/build-test-release",
+      "commit": "39ab61932336e2dd600adb4bdde8c718d890c6dc",
+      "descripcion": "Diseña o repara el flujo local de compilación, pruebas y publicación: una sola orden, publicaciones reanudables y verificación del contenido publicado. Incluye subir etiquetas y versiones; conviene pedirlo de forma explícita cada vez.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/mutablecc/ai-agent-coding/src/commit/39ab61932336e2dd600adb4bdde8c718d890c6dc/agents/skills/build-test-release",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 20223,
+          "sha256": "800bc60ff6b5aefa54fcaa494c1d5ba92d24cf229c02f74f152207eca37d7f1d"
+        },
+        {
+          "ruta": "EXAMPLE-dingles.md",
+          "tam": 15861,
+          "sha256": "ffb425b15905f9e4c03c410d34ecabfed4cb8d3153c02ccb9f40e4c16e9cb197"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
       "id": "implement_in_app_purchases",
       "titulo": "Compras integradas en Unity",
       "repositorio": "Unity-Technologies/skills",
@@ -1572,6 +1797,29 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-30"
+    },
+    {
+      "id": "cpp_concurrency",
+      "titulo": "Concurrencia en C++",
+      "repositorio": "maciejszulia/book-skills",
+      "nombreRepositorio": "book-skills",
+      "ruta": "cpp-concurrency",
+      "commit": "31c3e9636824fa63add4d89d64e67a524b8ee820",
+      "descripcion": "Guía para escribir y revisar C++ multihilo: mutex, variables de condición, futuros, atómicos y herramientas como ThreadSanitizer. Incluye lista de revisión y trampas comunes. El texto de la skill está en polaco.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://gitlab.com/maciejszulia/book-skills/-/tree/31c3e9636824fa63add4d89d64e67a524b8ee820/cpp-concurrency",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 5751,
+          "sha256": "c8c2be18a6017117ff9a44d604f68004be30dfc10c8bcf7329d58cc4b32eddc2"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "gitlab"
     },
     {
       "id": "koin_setup",
@@ -1745,6 +1993,29 @@
       "revisadoEl": "2026-11-29"
     },
     {
+      "id": "postgres_user",
+      "titulo": "Consultas PostgreSQL eficientes",
+      "repositorio": "ddx/skills",
+      "nombreRepositorio": "skills",
+      "ruta": "postgres/user",
+      "commit": "b2a76e22ef64f42f107d5cf5bc678f9652b5f0f2",
+      "descripcion": "Reglas para quien escribe consultas sobre una base existente: filtros por columnas indexadas, NOT EXISTS en lugar de NOT IN, paginación por claves, evitar N+1, lotes y upserts atómicos. Funciona mejor junto a las reglas best-practices del mismo repositorio.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "CC0-1.0",
+      "enlace": "https://codeberg.org/ddx/skills/src/commit/b2a76e22ef64f42f107d5cf5bc678f9652b5f0f2/postgres/user",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 2721,
+          "sha256": "864ff372a951287c050c1f843431f2390268c1dd24cf03701a29292bd6aa131a"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
       "id": "ai_coding_agent_guardrails",
       "titulo": "Controles para agentes de código",
       "repositorio": "BagelHole/DevOps-Security-Agent-Skills",
@@ -1847,6 +2118,29 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "cpp_core_guidelines",
+      "titulo": "Core Guidelines de C++",
+      "repositorio": "maciejszulia/book-skills",
+      "nombreRepositorio": "book-skills",
+      "ruta": "cpp-core-guidelines",
+      "commit": "31c3e9636824fa63add4d89d64e67a524b8ee820",
+      "descripcion": "Aplica 30 reglas de las C++ Core Guidelines (propiedad, RAII, const, enum class, concepts) al escribir o revisar código C++, con identificador de regla en cada hallazgo. El texto de la skill está en polaco.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://gitlab.com/maciejszulia/book-skills/-/tree/31c3e9636824fa63add4d89d64e67a524b8ee820/cpp-core-guidelines",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 9029,
+          "sha256": "0105fd947188d3ac4982395a2cd4e2ec3fd40963fedc7089f4d9171847cf80e0"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "gitlab"
     },
     {
       "id": "flaky_test_fixes_skill",
@@ -2212,6 +2506,49 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "architecture_review",
+      "titulo": "Crítica de arquitectura",
+      "repositorio": "michaelkalber/ai-toolkit",
+      "nombreRepositorio": "ai-toolkit",
+      "ruta": "skills/architecture-review",
+      "commit": "94054506bac7071cc9a4151b9249a3d97cb8e8ee",
+      "descripcion": "Pone a prueba un diseño con preguntas socráticas sobre supuestos, SOLID, acoplamiento, fallos, escalabilidad, operación y seguridad. Compila un informe de vulnerabilidades y registra los compromisos aceptados.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/michaelkalber/ai-toolkit/src/commit/94054506bac7071cc9a4151b9249a3d97cb8e8ee/skills/architecture-review",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 9732,
+          "sha256": "5bbe39b730017991b62b8506cb42d541c7ee8f5525be684e3eab13b634e6aa11"
+        },
+        {
+          "ruta": "references/principles-and-recovery.md",
+          "tam": 8502,
+          "sha256": "2797b918d35fcdf473b98ba1bbb38d8c9c8cfe46ad602e055ee0ca910768f680"
+        },
+        {
+          "ruta": "references/operating-guide.md",
+          "tam": 3756,
+          "sha256": "f0747dba2c25c07d50a6ed2f338f97e9bbfad00a6cc15262b6c944c698e75932"
+        },
+        {
+          "ruta": "references/questioning-patterns.md",
+          "tam": 18028,
+          "sha256": "b695c53eabb09504b423872cce77463733c44454dc172e90e66fe7d0d07574ea"
+        },
+        {
+          "ruta": "references/evaluation-frameworks.md",
+          "tam": 16632,
+          "sha256": "03684de2a2dc0065afcb34880ccbc8ead826a55504e0dfe4126adb0c4d3b84b6"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
     },
     {
       "id": "jupyter_notebook",
@@ -2626,6 +2963,29 @@
       "revisadoEl": "2026-11-30"
     },
     {
+      "id": "backend_development",
+      "titulo": "Desarrollo de backend",
+      "repositorio": "rockmadehome/development-companion",
+      "nombreRepositorio": "development-companion",
+      "ruta": "skills/backend-development",
+      "commit": "28b08bab1cc6a056d559c8ce23b54355cf561b89",
+      "descripcion": "Lista de verificación para APIs, servicios y trabajos en segundo plano: contratos, validación, autorización, datos, migraciones, reintentos, observabilidad y pruebas de los caminos de fallo. Termina con un informe de lo entregado y de lo que falta.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/rockmadehome/development-companion/src/commit/28b08bab1cc6a056d559c8ce23b54355cf561b89/skills/backend-development",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 4842,
+          "sha256": "b49e664d0d4f5cdd88da21aff5cc77eb2f01021db651622379cf0157a4304fd1"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
       "id": "tdd_superpowers",
       "titulo": "Desarrollo guiado por pruebas",
       "repositorio": "obra/superpowers",
@@ -2651,6 +3011,29 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "mobile_development",
+      "titulo": "Desarrollo móvil",
+      "repositorio": "rockmadehome/development-companion",
+      "nombreRepositorio": "development-companion",
+      "ruta": "skills/mobile-development",
+      "commit": "28b08bab1cc6a056d559c8ce23b54355cf561b89",
+      "descripcion": "Guía el trabajo en apps iOS y Android: elección de enfoque, permisos en contexto, modo sin conexión, protección de datos, calidad de plataforma y publicación en tiendas. Guarda evidencias en .companion/local/evidence/mobile.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/rockmadehome/development-companion/src/commit/28b08bab1cc6a056d559c8ce23b54355cf561b89/skills/mobile-development",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 2499,
+          "sha256": "62073700560699eca9fd8a066a572835f8079bccdf7180380d945927fb1465f2"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
     },
     {
       "id": "gh_fix_ci",
@@ -3562,6 +3945,72 @@
       "revisadoEl": "2026-11-29"
     },
     {
+      "id": "test_strategy",
+      "titulo": "Estrategia de pruebas",
+      "repositorio": "rockmadehome/development-companion",
+      "nombreRepositorio": "development-companion",
+      "ruta": "skills/test-strategy",
+      "commit": "28b08bab1cc6a056d559c8ce23b54355cf561b89",
+      "descripcion": "Define cómo se probará un proyecto antes de desarrollarlo: primeras cinco pruebas, caminos felices y oscuros, niveles, evidencia y criterios de salida. Escribe el plan en .companion/local y funciona mejor junto a otras skills de development-companion.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/rockmadehome/development-companion/src/commit/28b08bab1cc6a056d559c8ce23b54355cf561b89/skills/test-strategy",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 4192,
+          "sha256": "f7a5e2e42a0e4283abddc0c6dc351dad6105794c1816d69646c6ae9526d94b7d"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
+      "id": "evaluate_tests",
+      "titulo": "Evaluación de pruebas",
+      "repositorio": "michaelkalber/ai-toolkit",
+      "nombreRepositorio": "ai-toolkit",
+      "ruta": "skills/evaluate-tests",
+      "commit": "94054506bac7071cc9a4151b9249a3d97cb8e8ee",
+      "descripcion": "Audita pruebas existentes: clasifica cada una como correcta, acoplada, frágil o de fachada, y puede puntuar el cumplimiento de TDD con el historial de git. Entrega una lista priorizada de reescrituras.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/michaelkalber/ai-toolkit/src/commit/94054506bac7071cc9a4151b9249a3d97cb8e8ee/skills/evaluate-tests",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 6544,
+          "sha256": "f98e2218df0ee5e0ed50b5f8d66e45ed4a0263deb757cc425e452dc5643cc173"
+        },
+        {
+          "ruta": "references/coupling-patterns.md",
+          "tam": 4554,
+          "sha256": "f4931197b4c5cc9cd5f554f5ae7e748ef83990f760efff9d0d56143317bd28fb"
+        },
+        {
+          "ruta": "references/output-templates.md",
+          "tam": 1819,
+          "sha256": "74e3fdabc04cdc00a23266d499bacccedcd61ed56bce4001c78104d81af78f4b"
+        },
+        {
+          "ruta": "references/compliance-scoring.md",
+          "tam": 8246,
+          "sha256": "c9815d70caa7c206844c50d4806bc488305eee30851253a2b8d67f2d9f397b01"
+        },
+        {
+          "ruta": "references/ai-antipatterns.md",
+          "tam": 10029,
+          "sha256": "00a885f46191b6287e3be53d3e4521a93629d3627b2cc8f938408f285b04706c"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
       "id": "agent_evaluation",
       "titulo": "Evaluación de sistemas de agentes",
       "repositorio": "muratcankoylan/Agent-Skills-for-Context-Engineering",
@@ -3639,6 +4088,59 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "flutter_expert",
+      "titulo": "Experto en Flutter",
+      "repositorio": "tsubus-root/misc/tsubus-agent-skills",
+      "nombreRepositorio": "tsubus-agent-skills",
+      "ruta": "skills/flutter-expert",
+      "commit": "e30df6a1c0c5d5d4c89f132cddcd680607e953e6",
+      "descripcion": "Guía el desarrollo con Flutter 3 y Dart: widgets con const, estado con Riverpod o Bloc, navegación con GoRouter, pruebas y rendimiento. Incluye tabla de fallos comunes y referencias por tema.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://gitlab.com/tsubus-root/misc/tsubus-agent-skills/-/tree/e30df6a1c0c5d5d4c89f132cddcd680607e953e6/skills/flutter-expert",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 5689,
+          "sha256": "997ab2c24c6d02ffdd892ac32ce08fadbfca7a1acc4d46105235344f37547e63"
+        },
+        {
+          "ruta": "references/performance.md",
+          "tam": 2043,
+          "sha256": "a16c8c76f49213a3ed08bde55d849cba247cf1fb58e66a94e21b3f3000946eda"
+        },
+        {
+          "ruta": "references/bloc-state.md",
+          "tam": 4836,
+          "sha256": "f31710e75f1ac069c747e4c6ee25dabac73815241f40073c44884d1e997f5091"
+        },
+        {
+          "ruta": "references/project-structure.md",
+          "tam": 2775,
+          "sha256": "0f6f2f608cb41557bcc79957c7ba3044ecb4bbeb9daae4a1f90dc10c878d5a17"
+        },
+        {
+          "ruta": "references/riverpod-state.md",
+          "tam": 3102,
+          "sha256": "ba711b618e2a5f32649e63233b5c7f632c6932a103d98db7627ee0c71389d433"
+        },
+        {
+          "ruta": "references/widget-patterns.md",
+          "tam": 2570,
+          "sha256": "2e3737c470b7d6c41655cd2505eb4d363a0f7e30d41d1126fb9c4bd7eeaad540"
+        },
+        {
+          "ruta": "references/gorouter-navigation.md",
+          "tam": 2615,
+          "sha256": "a1a37bd90ffca0b711ebec0f571c09386efa5524972300ad3625dd1f7793c900"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "gitlab"
     },
     {
       "id": "react_expert",
@@ -3927,6 +4429,29 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "fitness_function_testing",
+      "titulo": "Funciones de aptitud arquitectónica",
+      "repositorio": "skills-on-ai/skills-on-ai",
+      "nombreRepositorio": "skills-on-ai",
+      "ruta": "skills/fitness-function-testing",
+      "commit": "75df3cba6eff0e6dac6b65ad2ad23106785aa932",
+      "descripcion": "Explica cómo escribir comprobaciones automáticas que protegen decisiones de arquitectura (dirección de dependencias, complejidad, acoplamiento) y cómo conectarlas a CI. Es una guía breve con errores comunes.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT o Apache-2.0",
+      "enlace": "https://codeberg.org/skills-on-ai/skills-on-ai/src/commit/75df3cba6eff0e6dac6b65ad2ad23106785aa932/skills/fitness-function-testing",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 3750,
+          "sha256": "3e063b10600d813fea74fdd74aee5156a59fda506ebed3b3af08885dc526278e"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
     },
     {
       "id": "libfuzzer",
@@ -4403,6 +4928,64 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-30"
+    },
+    {
+      "id": "devops_engineer",
+      "titulo": "Ingeniería DevOps",
+      "repositorio": "tsubus-root/misc/tsubus-agent-skills",
+      "nombreRepositorio": "tsubus-agent-skills",
+      "ruta": "skills/devops-engineer",
+      "commit": "e30df6a1c0c5d5d4c89f132cddcd680607e953e6",
+      "descripcion": "Guía CI/CD, contenedores, infraestructura como código, Kubernetes, estrategias de despliegue y respuesta a incidentes. Exige aprobación explícita antes de producción y documentar el retroceso. Cubre Docker, Terraform, GitHub Actions y GitLab CI.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://gitlab.com/tsubus-root/misc/tsubus-agent-skills/-/tree/e30df6a1c0c5d5d4c89f132cddcd680607e953e6/skills/devops-engineer",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 5978,
+          "sha256": "e27e022241a45daec50e22250307260e89fc0685559d013e7b5e06c735423c21"
+        },
+        {
+          "ruta": "references/deployment-strategies.md",
+          "tam": 4910,
+          "sha256": "d09fd909526bac88579c993b85294c210ca76959e38a0018f4d4181f48e2302b"
+        },
+        {
+          "ruta": "references/incident-response.md",
+          "tam": 8632,
+          "sha256": "8410ae3e9c7295f4fda94d7fa85438292e675a4e10dc64a61aead4df162522a4"
+        },
+        {
+          "ruta": "references/terraform-iac.md",
+          "tam": 3169,
+          "sha256": "0d629d4b9826cbd97c1d5a6e826d701bacd3f057d4092cda0e5bb9da692e922b"
+        },
+        {
+          "ruta": "references/kubernetes.md",
+          "tam": 3025,
+          "sha256": "7da17b4e40c05d8c5c694ae532524072b1eed9d078f336c57970d6fc5473ce0b"
+        },
+        {
+          "ruta": "references/platform-engineering.md",
+          "tam": 8914,
+          "sha256": "1256d7f015cb45c8e35ad708cf9a51ef429c95945d07705fb416bc89e3bc1bfd"
+        },
+        {
+          "ruta": "references/gitlab-goreleaser.md",
+          "tam": 7621,
+          "sha256": "418e3eeac1c4848967fa6c46054b5ef4536ac9b1f5b63ac3f90f36ce3b2d0438"
+        },
+        {
+          "ruta": "references/docker-patterns.md",
+          "tam": 3476,
+          "sha256": "b43fb21f7140c9f2f8fb217d12f540d2ce50a2c2b25a067e59a158a228b2d2cc"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "gitlab"
     },
     {
       "id": "sign_in_with_google_web",
@@ -4969,6 +5552,29 @@
       "revisadoEl": "2026-11-29"
     },
     {
+      "id": "deploy_check",
+      "titulo": "Lista previa al despliegue",
+      "repositorio": "AnjanJ/shipkit",
+      "nombreRepositorio": "shipkit",
+      "ruta": "stacks/rails/.claude/skills/deploy-check",
+      "commit": "4e8fd3748bfa83eafd23932103a1a0884b8466e5",
+      "descripcion": "Recorre una lista de chequeos antes de desplegar una app Rails: migraciones pendientes, análisis de seguridad, auditoría de dependencias, pruebas, semillas, assets y variables de entorno. Requiere un proyecto Rails con brakeman y bundler-audit, y completar el comando de pruebas.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/AnjanJ/shipkit/src/commit/4e8fd3748bfa83eafd23932103a1a0884b8466e5/stacks/rails/.claude/skills/deploy-check",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 2220,
+          "sha256": "13e001315ce6f11ed4f9d0cba7169dd1bde02b644696410d3918237c07c8db7d"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
       "id": "localize_unity_project",
       "titulo": "Localización en Unity",
       "repositorio": "Unity-Technologies/skills",
@@ -5298,6 +5904,29 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "migration",
+      "titulo": "Migraciones sin romper llamadores",
+      "repositorio": "frankper/ai-skills",
+      "nombreRepositorio": "ai-skills",
+      "ruta": "skills/migration",
+      "commit": "396b85a87f25597528bfe5c44de8220e29d845b2",
+      "descripcion": "Guía actualizaciones de dependencias, reemplazos de API y retiro de código en pasos pequeños y reversibles con expandir y contraer, probando que no queden usos antes de borrar. Menciona opcionalmente skills de investigación y tickets.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://gitlab.com/frankper/ai-skills/-/tree/396b85a87f25597528bfe5c44de8220e29d845b2/skills/migration",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 3114,
+          "sha256": "cfb0b4e594862ee2babec881fe080da02c73ca44950a8bf745efc856d161ff63"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "gitlab"
     },
     {
       "id": "migrate_birp_to_urp",
@@ -5885,6 +6514,29 @@
       "revisadoEl": "2026-11-29"
     },
     {
+      "id": "efficient_programs",
+      "titulo": "Optimizar midiendo primero",
+      "repositorio": "maciejszulia/book-skills",
+      "nombreRepositorio": "book-skills",
+      "ruta": "efficient-programs",
+      "commit": "31c3e9636824fa63add4d89d64e67a524b8ee820",
+      "descripcion": "Acelera programas en C++, Python y numpy con un método que empieza por medir: objetivo, perfil, microbenchmark y mejoras de algoritmo, memoria, asignaciones y ramas. Cada cambio necesita medición previa y posterior. El texto de la skill está en polaco.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://gitlab.com/maciejszulia/book-skills/-/tree/31c3e9636824fa63add4d89d64e67a524b8ee820/efficient-programs",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 7308,
+          "sha256": "75c202e1641aa59e532e1acb99becaac9a10ad52a564a960fa2e475a2cd60d0c"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "gitlab"
+    },
+    {
       "id": "ordering_modifier_chains",
       "titulo": "Orden de modificadores en Compose",
       "repositorio": "skydoves/compose-performance-skills",
@@ -6412,6 +7064,69 @@
       "revisadoEl": "2026-11-29"
     },
     {
+      "id": "go",
+      "titulo": "Programación en Go",
+      "repositorio": "tsubus-root/misc/tsubus-agent-skills",
+      "nombreRepositorio": "tsubus-agent-skills",
+      "ruta": "skills/go",
+      "commit": "e30df6a1c0c5d5d4c89f132cddcd680607e953e6",
+      "descripcion": "Guía para escribir, revisar y depurar Go idiomático: diseño de librerías y aplicaciones, concurrencia, servicios, pruebas y rendimiento medido. Impone un stack concreto (chi con Huma, Cobra) y tiene una compuerta de validación para producción.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://gitlab.com/tsubus-root/misc/tsubus-agent-skills/-/tree/e30df6a1c0c5d5d4c89f132cddcd680607e953e6/skills/go",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 5756,
+          "sha256": "1b4569cff191b2c44c0529edf3f5f5e7cf0248754b2796ba8fd7deb26999a411"
+        },
+        {
+          "ruta": "references/configuration.md",
+          "tam": 3029,
+          "sha256": "9329508c0398afc7df76749dd5ce0f6f8be42819dbef13aba737fe4cc581f139"
+        },
+        {
+          "ruta": "references/services.md",
+          "tam": 5071,
+          "sha256": "0ebd771a64b82f64ef80fb8dbe8fa029b9269f77236c8fae6be82bdd0c81706f"
+        },
+        {
+          "ruta": "references/performance.md",
+          "tam": 3723,
+          "sha256": "3aa011e868a186e61aa06d6311d377dff24c6b2dec21e04d8df4711e405b517a"
+        },
+        {
+          "ruta": "references/validation.md",
+          "tam": 4365,
+          "sha256": "9e344ae328b26792e78841104c0045808ab1fa4f3ab8195782b27c4b921bd665"
+        },
+        {
+          "ruta": "references/application-architecture.md",
+          "tam": 4521,
+          "sha256": "3859f23c9151c641dced117f41e14bf89fc1bd91e42ca3e1849c8160f837c152"
+        },
+        {
+          "ruta": "references/fundamentals.md",
+          "tam": 15087,
+          "sha256": "55b61737b5f20710cb26d4f7147ff1bb8b1bb7132529bb0d1c4d4b1eeaae32f7"
+        },
+        {
+          "ruta": "references/provenance.md",
+          "tam": 3468,
+          "sha256": "3939ff67b1ea0b0f2f57f033f564f67be79beab59f9233b03e6d66ec69f08399"
+        },
+        {
+          "ruta": "references/concurrency.md",
+          "tam": 4187,
+          "sha256": "786ead6441fcf038216e816b4c24004b5518266d387c901b7528326a5057403d"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "gitlab"
+    },
+    {
       "id": "dspy",
       "titulo": "Programas de lenguaje con DSPy",
       "repositorio": "KalarisLabs/research-agent-skills",
@@ -6696,6 +7411,29 @@
       "revisadoEl": "2026-11-29"
     },
     {
+      "id": "load_testing",
+      "titulo": "Pruebas de carga",
+      "repositorio": "skills-on-ai/skills-on-ai",
+      "nombreRepositorio": "skills-on-ai",
+      "ruta": "skills/load-testing",
+      "commit": "75df3cba6eff0e6dac6b65ad2ad23106785aa932",
+      "descripcion": "Orienta pruebas de carga con progresión por etapas, criterios de rendimiento definidos de antemano, entorno similar a producción e integración con CI. Es una guía breve con trampas habituales.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT o Apache-2.0",
+      "enlace": "https://codeberg.org/skills-on-ai/skills-on-ai/src/commit/75df3cba6eff0e6dac6b65ad2ad23106785aa932/skills/load-testing",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 3116,
+          "sha256": "4790d37a4bf0a11173e837297afb2eafd22dde2e0a0bcb52c3e49e4f480b7012"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
       "id": "testing_with_sandbox",
       "titulo": "Pruebas de correo en sandbox",
       "repositorio": "mailtrap/mailtrap-skills",
@@ -6716,6 +7454,97 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "integration_testing",
+      "titulo": "Pruebas de integración",
+      "repositorio": "skills-on-ai/skills-on-ai",
+      "nombreRepositorio": "skills-on-ai",
+      "ruta": "skills/integration-testing",
+      "commit": "75df3cba6eff0e6dac6b65ad2ad23106785aa932",
+      "descripcion": "Resume las estrategias de integración (big bang, descendente, ascendente e híbrida), cuándo usar stubs y drivers, y dónde encaja entre las pruebas unitarias y las de sistema. Es una guía breve con errores comunes.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT o Apache-2.0",
+      "enlace": "https://codeberg.org/skills-on-ai/skills-on-ai/src/commit/75df3cba6eff0e6dac6b65ad2ad23106785aa932/skills/integration-testing",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 3014,
+          "sha256": "644e962c7424edb594feb066921af0bebc68bb03514ee5e6cc190e58e160de11"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
+      "id": "hegel",
+      "titulo": "Pruebas de propiedades con Hegel",
+      "repositorio": "ddx/skills",
+      "nombreRepositorio": "skills",
+      "ruta": "tooling/hegel",
+      "commit": "b2a76e22ef64f42f107d5cf5bc678f9652b5f0f2",
+      "descripcion": "Escribe pruebas basadas en propiedades con la biblioteca Hegel en Rust, C, C++, Go y TypeScript: catálogo de propiedades, pruebas de modelo y cuándo no usarlas. Requiere instalar las bibliotecas de Hegel en el proyecto.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "CC0-1.0",
+      "enlace": "https://codeberg.org/ddx/skills/src/commit/b2a76e22ef64f42f107d5cf5bc678f9652b5f0f2/tooling/hegel",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 19469,
+          "sha256": "6ab2b137bd87577fd80de5924a061669ec4b491538fcba3947888f67ac0df526"
+        },
+        {
+          "ruta": "references/evolving-tests.md",
+          "tam": 3814,
+          "sha256": "b0e69f2f166bb23dbc1bf4776393d478cc24b13d85f9e14f0284f5079c8c05e1"
+        },
+        {
+          "ruta": "references/go/porting.md",
+          "tam": 8173,
+          "sha256": "830da81317cdb89a1e8f5b03efb100eba4d7a37dc7d7d78bdb8cbdb2470d7472"
+        },
+        {
+          "ruta": "references/go/reference.md",
+          "tam": 23108,
+          "sha256": "c44392355be6e9d6ed14c9d0c468874cea312c4bca8a541f29db80308ca33f3c"
+        },
+        {
+          "ruta": "references/rust/porting.md",
+          "tam": 6678,
+          "sha256": "fb8e9ad95916bbdecec73710af5a2a49f610f0d9ee4afa67c320e1ebca628e86"
+        },
+        {
+          "ruta": "references/rust/reference.md",
+          "tam": 23347,
+          "sha256": "c679be69ab413409a4e18b744a4fcd24c5e35c7c1988840ad4316dfb6c20ad95"
+        },
+        {
+          "ruta": "references/rust/extras.md",
+          "tam": 4865,
+          "sha256": "ed145ac3eb9373f0e35ce3407c0bd6205c5f035d6b74271c087611fee80dd89d"
+        },
+        {
+          "ruta": "references/c/reference.md",
+          "tam": 7503,
+          "sha256": "304222a7366718f4a5b7f6ac66c9913af0a99ea2aec3dfd41193c32a8f1982dd"
+        },
+        {
+          "ruta": "references/cpp/porting.md",
+          "tam": 10398,
+          "sha256": "e26dfe5b20cad095ef88b603e79b81b3d4ef2764e7a55d0595f089c0e88b68eb"
+        },
+        {
+          "ruta": "references/cpp/reference.md",
+          "tam": 20728,
+          "sha256": "8516df1a76871e82c829d9619bf3eb4be58e794c0052dbd84e13fa7f2989dac6"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
     },
     {
       "id": "bevy_testing_patterns",
@@ -7115,6 +7944,29 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "dependency_updates",
+      "titulo": "Pull requests de dependencias",
+      "repositorio": "MattFor/agent-skills",
+      "nombreRepositorio": "agent-skills",
+      "ruta": "skills/dependency-updates",
+      "commit": "9e07d57191cefe0453f5cb9c9e5bfe3bf0d63b42",
+      "descripcion": "Lista los pull requests de Dependabot o Renovate, fusiona los que tienen los chequeos en verde y diagnostica los que fallan. Requiere la CLI gh y sólo fusiona cuando la persona lo pidió en la conversación.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/MattFor/agent-skills/src/commit/9e07d57191cefe0453f5cb9c9e5bfe3bf0d63b42/skills/dependency-updates",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 1754,
+          "sha256": "b273468629eb72073e0a045d79ba1533d2862afb225f66575277e38ca99e2fd6"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
     },
     {
       "id": "python_pro",
@@ -7970,6 +8822,127 @@
       "revisadoEl": "2026-11-29"
     },
     {
+      "id": "svelte_runes",
+      "titulo": "Runas de Svelte",
+      "repositorio": "mrgnw/skills",
+      "nombreRepositorio": "skills",
+      "ruta": "plugins/svelte-workflows/skills/svelte-runes",
+      "commit": "26c842370febff94afc3ba40a0dca46ad7d24864",
+      "descripcion": "Guía rápida de las runas de Svelte 5 ($state, $derived, $effect, $props, $bindable) para evitar errores de reactividad, con referencias sobre migración desde Svelte 4, fragmentos y errores comunes.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/mrgnw/skills/src/commit/26c842370febff94afc3ba40a0dca46ad7d24864/plugins/svelte-workflows/skills/svelte-runes",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 2189,
+          "sha256": "d284390c2a23bd50c518343d071f14d05bed557a61e7c60c916917623dfe8cbf"
+        },
+        {
+          "ruta": "references/snippets-vs-slots.md",
+          "tam": 8260,
+          "sha256": "fbc59213afeca8eb2aaa96eb90ada2efec3b81be5dd3ed1d1becaac94dfdd753"
+        },
+        {
+          "ruta": "references/reactivity-patterns.md",
+          "tam": 7944,
+          "sha256": "39f2e573541053bc3d9a560dcd2ea318177847487347d1a34812a1c3bd24997e"
+        },
+        {
+          "ruta": "references/migration-gotchas.md",
+          "tam": 7625,
+          "sha256": "7e46aa43193a0e6a8f9f29b49c42d67cacd5b368cd7a9c3937fed1efd35cdabe"
+        },
+        {
+          "ruta": "references/component-api.md",
+          "tam": 7614,
+          "sha256": "8528f59dde7fa7a51a0cfd3bf1ad83097f64d7c016c7c25f60fe2a00c38ce253"
+        },
+        {
+          "ruta": "references/common-mistakes.md",
+          "tam": 13944,
+          "sha256": "2788f819e2c07819c20acb536391e665fd33275132c3179b4f7d4a7c4154d635"
+        },
+        {
+          "ruta": "examples/bindable-props.svelte",
+          "tam": 4118,
+          "sha256": "a6f4fd3ae821c97106d46eb3e5a294893097a6101b5ba8277cb82a27969fd53f"
+        },
+        {
+          "ruta": "examples/effect-vs-derived.svelte",
+          "tam": 3092,
+          "sha256": "7bc73866ef02da59aa26a72397273c783510ecc2aacb498c9c1546a28ad460a0"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
+      "id": "pragmatic_rust",
+      "titulo": "Rust pragmático",
+      "repositorio": "furansa/agent-skills",
+      "nombreRepositorio": "agent-skills",
+      "ruta": "pragmatic-rust",
+      "commit": "ee5f2b1a23c8ee38e808bb3fe772fc462789beda",
+      "descripcion": "Escribe y revisa Rust según las Pragmatic Rust Guidelines de Microsoft: API, errores, unsafe, rendimiento, macros y FFI. Clasifica el código antes de elegir reglas e incluye una configuración de lints de ejemplo.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/furansa/agent-skills/src/commit/ee5f2b1a23c8ee38e808bb3fe772fc462789beda/pragmatic-rust",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 8402,
+          "sha256": "8981a6ef9b8528f701061f313fc98273c38b88b09f59c043e100d7a9fa613c56"
+        },
+        {
+          "ruta": "references/macros_ffi_apps.md",
+          "tam": 3598,
+          "sha256": "dcd13840dec14ad09a4be75d93ac5eeddef7c983570f24d8d4d1b89f82ffd46f"
+        },
+        {
+          "ruta": "references/project_docs_ai.md",
+          "tam": 4832,
+          "sha256": "82250f483ebb1be215aa96e037c78bc5275650dcda26eab1bb7b017f6bcf71ed"
+        },
+        {
+          "ruta": "references/performance.md",
+          "tam": 3459,
+          "sha256": "8c2d54ceb8cf29354376cddb496e8db13c1fd968d17980abd3549c6f5bd5a82f"
+        },
+        {
+          "ruta": "references/libraries.md",
+          "tam": 12255,
+          "sha256": "1be81d524ab931ac86ad957aea5e4962561b854e421d1214867277d552145497"
+        },
+        {
+          "ruta": "references/checklist.md",
+          "tam": 7253,
+          "sha256": "e60fbe111d200ba11e6fcfa09d7881d0ffd185957ab86e9920d0bc36aa2a260c"
+        },
+        {
+          "ruta": "references/universal.md",
+          "tam": 4861,
+          "sha256": "cdca475f78cd86645373170245ba1206415d9392cbb4c18034c36f9e0411bf99"
+        },
+        {
+          "ruta": "references/correctness.md",
+          "tam": 4211,
+          "sha256": "de2a9bed562291f959bf3d9c1c9022d78db36193fe7fe286aac633e8123b79e4"
+        },
+        {
+          "ruta": "assets/lints.toml",
+          "tam": 1785,
+          "sha256": "a0555949fa8977f6ab30d013d7818dd9a90abac4c54479d9bf395bb5b1f123ac"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
       "id": "unity_scriptableobjects",
       "titulo": "ScriptableObjects en Unity",
       "repositorio": "gamedev-skills/awesome-gamedev-agent-skills",
@@ -8084,6 +9057,49 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "wordpress_plugin_security",
+      "titulo": "Seguridad de plugins WordPress",
+      "repositorio": "datasets/sadrmanesh/commerce-agent-skills",
+      "nombreRepositorio": "commerce-agent-skills",
+      "ruta": "skills/wordpress-plugin-security",
+      "commit": "7bb4f25e504fde426c49876802751714e0281f1e",
+      "descripcion": "Revisa e implementa la seguridad de plugins de WordPress y WooCommerce: capacidades, nonces, saneamiento, escape, SQL preparado y permisos de rutas REST. Incluye lista de revisión. Funciona mejor junto a la skill de WooCommerce de su autor.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://huggingface.co/datasets/sadrmanesh/commerce-agent-skills/tree/7bb4f25e504fde426c49876802751714e0281f1e/skills/wordpress-plugin-security",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 6231,
+          "sha256": "511234ad2c3de56bd7e8bfc37d08e8ec3a665a6cd130c013471c8e9c68c5d445"
+        },
+        {
+          "ruta": "references/review-checklist.md",
+          "tam": 1694,
+          "sha256": "81225df8bc1267e5e37fd767d5158ba7cb94732b6d1d65ebff5f6d3cba173b20"
+        },
+        {
+          "ruta": "evals/tasks.json",
+          "tam": 751,
+          "sha256": "969dac97320d7c64b759b22b23e629750889ec433131fa3494087a648a11d198"
+        },
+        {
+          "ruta": "evals/examples/private-rest-route.md",
+          "tam": 232,
+          "sha256": "d5aa7ae932c8758fca3b8fbc170d5c457aa82d579482d1e789ef22ff8f9a31b7"
+        },
+        {
+          "ruta": "evals/examples/admin-form-nonce.md",
+          "tam": 311,
+          "sha256": "51fbefee660db9cdeeee387e5245bd62e238a794aabf73c3a4a54f9a1e879abd"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "huggingface"
     },
     {
       "id": "secure_code_guardian",
@@ -8882,6 +9898,34 @@
       "revisadoEl": "2026-11-29"
     },
     {
+      "id": "insecure_defaults",
+      "titulo": "Valores inseguros por defecto",
+      "repositorio": "pivot_wizard/opencode-power-pack",
+      "nombreRepositorio": "opencode-power-pack",
+      "ruta": "skills/insecure-defaults",
+      "commit": "4b476b88b5d92669a07d4c7c373a5529c3e24bce",
+      "descripcion": "Detecta configuraciones que fallan abiertas, como secretos con valor de respaldo, credenciales fijas, CORS abierto o criptografía débil, y confirma si llegan a producción. Sigue un flujo de búsqueda, verificación y reporte con evidencia.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/pivot_wizard/opencode-power-pack/src/commit/4b476b88b5d92669a07d4c7c373a5529c3e24bce/skills/insecure-defaults",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 5242,
+          "sha256": "1ed1608854d5718e73653b9c0d7be1a41bec6a1ab0c6775da4892b05503bd43d"
+        },
+        {
+          "ruta": "references/examples.md",
+          "tam": 10673,
+          "sha256": "1d47703f84b6c5866e299e46f7f797c6178c2896fe37e02759fec5bfbf5b8d1f"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
       "id": "wycheproof",
       "titulo": "Vectores de prueba Wycheproof",
       "repositorio": "trailofbits/skills",
@@ -8912,6 +9956,29 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "flutter_verify",
+      "titulo": "Verificación de cambios en Flutter",
+      "repositorio": "ImL1s/flutter-claude-skills",
+      "nombreRepositorio": "flutter-claude-skills",
+      "ruta": "skills/flutter-verify",
+      "commit": "67a1ab9c54861b7124d7ba837d3338d2232bc7cf",
+      "descripcion": "Verifica un cambio en Flutter por capas: análisis estático, pruebas, árbol de widgets y errores en ejecución. Requiere el servidor MCP de Dart y, para las capas visuales, un dispositivo conectado. El texto de la skill está en inglés y chino.",
+      "categoria": "programacion",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/ImL1s/flutter-claude-skills/src/commit/67a1ab9c54861b7124d7ba837d3338d2232bc7cf/skills/flutter-verify",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 3243,
+          "sha256": "7a19aab4a592bcf0043bb19358088594fff52ed971bc17a9cfbf6696fd261571"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
     },
     {
       "id": "verification_before_completion",
@@ -10030,6 +11097,34 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "design_product",
+      "titulo": "Diseño de interfaces de producto",
+      "repositorio": "mrgnw/skills",
+      "nombreRepositorio": "skills",
+      "ruta": "plugins/design-systems/skills/design-product",
+      "commit": "26c842370febff94afc3ba40a0dca46ad7d24864",
+      "descripcion": "Criterios para interfaces de producto con carácter: una firma por vista, espacio en blanco, tipografía expresiva, neutros cálidos, un acento y movimiento medido. Incluye valores concretos de espaciado, sombras y animación.",
+      "categoria": "diseno",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/mrgnw/skills/src/commit/26c842370febff94afc3ba40a0dca46ad7d24864/plugins/design-systems/skills/design-product",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 8070,
+          "sha256": "4ca07f67c0c482472e7066e6e10fed69cd59538d7b471a8f714c8ec25dba701a"
+        },
+        {
+          "ruta": "references/system.md",
+          "tam": 7167,
+          "sha256": "2c5cad57076ce5818dc5f4bef5053af1acdae2c7df402f30fe5d9af4c07cd30c"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
     },
     {
       "id": "ui_craft_editorial",
@@ -11581,6 +12676,29 @@
       "revisadoEl": "2026-11-29"
     },
     {
+      "id": "ai_slop",
+      "titulo": "Rúbrica contra interfaces genéricas",
+      "repositorio": "pivot_wizard/opencode-power-pack",
+      "nombreRepositorio": "opencode-power-pack",
+      "ruta": "skills/ai-slop",
+      "commit": "4b476b88b5d92669a07d4c7c373a5529c3e24bce",
+      "descripcion": "Convierte «no hagas AI slop» en una rúbrica observable para sitios y productos: dimensiones con puntaje, niveles de severidad, evidencia y acciones de reparación. Recomienda archivos PRODUCT.md, DESIGN.md y EVIDENCE.md y funciona mejor junto a frontend-design.",
+      "categoria": "diseno",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/pivot_wizard/opencode-power-pack/src/commit/4b476b88b5d92669a07d4c7c373a5529c3e24bce/skills/ai-slop",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 14634,
+          "sha256": "ffc396010fb7ed2837812d04812c390e03f4c34b7068f7c4c0695329b91ef36e"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
       "id": "thinking_pre_mortem",
       "titulo": "Análisis previo al fracaso",
       "repositorio": "tjboudreaux/cc-thinking-skills",
@@ -13040,6 +14158,44 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "doc",
+      "titulo": "Documentación técnica clara",
+      "repositorio": "kilianpaquier/ai-integration",
+      "nombreRepositorio": "ai-integration",
+      "ruta": "plugins/devkit/.apm/skills/doc",
+      "commit": "d2d004522440d5d87b10fc8290844e313552bc39",
+      "descripcion": "Escribe o edita README, CONTRIBUTING, tutoriales y comentarios de documentación con un flujo de siete pasos: reglas del repositorio, revisión de fondo, exactitud contra el código, pasada de líneas y prueba de relectura.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://gitlab.com/kilianpaquier/ai-integration/-/tree/d2d004522440d5d87b10fc8290844e313552bc39/plugins/devkit/.apm/skills/doc",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 4821,
+          "sha256": "52c39808b7a852e6077e1e3a5659fd7507aca421a233dcb8f2263862319fb199"
+        },
+        {
+          "ruta": "references/readme.md",
+          "tam": 3645,
+          "sha256": "db23218c6d8f4b7ab1acbaef0b0dcf7be44c3680bc9d2c2ccd075ead4a26cc2e"
+        },
+        {
+          "ruta": "references/prose.md",
+          "tam": 4774,
+          "sha256": "4d2216db28f209efe50a228f12c37f36d61a8aeb1ba4b2f4974b107b11f09f4e"
+        },
+        {
+          "ruta": "references/code-docs.md",
+          "tam": 2352,
+          "sha256": "ae1ccdff1adc2aaa63f1944638df7503badf3f3ef3ca8f7c693671158ec9d005"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "gitlab"
     },
     {
       "id": "technical_doc_creator",
@@ -16116,6 +17272,29 @@
       "revisadoEl": "2026-11-29"
     },
     {
+      "id": "incident_response_plan",
+      "titulo": "Plan de respuesta a incidentes",
+      "repositorio": "skills-on-ai/skills-on-ai",
+      "nombreRepositorio": "skills-on-ai",
+      "ruta": "skills/incident-response-plan",
+      "commit": "75df3cba6eff0e6dac6b65ad2ad23106785aa932",
+      "descripcion": "Ayuda a escribir o revisar un plan de respuesta a incidentes: niveles de severidad, roles, escalamiento, comunicación y criterios de cierre, y lo distingue del postmortem y del plan de continuidad. Es una guía breve.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "MIT o Apache-2.0",
+      "enlace": "https://codeberg.org/skills-on-ai/skills-on-ai/src/commit/75df3cba6eff0e6dac6b65ad2ad23106785aa932/skills/incident-response-plan",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 5027,
+          "sha256": "cea4ca6355c2052b8c66acc1aa6f42d40b9a23df82102293e3aa7c34288ce3a9"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
       "id": "roadmap_planning",
       "titulo": "Planificación de hoja de ruta",
       "repositorio": "deanpeters/Product-Manager-Skills",
@@ -18213,6 +19392,52 @@
       "revisadoEl": "2026-11-29"
     },
     {
+      "id": "paper_summarizer",
+      "titulo": "Resumen de artículos técnicos",
+      "repositorio": "pivot_wizard/opencode-power-pack",
+      "nombreRepositorio": "opencode-power-pack",
+      "ruta": "skills/paper-summarizer",
+      "commit": "4b476b88b5d92669a07d4c7c373a5529c3e24bce",
+      "descripcion": "Resume artículos académicos o técnicos con un formato fijo: problema, enfoque, hallazgos anclados a secciones, mapa de afirmaciones y evidencia, limitaciones y veredicto de fiabilidad y relevancia.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "MIT",
+      "enlace": "https://codeberg.org/pivot_wizard/opencode-power-pack/src/commit/4b476b88b5d92669a07d4c7c373a5529c3e24bce/skills/paper-summarizer",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 3853,
+          "sha256": "be91c68b3b5885cc09fbdfea18355cc66d61997374069b3fc71b1d332ff9dde4"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
+      "id": "literature_review",
+      "titulo": "Revisión de literatura",
+      "repositorio": "skills-on-ai/skills-on-ai",
+      "nombreRepositorio": "skills-on-ai",
+      "ruta": "skills/literature-review",
+      "commit": "75df3cba6eff0e6dac6b65ad2ad23106785aa932",
+      "descripcion": "Guía una revisión de literatura que sintetiza por temas en lugar de resumir fuente por fuente: estrategia de búsqueda, criterios de inclusión, evaluación de evidencia y brechas concretas. Es una guía breve con errores comunes.",
+      "categoria": "documentos",
+      "ia": "general",
+      "licencia": "MIT o Apache-2.0",
+      "enlace": "https://codeberg.org/skills-on-ai/skills-on-ai/src/commit/75df3cba6eff0e6dac6b65ad2ad23106785aa932/skills/literature-review",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 4291,
+          "sha256": "b527d7dfc28bbf49695e02bda8d570267f22981ae53fa96a3d19c05718f39583"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
+    },
+    {
       "id": "outdoor_learning_sequence_designer",
       "titulo": "Secuencia de aprendizaje exterior",
       "repositorio": "GarethManning/education-agent-skills",
@@ -19581,6 +20806,29 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-29"
+    },
+    {
+      "id": "inclusive_language",
+      "titulo": "Lenguaje inclusivo",
+      "repositorio": "skills-on-ai/skills-on-ai",
+      "nombreRepositorio": "skills-on-ai",
+      "ruta": "skills/inclusive-language",
+      "commit": "75df3cba6eff0e6dac6b65ad2ad23106785aa932",
+      "descripcion": "Revisa textos con lenguaje inclusivo: nombres de roles sin género, pronombres, frases sobre discapacidad y términos técnicos alternativos (allowlist, principal/réplica). Pide adaptar al contexto y no aplicar reglas de forma mecánica. Está en inglés.",
+      "categoria": "escritura",
+      "ia": "general",
+      "licencia": "MIT o Apache-2.0",
+      "enlace": "https://codeberg.org/skills-on-ai/skills-on-ai/src/commit/75df3cba6eff0e6dac6b65ad2ad23106785aa932/skills/inclusive-language",
+      "archivos": [
+        {
+          "ruta": "SKILL.md",
+          "tam": 6085,
+          "sha256": "50a30733d21997bfe9ae7164e8c7971a33071838b2297313fe291c2d68e573f7"
+        }
+      ],
+      "traeScripts": false,
+      "revisadoEl": "2026-12-01",
+      "fuente": "codeberg"
     },
     {
       "id": "cold_outreach",

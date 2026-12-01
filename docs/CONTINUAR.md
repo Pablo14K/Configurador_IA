@@ -109,6 +109,13 @@ expresiones de `ControlSeguridad` (un script que las lee del `.kt`): si alguna c
 (pasó con «god mode» en una skill de accesibilidad de juegos y con «Never bypass safety» en un humanizador), así que esas
 skills se sacan del catálogo en lugar de aflojar el control, que también revisa lo que escribe el usuario.
 
+Desde la 0.16.0 el catálogo admite skills de GitLab, Codeberg y Hugging Face (campo `fuente`). La primera tanda (36, del
+01/12/2026): clones de 204 repositorios → 6124 skills → filtro por licencia, hallazgos automáticos, tamaño y copias exactas
+del SKILL.md o de la descripción contra las de GitHub → se quitaron **espejos de repositorios de GitHub** (señal: el titular
+del copyright de LICENSE es un autor conocido de GitHub, o el repositorio replica uno famoso) → preselección de 70 por
+agentes Haiku → selección y textos por un agente Sonnet con `criterio_v3` → verificación de sha256 bajando de cada sitio y
+`control.py`. Codeberg responde 429 si se le piden muchos archivos seguidos: reintentar con pausa.
+
 ## Temas y animaciones (0.14.0)
 
 `ui/tema/` (`Tema.kt` con las paletas por modo, `EstiloVisual.kt` con `LocalEstiloVisual`, `SelectorTemaVisual.kt`) y
