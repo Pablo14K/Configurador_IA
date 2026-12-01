@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
@@ -89,7 +90,10 @@ private val ANCHO_PULGAR_ACTIVO_CODEX = 10.dp
 private val ANCHO_PISTA = 2.dp
 private val MARGEN_VERTICAL_PISTA = 8.dp
 private val MARGEN_BORDE_DERECHO = 6.dp
-private val TOLERANCIA_AGARRE_PULGAR = 8.dp
+private val TOLERANCIA_AGARRE_PULGAR = 12.dp
+// Zona táctil del pulgar: angosta y pegada al borde para no tapar botones cercanos (como la X de un buscador).
+private val ANCHO_AGARRE = 24.dp
+private val ALTO_MINIMO_AGARRE = 48.dp
 private val SEPARACION_BURBUJA = 10.dp
 private val ANCHO_MAX_BURBUJA = 220.dp
 
@@ -100,7 +104,8 @@ private data class MetricasPulgar(
 
 /**
  * Barra lateral vertical de desplazamiento rápido para contenedores con `Modifier.verticalScroll`.
- * Aparece al desplazar o tocar, permite arrastrar el pulgar o tocar la pista, y se adapta al modo visual activo.
+ * Aparece al desplazar; mientras se ve, se arrastra desde el pulgar (tocar la pista o el borde no hace nada), y se adapta
+ * al modo visual activo.
  */
 @Composable
 fun BarraDesplazamientoRapido(
@@ -322,6 +327,13 @@ private fun BarraDesplazamientoRapidoInterna(
         Modifier
     }
 
+    // Pedido del usuario (01/12/2026): la barra se agarraba sola al tocar cerca del borde (por ejemplo, la X del buscador).
+    // Ahora la zona táctil es sólo el pulgar, angosta y pegada al borde, y existe únicamente mientras la barra se ve; el
+    // resto del borde deja pasar los toques al contenido.
+    val medidas = remember(claveEstado) { MedidasAgarre() }
+    var yAgarreCongelado by remember(claveEstado) { mutableStateOf<Int?>(null) }
+    val agarrable = puedeDesplazar && (visible || arrastrando)
+
     Layout(
         modifier = modifier
             .fillMaxHeight()
@@ -330,67 +342,8 @@ private fun BarraDesplazamientoRapidoInterna(
         content = {
             Box(
                 modifier = Modifier
+                    .layoutId(ID_PISTA)
                     .fillMaxSize()
-                    .pointerInput(claveEstado, puedeDesplazar) {
-                        if (!puedeDesplazar) return@pointerInput
-                        val margenVertPx = MARGEN_VERTICAL_PISTA.toPx()
-                        val altoMinPulgarPx = PULGAR_ALTO_MINIMO.toPx()
-                        val toleranciaPx = TOLERANCIA_AGARRE_PULGAR.toPx()
-
-                        awaitEachGesture {
-                            val toqueInicial = awaitFirstDown(requireUnconsumed = true)
-                            val altoPistaPx = (size.height - margenVertPx * 2f).coerceAtLeast(1f)
-                            val metricasIniciales = metricasActuales(altoPistaPx, altoMinPulgarPx)
-                            val altoPulgarFijo = metricasIniciales.altoPulgarPx
-                            val recorridoFijo = (altoPistaPx - altoPulgarFijo).coerceAtLeast(0f)
-                            val yPulgarInicial = margenVertPx + metricasIniciales.progreso * recorridoFijo
-
-                            val tocoPulgar = toqueInicial.position.y in
-                                (yPulgarInicial - toleranciaPx)..(yPulgarInicial + altoPulgarFijo + toleranciaPx)
-                            val desfaseAgarre = if (tocoPulgar) {
-                                toqueInicial.position.y - yPulgarInicial
-                            } else {
-                                altoPulgarFijo * 0.5f
-                            }
-
-                            arrastrando = true
-                            visible = true
-                            pulsoActividad++
-
-                            fun calcularFraccion(posY: Float): Float = if (recorridoFijo > 0f) {
-                                ((posY - margenVertPx - desfaseAgarre) / recorridoFijo).coerceIn(0f, 1f)
-                            } else {
-                                ((posY - margenVertPx) / altoPistaPx).coerceIn(0f, 1f)
-                            }
-
-                            if (tocoPulgar) {
-                                fraccionArrastre = metricasIniciales.progreso
-                            } else {
-                                val salto = calcularFraccion(toqueInicial.position.y)
-                                fraccionArrastre = salto
-                                canalArrastre.trySend(salto)
-                            }
-                            toqueInicial.consume()
-
-                            try {
-                                while (true) {
-                                    val evento = awaitPointerEvent()
-                                    val cambio = evento.changes.firstOrNull { it.id == toqueInicial.id } ?: break
-                                    if (!cambio.pressed) {
-                                        cambio.consume()
-                                        break
-                                    }
-                                    val nuevaFraccion = calcularFraccion(cambio.position.y)
-                                    fraccionArrastre = nuevaFraccion
-                                    canalArrastre.trySend(nuevaFraccion)
-                                    cambio.consume()
-                                }
-                            } finally {
-                                arrastrando = false
-                                pulsoActividad++
-                            }
-                        }
-                    }
                     .graphicsLayer { alpha = alfaBarra }
                     .drawBehind {
                         if (!puedeDesplazar || alfaBarra <= 0.005f) return@drawBehind
@@ -418,8 +371,70 @@ private fun BarraDesplazamientoRapidoInterna(
                     },
             )
 
+
+            if (agarrable) {
+                Box(
+                    modifier = Modifier
+                        .layoutId(ID_AGARRE)
+                        .pointerInput(claveEstado) {
+                            val margenVertPx = MARGEN_VERTICAL_PISTA.toPx()
+                            val altoMinPulgarPx = PULGAR_ALTO_MINIMO.toPx()
+
+                            awaitEachGesture {
+                                val toqueInicial = awaitFirstDown(requireUnconsumed = true)
+                                // La zona queda quieta mientras dura el arrastre: así las posiciones del toque, relativas
+                                // a ella, se pasan a la pista sumando dónde estaba al empezar.
+                                val yBase = medidas.yAgarre
+                                yAgarreCongelado = yBase
+                                val altoPistaPx = (medidas.altoTotal - margenVertPx * 2f).coerceAtLeast(1f)
+                                val metricasIniciales = metricasActuales(altoPistaPx, altoMinPulgarPx)
+                                val altoPulgar = metricasIniciales.altoPulgarPx
+                                val recorrido = (altoPistaPx - altoPulgar).coerceAtLeast(0f)
+                                val yPulgarInicial = margenVertPx + metricasIniciales.progreso * recorrido
+                                val desfaseAgarre = (yBase + toqueInicial.position.y - yPulgarInicial)
+                                    .coerceIn(0f, altoPulgar)
+
+                                arrastrando = true
+                                visible = true
+                                pulsoActividad++
+                                fraccionArrastre = metricasIniciales.progreso
+                                toqueInicial.consume()
+
+                                fun calcularFraccion(yEnZona: Float): Float {
+                                    val yEnPista = yBase + yEnZona
+                                    return if (recorrido > 0f) {
+                                        ((yEnPista - margenVertPx - desfaseAgarre) / recorrido).coerceIn(0f, 1f)
+                                    } else {
+                                        ((yEnPista - margenVertPx) / altoPistaPx).coerceIn(0f, 1f)
+                                    }
+                                }
+
+                                try {
+                                    while (true) {
+                                        val evento = awaitPointerEvent()
+                                        val cambio = evento.changes.firstOrNull { it.id == toqueInicial.id } ?: break
+                                        if (!cambio.pressed) {
+                                            cambio.consume()
+                                            break
+                                        }
+                                        val nuevaFraccion = calcularFraccion(cambio.position.y)
+                                        fraccionArrastre = nuevaFraccion
+                                        canalArrastre.trySend(nuevaFraccion)
+                                        cambio.consume()
+                                    }
+                                } finally {
+                                    arrastrando = false
+                                    yAgarreCongelado = null
+                                    pulsoActividad++
+                                }
+                            }
+                        },
+                )
+            }
+
             AnimatedVisibility(
                 visible = mostrarBurbuja && alfaBarra > 0.01f,
+                modifier = Modifier.layoutId(ID_BURBUJA),
                 enter = if (animaciones) {
                     fadeIn(tween(120)) + scaleIn(tween(120), initialScale = 0.90f)
                 } else {
@@ -448,8 +463,24 @@ private fun BarraDesplazamientoRapidoInterna(
         } else {
             restricciones.minHeight.coerceAtLeast(160.dp.roundToPx())
         }
-        val pistaPlaceable = medibles[0].measure(Constraints.fixed(anchoPistaPx, altoTotalPx))
-        val burbujaPlaceable = medibles.getOrNull(1)?.measure(
+        medidas.altoTotal = altoTotalPx
+        val pistaPlaceable = medibles.first { it.layoutId == ID_PISTA }
+            .measure(Constraints.fixed(anchoPistaPx, altoTotalPx))
+
+        val margenVertPx = MARGEN_VERTICAL_PISTA.toPx()
+        val altoPistaPx = (altoTotalPx - margenVertPx * 2f).coerceAtLeast(1f)
+        val metricas = metricasActuales(altoPistaPx, PULGAR_ALTO_MINIMO.toPx())
+        val progresoVisual = if (arrastrando) fraccionArrastre else metricas.progreso
+        val recorrido = (altoPistaPx - metricas.altoPulgarPx).coerceAtLeast(0f)
+        val centroPulgarY = margenVertPx + progresoVisual * recorrido + metricas.altoPulgarPx * 0.5f
+
+        val anchoAgarrePx = ANCHO_AGARRE.roundToPx().coerceAtMost(anchoPistaPx)
+        val altoAgarrePx = (metricas.altoPulgarPx + TOLERANCIA_AGARRE_PULGAR.toPx() * 2f).roundToInt()
+            .coerceAtLeast(ALTO_MINIMO_AGARRE.roundToPx())
+            .coerceAtMost(altoTotalPx)
+        val agarrePlaceable = medibles.firstOrNull { it.layoutId == ID_AGARRE }
+            ?.measure(Constraints.fixed(anchoAgarrePx, altoAgarrePx))
+        val burbujaPlaceable = medibles.firstOrNull { it.layoutId == ID_BURBUJA }?.measure(
             Constraints(
                 minWidth = 0,
                 maxWidth = ANCHO_MAX_BURBUJA.roundToPx(),
@@ -460,14 +491,14 @@ private fun BarraDesplazamientoRapidoInterna(
 
         layout(anchoPistaPx, altoTotalPx) {
             pistaPlaceable.placeRelative(0, 0)
+            if (agarrePlaceable != null) {
+                val yAgarre = yAgarreCongelado ?: (centroPulgarY - altoAgarrePx * 0.5f).roundToInt()
+                    .coerceIn(0, (altoTotalPx - altoAgarrePx).coerceAtLeast(0))
+                medidas.yAgarre = yAgarre
+                // Pegada al borde derecho, sobre el pulgar dibujado.
+                agarrePlaceable.placeRelative(anchoPistaPx - anchoAgarrePx, yAgarre)
+            }
             if (burbujaPlaceable != null) {
-                val margenVertPx = MARGEN_VERTICAL_PISTA.toPx()
-                val altoPistaPx = (altoTotalPx - margenVertPx * 2f).coerceAtLeast(1f)
-                val metricas = metricasActuales(altoPistaPx, PULGAR_ALTO_MINIMO.toPx())
-                val progresoVisual = if (arrastrando) fraccionArrastre else metricas.progreso
-                val recorrido = (altoPistaPx - metricas.altoPulgarPx).coerceAtLeast(0f)
-                val centroPulgarY = margenVertPx + progresoVisual * recorrido + metricas.altoPulgarPx * 0.5f
-
                 val xBurbuja = -burbujaPlaceable.width - SEPARACION_BURBUJA.roundToPx()
                 val yMin = margenVertPx.roundToInt()
                 val yMax = (altoTotalPx - margenVertPx.roundToInt() - burbujaPlaceable.height).coerceAtLeast(yMin)
@@ -479,6 +510,16 @@ private fun BarraDesplazamientoRapidoInterna(
         }
     }
 }
+
+/** Dónde quedó la zona de agarre y el alto de la pista en la última colocación (no dispara recomposiciones). */
+private class MedidasAgarre {
+    var yAgarre = 0
+    var altoTotal = 0
+}
+
+private const val ID_PISTA = "pista"
+private const val ID_AGARRE = "agarre"
+private const val ID_BURBUJA = "burbuja"
 
 @Composable
 private fun BurbujaEtiqueta(

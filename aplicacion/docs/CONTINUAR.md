@@ -137,7 +137,10 @@ cuatro modos.
 Desde la 0.15.0: `ui/efectos/TransicionesTema.kt` (transiciones de pantalla y de paso, `entradaTema`, `toqueTema` y
 `MarcaSeleccionTema` por modo), `ui/componentes/EncabezadoInmersivo.kt` (el encabezado del editor flota y se esconde al
 bajar; en la vista previa queda fijo) y `ui/componentes/BarraDesplazamientoRapido.kt` (para `ScrollState` y
-`LazyListState`). Encargos `fase9d_transiciones_tema_gemini.md` y `fase9e_inmersion_gemini.md`; `InmersionTest` los prueba.
+`LazyListState`). Encargos `fase9d_transiciones_tema_gemini.md` y `fase9e_inmersion_gemini.md`; `InmersionTest` los prueba. Desde
+la 0.16.3 la barra sólo se agarra mientras se ve y desde el pulgar, en una franja de 24 dp (`ANCHO_AGARRE`): en Compose, un
+`pointerInput` encima de otro elemento hermano se queda con el toque aunque no lo consuma, así que la zona táctil no debe
+cubrir más que el pulgar.
 
 ## QR, catálogo actualizable y tablet (0.16.0)
 
