@@ -128,7 +128,7 @@ verificó.
 - **Internet sólo para el catálogo de skills de terceros** (decisiones del usuario, 29/11 y 01/12/2026): la app se conecta
   únicamente cuando se descarga o agrega una skill del catálogo (al sitio donde está publicada: `raw.githubusercontent.com`,
   `gitlab.com`, `codeberg.org` o `huggingface.co`) y sólo baja los archivos del commit revisado, comprobados uno por uno con
-  su sha256; o cuando la persona toca «Buscar catálogo nuevo» (la lista publicada en el repositorio público del catálogo,
+  su sha256; o cuando la persona desliza hacia abajo la lista de Skills (la lista publicada en el repositorio público del catálogo,
   validada igual que la incluida). No envía nada de lo que el usuario escribe: eso queda en el teléfono. Las skills del
   catálogo se eligen por lo que ayudan a trabajar; ninguna busca saltar la seguridad del agente. Las que buscan que un texto
   no parezca de IA están habilitadas (30/11/2026), marcadas y con aviso al entregar.

@@ -237,7 +237,7 @@ private fun DeslizadorMinimo(
 private fun textoFuente(metricasAl: String?): String {
     val fecha = metricasAl?.let { runCatching { LocalDate.parse(it).format(DateTimeFormatter.ofPattern("dd/MM/uuuu")) }.getOrNull() }
     val cuando = if (fecha != null) " al $fecha" else ""
-    return "Estrellas de GitHub, GitLab, Codeberg y Hugging Face y descargas de skills.sh$cuando. Se actualizan con " +
-        "«Buscar catálogo nuevo». Ningún sitio publica notas de 1 a 5: las estrellas son la cantidad de personas que " +
+    return "Estrellas de GitHub, GitLab, Codeberg y Hugging Face y descargas de skills.sh$cuando. Se actualizan al " +
+        "deslizar la lista hacia abajo. Ningún sitio publica notas de 1 a 5: las estrellas son la cantidad de personas que " +
         "marcaron el repositorio."
 }

@@ -1,5 +1,7 @@
 package ia.configurador.app.ui
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -20,18 +22,13 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import ia.configurador.app.datos.CatalogoSkillsActivo
 import ia.configurador.app.datos.FalloDescargaSkill
@@ -45,7 +42,6 @@ import ia.configurador.app.datos.SinConexionSkill
 import ia.configurador.app.datos.buscarCatalogoNuevo
 import ia.configurador.app.datos.catalogoSkillsLocal
 import ia.configurador.app.datos.estaAgregada
-import ia.configurador.app.datos.volverAlCatalogoIncluido
 import ia.configurador.app.datos.zipSkill
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.componentes.nombreFuente
@@ -76,10 +72,6 @@ internal fun PantallaSkills(
     val contexto = LocalContext.current
     val alcance = rememberCoroutineScope()
     val pedirAviso = recordarAvisoDescargaSkill()
-    val pedirAvisoCatalogo = recordarAvisoDescargaSkill(
-        "Para buscar un catálogo nuevo, la app se conecta a GitHub, descarga el catálogo y lo valida antes de guardarlo.",
-        "Buscar catálogo nuevo",
-    )
     var perfilEnCurso by remember { mutableStateOf(false) }
     var idParaAgregar by rememberSaveable { mutableStateOf<String?>(null) }
     var sinConexion by remember { mutableStateOf<ReintentoSkill?>(null) }
@@ -138,24 +130,6 @@ internal fun PantallaSkills(
         }
     }
 
-    fun volverAlIncluido() {
-        if (ocupada) return
-        comprobandoCatalogo = true
-        alcance.launch {
-            try {
-                withContext(Dispatchers.IO) { volverAlCatalogoIncluido(carpetaCatalogo) }
-                revisionCatalogo++
-                avisar("Se restauró el catálogo incluido.")
-            } catch (_: IOException) {
-                avisar("No se pudo restaurar el catálogo incluido. Vuelve a intentarlo.")
-            } catch (_: SecurityException) {
-                avisar("Android no permitió restaurar el catálogo incluido. Vuelve a intentarlo.")
-            } finally {
-                comprobandoCatalogo = false
-            }
-        }
-    }
-
     fun agregarA(perfil: Perfil, skill: SkillCatalogada) {
         if (ocupada) return
         perfilEnCurso = true
@@ -185,10 +159,7 @@ internal fun PantallaSkills(
         ProgresoDescargaSkill(carga) { avisar("Descarga cancelada.") }
         ListaSkills(catalogo, Modifier.weight(1f), actualizando = comprobandoCatalogo, alActualizar = ::buscarCatalogo, resumen = {
             catalogoActivo?.getOrNull()?.let { activo ->
-                ResumenCatalogoSkills(
-                    activo, habilitado = !ocupada, comprobando = comprobandoCatalogo,
-                    buscar = { pedirAvisoCatalogo(::buscarCatalogo) }, restaurar = ::volverAlIncluido,
-                )
+                ResumenCatalogoSkills(activo)
             }
         }) { skill ->
             AccionesTarjetaSkill(
@@ -242,14 +213,9 @@ private fun fechaCatalogo(fecha: String): String = try {
     fecha
 }
 
+/** Fecha, edición y cantidad del catálogo, y cómo actualizarlo (pedido del usuario, 01/12/2026: sólo deslizando). */
 @Composable
-private fun ResumenCatalogoSkills(
-    activo: CatalogoSkillsActivo,
-    habilitado: Boolean,
-    comprobando: Boolean,
-    buscar: () -> Unit,
-    restaurar: () -> Unit,
-) {
+private fun ResumenCatalogoSkills(activo: CatalogoSkillsActivo) {
     Column {
         val edicion = if (activo.catalogo.edicion > 0) " (edición ${activo.catalogo.edicion})" else ""
         Text(
@@ -262,18 +228,6 @@ private fun ResumenCatalogoSkills(
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(Espacio.sm)) {
-            TextButton(onClick = buscar, enabled = habilitado) { Text("Buscar catálogo nuevo") }
-            if (activo.descargado) {
-                TextButton(onClick = restaurar, enabled = habilitado) { Text("Volver al catálogo incluido") }
-            }
-        }
-        if (comprobando) {
-            Text(
-                "Actualizando el catálogo…", Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
     }
 }
 

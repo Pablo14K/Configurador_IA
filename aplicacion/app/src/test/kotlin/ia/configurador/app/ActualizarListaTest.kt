@@ -8,6 +8,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import org.junit.Assert.assertTrue
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
@@ -77,5 +81,34 @@ class ActualizarListaTest {
             compose.onAllNodesWithText("Lista actualizada: $total skills (1 nueva).").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/skills_actualizada.png")
+        // Sin botones para volver al catálogo incluido ni para buscar otro (pedido del usuario, 01/12/2026).
+        assertTrue(compose.onAllNodesWithText("Volver al catálogo incluido").fetchSemanticsNodes().isEmpty())
+        assertTrue(compose.onAllNodesWithText("Buscar catálogo nuevo").fetchSemanticsNodes().isEmpty())
+    }
+
+    /** TalkBack no puede hacer el gesto: la lista ofrece la acción «Actualizar la lista». */
+    @Test
+    fun laAccionAccesibleActualizaSinPreguntar() {
+        val incluido = CargadorSkills.incluido()
+        val publicado = incluido.copy(edicion = incluido.edicion + 1, skills = incluido.skills + skillDePrueba("x".encodeToByteArray()))
+        val red = RedSkills { _, _ -> Json.encodeToString(publicado).encodeToByteArray() }
+        compose.setContent {
+            TemaConfigurador(colorDinamico = false, animaciones = false) {
+                PantallaSkills(RepositorioPerfiles(temporal.root), remember { SnackbarHostState() }, red = red)
+            }
+        }
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("${incluido.skills.size} skills · Recomendadas").fetchSemanticsNodes().isNotEmpty()
+        }
+        val nodo = compose.onNode(SemanticsMatcher("tiene «Actualizar la lista»") { n ->
+            n.config.getOrNull(SemanticsActions.CustomActions).orEmpty().any { it.label == "Actualizar la lista" }
+        })
+        val accion = nodo.fetchSemanticsNode().config[SemanticsActions.CustomActions].first { it.label == "Actualizar la lista" }
+        compose.runOnUiThread { accion.action() }
+        // Sin diálogos de por medio: la lista nueva aparece sola.
+        compose.waitUntil(5_000) {
+            compose.onAllNodesWithText("${incluido.skills.size + 1} skills · Recomendadas").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertTrue(compose.onAllNodesWithText("Se necesita Internet").fetchSemanticsNodes().isEmpty())
     }
 }

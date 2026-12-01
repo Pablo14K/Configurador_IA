@@ -145,8 +145,10 @@ conoce skills de GitHub. Al publicar un catálogo con números nuevos, actualiza
 `componentes/HojaFiltrosSkills.kt`; se guarda en Ajustes (`filtroSkills`, JSON). `FiltroSkillsTest`, `FiltrosCapturasTest`.
 
 **Publicar skills nuevas sin APK (0.19.0)**: en la pestaña Skills, deslizar la lista hacia abajo desde arriba muestra una
-rueda de carga y baja `skills/skills_terceros.json` de `main` (el mismo flujo que «Buscar catálogo nuevo», sin el aviso de
-Internet porque el gesto ya lo pide). Para que las apps lo tomen, cada publicación **sube `edicion` en 1** (y `revisadoEl` a
+rueda de carga y baja `skills/skills_terceros.json` de `main`, sin el aviso de Internet porque el gesto ya lo pide. Desde la
+0.19.1 es la única forma (se quitaron «Buscar catálogo nuevo» y «Volver al catálogo incluido», pedido del usuario); para
+TalkBack, la lista tiene la acción accesible «Actualizar la lista». Si un catálogo bajado no pasa las comprobaciones, se
+descarta y queda el anterior; un APK con un catálogo más nuevo (fecha y edición) pasa por delante del bajado. Para que las apps lo tomen, cada publicación **sube `edicion` en 1** (y `revisadoEl` a
 la fecha del día; `metricasAl` si se midió de nuevo); si sólo se corrige un texto, también. Pasos: armar y verificar el
 catálogo como siempre (sha256 contra cada sitio, `control.py`, validador en las pruebas), subir `edicion`, commitear y
 pushear a `main`. Sólo hace falta un APK nuevo cuando cambia el formato del catálogo o el código de la app.
@@ -184,7 +186,7 @@ cubrir más que el pulgar.
 - **Catálogo actualizable**: `datos/CatalogoSkillsRemoto.kt` baja
   `https://raw.githubusercontent.com/Pablo14K/Configurador_IA/main/skills/skills_terceros.json`
   (el mismo archivo que se empaqueta; tope 5 MB, 1000 skills), lo valida con `ValidadorSkills` y `ControlSeguridad`, y sólo
-  lo usa si su `revisadoEl` es más nuevo que el incluido. **Publicar un catálogo nuevo es commitearlo en `main`**, con
+  lo usa si es posterior (fecha y edición) al incluido. **Publicar un catálogo nuevo es commitearlo en `main`**, con
   `revisadoEl` actualizado y verificado como siempre (sha256 y `control.py`): no subir a `main` un catálogo a medio revisar.
   Si GitHub respondiera 404 (por ejemplo, si el repositorio volviera a ser privado), la app explica que hace falta que sea
   público.

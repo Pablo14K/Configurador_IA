@@ -178,7 +178,7 @@ private val PUNTOS_PRIVACIDAD = listOf(
         titulo = "Internet solo cuando tú lo pides",
         prefijo = "La app sólo se conecta a Internet ",
         resaltado = "cuando tú lo pides",
-        sufijo = ", para descargar skills o buscar un catálogo nuevo.",
+        sufijo = ", para descargar skills o actualizar su lista.",
         icono = Icons.Outlined.Wifi,
     ),
     PuntoPrivacidad(

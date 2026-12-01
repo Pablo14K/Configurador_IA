@@ -9,7 +9,7 @@ package ia.configurador.app.ui.legal
  * catálogo de skills, copias de seguridad desactivadas). Si eso cambia, hay que actualizarlos.
  */
 
-internal const val VERSION_LEGAL = 4
+internal const val VERSION_LEGAL = 5
 internal const val FECHA_LEGAL = "1 de diciembre de 2026"
 
 enum class DocumentoLegal(val titulo: String, val resumen: String) {
@@ -95,10 +95,9 @@ private val TERMINOS = listOf(
         "• Algunas licencias sólo permiten el uso no comercial. Revisa la licencia de cada skill en su repositorio (botón " +
             "«Ver en GitHub», «Ver en GitLab», «Ver en Codeberg» o «Ver en Hugging Face») antes de usarla en un proyecto " +
             "comercial.",
-        "• El catálogo viene incluido en la app y puede renovarse deslizando hacia abajo la lista de Skills o con «Buscar " +
-            "catálogo nuevo»: la app baja la lista " +
-            "publicada por el autor de la app, le aplica las mismas comprobaciones que al catálogo incluido y, si no las " +
-            "pasa, la descarta. Puedes volver al catálogo incluido cuando quieras.",
+        "• El catálogo viene incluido en la app y se renueva al deslizar hacia abajo la lista de Skills: la app baja la " +
+            "lista publicada por el autor de la app, le aplica las mismas comprobaciones que al catálogo incluido y, si no " +
+            "las pasa, la descarta y sigue con la que tenía.",
         "• Cada skill se revisó por seguridad antes de incluirla y quedó fijada a una versión concreta (un commit). La app " +
             "comprueba con sha256 que cada archivo descargado sea exactamente el revisado y, si no coincide, no lo instala.",
         "• Esa revisión reduce riesgos, pero no es una garantía: las skills se ofrecen tal como las publicaron sus autores.",
@@ -146,8 +145,8 @@ private val PRIVACIDAD = listOf(
         "• No incluye publicidad, analíticas ni rastreadores, y no registra cómo usas la app.",
         "• Lo que escribes y lo que generas queda guardado en tu teléfono.",
         "• La app sólo se conecta a Internet cuando tú lo pides: al descargar o agregar una skill del catálogo, para " +
-            "bajar los archivos de esa skill desde el sitio donde está publicada, o al actualizar la lista de skills " +
-            "(deslizándola hacia abajo o con «Buscar catálogo nuevo»).",
+            "bajar los archivos de esa skill desde el sitio donde está publicada, o al deslizar hacia abajo la lista de " +
+            "skills para actualizarla.",
         "• Compartir por QR no usa Internet: el código se arma y se lee en el teléfono.",
         "• La app no vende, no comparte y no envía a nadie tus datos.",
     )),
@@ -156,7 +155,8 @@ private val PRIVACIDAD = listOf(
         "• Tus configuraciones: nombre, descripción, IA elegida, objetivos, opciones, reglas propias, datos del proyecto, " +
             "herramientas, delegación y demás ajustes de cada una.",
         "• Las skills que subes o agregas desde el catálogo, con sus archivos.",
-        "• El catálogo de skills nuevo, si buscaste uno; se borra con «Volver al catálogo incluido».",
+        "• La lista de skills más nueva, si actualizaste la lista; se reemplaza con cada actualización y se borra al " +
+            "desinstalar la app o borrar sus datos.",
         "• Tus modelos propios: los nombres de modelos y niveles de razonamiento que agregues.",
         "• Tus preferencias: tema, color dinámico, modo avanzado, si ya viste la bienvenida, el aviso de Internet, tus " +
             "skills favoritas y la versión y la fecha en que aceptaste estos documentos.",
@@ -170,9 +170,9 @@ private val PRIVACIDAD = listOf(
         "• Cuando tocas «Descargar» o «Agregar» en una skill, la app se conecta por HTTPS sólo al sitio donde está " +
             "publicada y pide los archivos de esa skill en la versión revisada: raw.githubusercontent.com (GitHub), " +
             "gitlab.com (GitLab), codeberg.org (Codeberg) o huggingface.co (Hugging Face).",
-        "• Cuando deslizas hacia abajo la lista de Skills desde arriba (aparece una rueda de carga) o tocas «Buscar " +
-            "catálogo nuevo», la app se conecta por HTTPS a raw.githubusercontent.com y baja la lista de skills publicada " +
-            "por el autor de la app. No se conecta sola ni busca actualizaciones en segundo plano.",
+        "• Cuando deslizas hacia abajo la lista de Skills desde arriba (aparece una rueda de carga), la app se conecta " +
+            "por HTTPS a raw.githubusercontent.com y baja la lista de skills publicada por el autor de la app. No se " +
+            "conecta sola ni busca actualizaciones en segundo plano.",
         "• En esas conexiones no se envía nada de lo que escribiste ni datos de tus configuraciones.",
         "• Como en cualquier conexión a Internet, el sitio recibe datos técnicos inevitables, como la dirección IP de tu " +
             "conexión y la hora del pedido. Su tratamiento se rige por la política de privacidad de ese sitio (GitHub, " +
@@ -180,9 +180,8 @@ private val PRIVACIDAD = listOf(
         "• El botón «Ver en …» abre la página de la skill en tu navegador; desde ahí rigen las políticas del navegador y " +
             "de ese sitio.",
         "• La app rechaza las conexiones sin cifrar y las redirecciones a otros sitios.",
-        "• Antes de descargar una skill o de tocar «Buscar catálogo nuevo», la app te avisa que necesita Internet. Puedes " +
-            "apagar ese aviso en Ajustes. Deslizar la lista no muestra el aviso: el gesto y la rueda de carga ya indican " +
-            "que se está conectando.",
+        "• Antes de descargar una skill, la app te avisa que necesita Internet. Puedes apagar ese aviso en Ajustes. " +
+            "Deslizar la lista no muestra el aviso: el gesto y la rueda de carga ya indican que se está conectando.",
     )),
     SeccionLegal("Archivos que exportas, compartes o importas", listOf(
         "• Cuando descargas un .zip, la app lo guarda en la carpeta Descargas del teléfono o en la carpeta que elijas. " +

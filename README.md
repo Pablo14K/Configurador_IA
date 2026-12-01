@@ -20,4 +20,4 @@ depuración: antes de instalar una versión nueva hay que desinstalar la anterio
 
 Cada skill del catálogo está fijada a un commit de su repositorio de origen (GitHub, GitLab, Codeberg o Hugging Face) y la
 app comprueba con sha256 cada archivo que descarga. Las skills pertenecen a sus autores y se rigen por sus licencias. La
-app lee este mismo archivo cuando se toca «Buscar catálogo nuevo».
+app lee este mismo archivo cuando se desliza hacia abajo la lista de Skills.

@@ -1,5 +1,7 @@
 package ia.configurador.app.ui
 
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
@@ -153,7 +155,10 @@ internal fun ListaSkills(
     PullToRefreshBox(
         isRefreshing = actualizando,
         onRefresh = { alActualizar?.invoke() },
-        modifier = modifier,
+        // Para TalkBack y teclado, que no pueden hacer el gesto: la misma acción en el menú de acciones.
+        modifier = if (alActualizar != null) modifier.semantics {
+            customActions = listOf(CustomAccessibilityAction("Actualizar la lista") { alActualizar(); true })
+        } else modifier,
         state = estadoTirar,
         enabled = alActualizar != null,
         indicator = {

@@ -24,7 +24,7 @@ copias del SGP y Facturacion_API: **lo que iba con GPT 6.2 Astra va con GPT 6.2 
 - **Lo delicado**: que nada de lo que genera la app rodee la seguridad de la IA; los permisos de Android (Internet **sólo**
   cuando la persona lo pide: descargar skills del catálogo de terceros (raw.githubusercontent.com, decisión del usuario del
   29/11/2026; gitlab.com, codeberg.org y huggingface.co, decisión del 01/12/2026) y actualizar la lista de skills
-  (deslizándola hacia abajo o con «Buscar catálogo nuevo»), que lee `skills/skills_terceros.json` de `main` en este mismo
+  (deslizándola hacia abajo; no hay botones para eso, decisión del 01/12/2026), que lee `skills/skills_terceros.json` de `main` en este mismo
   repositorio, que es público (01/12/2026: lo que se sube a `main` lo reciben las apps, así que el catálogo se commitea
   sólo verificado y **con `edicion` + 1** en cada publicación; si no, las apps no lo toman); ningún otro uso de red sin su decisión; almacenamiento **sólo** en Android 8 y 9 para guardar los .zip en Descargas, con
   explicación antes del pedido, decisión del 30/11/2026; si cambian los permisos, actualizar la Política de privacidad y
