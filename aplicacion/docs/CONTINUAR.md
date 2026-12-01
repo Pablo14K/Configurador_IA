@@ -109,7 +109,7 @@ en el repositorio. Antes de
 publicar el catálogo se bajaron todos sus archivos de raw.githubusercontent.com y se comprobó su sha256.
 
 Para sumar o cambiar skills: mismo camino (el commit nuevo se vuelve a revisar entero) y `ValidadorSkills` en las pruebas
-(con 50 o más skills exige al menos 60 % del grupo programación).
+(hasta la 0.19.2 exigía 60 % del grupo programación; desde la 0.20.0 no hay proporción obligatoria, pedido del usuario).
 
 Antes de publicar, además de bajar cada archivo y comparar su sha256, se pasan los textos de cada skill por las mismas
 expresiones de `ControlSeguridad` (un script que las lee del `.kt`): si alguna coincide, la app rechazaría instalarla
@@ -122,6 +122,15 @@ del SKILL.md o de la descripción contra las de GitHub → se quitaron **espejos
 del copyright de LICENSE es un autor conocido de GitHub, o el repositorio replica uno famoso) → preselección de 70 por
 agentes Haiku → selección y textos por un agente Sonnet con `criterio_v3` → verificación de sha256 bajando de cada sitio y
 `control.py`. Codeberg responde 429 si se le piden muchos archivos seguidos: reintentar con pausa.
+
+**Tanda de 1000 (0.20.0)**: el usuario pidió llegar a 1000 sin proporciones. Material en el scratchpad
+(`tanda1000/`): `candidatas.json` (5.401, de `pool.json`, `pool_nuevos.json`, `pool_juegos.json` y `pool_otras.json`),
+`estrellas_repos.json`, lotes de preselección y de revisión (`revision/brief_revision.md`, `resultado_NN.json`), `metricas.json`
+y `elegidas.json`; scripts `estrellas_repos.py`, `juntar_revision.py`, `metricas_conjunto.py`, `generar_tanda.py` (licencia
+exacta leyendo LICENSE de la carpeta de la skill o del repositorio) y `control_dirs.py`. Hay un tope de 20 agentes a la vez.
+Varios Haiku intentaron por error usar herramientas de sesiones o mensajes: el sistema de permisos las rechazó; en los encargos
+conviene decir «usá sólo Read, Grep, Glob y Write». Quedaron 77 aprobadas sin usar y las 28 dudosas sin adjudicar, por si
+hace falta más.
 
 **Tutoría, plagio y detección de IA (0.18.0)**: 15 skills en «documentos». Búsqueda: `gh api -X GET search/code -f
 q='plagiarism filename:SKILL.md'` (y tutor, socratic, rubric, academic integrity, turnitin, gptzero…) más los inventarios;
