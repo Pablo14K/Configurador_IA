@@ -45,6 +45,9 @@ LC_ALL=C.UTF-8 ./gradlew :motor:test :app:testDebugUnitTest :app:lintDebug :app:
 | 29/11/2026 | Internet sólo para descargar skills del catálogo de terceros desde raw.githubusercontent.com (commit fijo y sha256) |
 | 01/12/2026 | Uso cerrado: **sin clave de firma propia**; la versión de publicación se firma con la clave de depuración y la app se desinstala antes de cada actualización |
 | 01/12/2026 | Sin GitHub Actions (innecesario: el APK se compila acá) y **sin contacto directo** en los Términos y la Política |
+| 01/12/2026 | Skills también de GitLab, Codeberg y Hugging Face (hosts `gitlab.com`, `codeberg.org`, `huggingface.co`, commit fijo y sha256) y catálogo actualizable desde el repositorio público `pablo14k/configurador-ia-catalogo`, sólo cuando la persona toca «Buscar catálogo nuevo» |
+| 01/12/2026 | Compartir configuraciones por QR, sin Internet y sin permiso de cámara (foto con la cámara del sistema o una imagen) |
+| 01/12/2026 | «Artículo científico», «Informe técnico» y «Test» son enfoques; el tipo de documento se elige en Módulos |
 | 30/11/2026 | Permiso de almacenamiento sólo en Android 8 y 9 (`maxSdkVersion` 28) para guardar en Descargas, con explicación antes del pedido y el selector como alternativa; Ajustes › Permisos |
 | 30/11/2026 | El catálogo admite skills para que el texto no parezca de IA (evadir detectores, quitar la atribución de IA, «ghostwriting»): van en «documentos», marcadas `evadeDeteccion`, y el agente avisa al entregar que no sirven como garantía, pero las aplica |
 | 26/11/2026 | Lo avanzado va en desplegables siempre disponibles; avanzado = sólo lo técnico (umbrales, archivos, comandos, git, niveles de razonamiento); las opciones de elección son básicas salvo que sus valores sean técnicos |
@@ -121,6 +124,29 @@ Desde la 0.15.0: `ui/efectos/TransicionesTema.kt` (transiciones de pantalla y de
 `MarcaSeleccionTema` por modo), `ui/componentes/EncabezadoInmersivo.kt` (el encabezado del editor flota y se esconde al
 bajar; en la vista previa queda fijo) y `ui/componentes/BarraDesplazamientoRapido.kt` (para `ScrollState` y
 `LazyListState`). Encargos `fase9d_transiciones_tema_gemini.md` y `fase9e_inmersion_gemini.md`; `InmersionTest` los prueba.
+
+## QR, catálogo actualizable y tablet (0.16.0)
+
+- **QR**: `datos/QrPerfil.kt` (Codex) arma `CIA1:` + JSON comprimido en base64url, sin las skills de terceros, hasta 2953
+  caracteres (versión 40, corrección L); al leer, el JSON descomprimido tiene tope de 1 MB y pasa por
+  `Motor.prepararImportacion` como un archivo. **Con algunas máscaras ZXing no lee su propio QR aunque la imagen sea perfecta**
+  (los datos dibujan falsas esquinas): `imagenQr` comprueba que se lea y si no prueba las 8 máscaras; `leerTextoQr` intenta
+  además `PURE_BARCODE` (capturas) y `GlobalHistogramBinarizer`. La foto se decodifica reducida (≤ 2048 px y, si falla,
+  ≤ 4096 px) y se borra apenas se lee. Interfaz: «Compartir por QR» en el menú de cada configuración
+  (`ui/CompartirQr.kt` + `componentes/QrPerfilUi.kt` de Gemini) e «Importar desde un QR» en Inicio. `QrPerfilTest` y
+  `QrImportacionTest`.
+- **Catálogo actualizable**: `datos/CatalogoSkillsRemoto.kt` baja
+  `https://raw.githubusercontent.com/pablo14k/configurador-ia-catalogo/main/skills_terceros.json` (tope 5 MB, 1000 skills),
+  lo valida con `ValidadorSkills` y `ControlSeguridad`, y sólo lo usa si su `revisadoEl` es más nuevo que el incluido.
+  **Para publicar un catálogo nuevo**: subir ahí el mismo `skills_terceros.json` del repositorio, con `revisadoEl`
+  actualizado y verificado como siempre (sha256 y `control.py`).
+- **Fuentes**: `fuente` en cada skill (`github` por defecto, `gitlab`, `codeberg`, `huggingface`); las URL las arma
+  `UrlsSkills` y `RedSkills` sólo acepta `UrlsSkills.HOSTS`.
+- **Tablet y horizontal**: `componentes/DisenoAdaptable.kt` (Gemini): `TamanoVentana`, `anchoLegible`, `RielPrincipalVivo`
+  (en vez de la barra inferior desde 600 dp), `BarraPasosVertical` (editor desde 840 dp) y `columnasPara` (listas en 2 o 3
+  columnas). `TabletTest`.
+- **APK de publicación**: R8 + `shrinkResources`, reglas para kotlinx.serialization en `proguard-rules.pro`, firmado con la
+  clave de depuración salvo que existan las variables `FIRMA_*`.
 
 ## Términos y Política de privacidad
 
