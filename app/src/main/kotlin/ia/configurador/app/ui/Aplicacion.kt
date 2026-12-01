@@ -4,7 +4,9 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -59,6 +61,9 @@ import ia.configurador.app.estado.EditorViewModel
 import ia.configurador.app.ui.componentes.BarraPrincipalViva
 import ia.configurador.app.ui.componentes.Bienvenida
 import ia.configurador.app.ui.componentes.EstadoVacio
+import ia.configurador.app.ui.componentes.RielPrincipalVivo
+import ia.configurador.app.ui.componentes.TamanoVentana
+import ia.configurador.app.ui.componentes.rememberTamanoVentana
 import ia.configurador.app.ui.editor.PantallaEditor
 import ia.configurador.app.ui.efectos.FondoVivo
 import ia.configurador.app.ui.efectos.IndicadorCarga
@@ -121,7 +126,10 @@ internal fun Aplicacion(contenedor: Contenedor, version: String) {
                     IndicadorCarga()
                 }
             }
-            !valores.bienvenidaVista -> Bienvenida(onTerminar = ajustes::terminarBienvenida)
+            !valores.bienvenidaVista -> Bienvenida(
+                temaActual = valores.temaVisual, alElegirTema = ajustes::cambiarTemaVisual,
+                onTerminar = ajustes::terminarBienvenida,
+            )
             valores.versionLegalAceptada < VERSION_LEGAL -> {
                 val contexto = LocalContext.current
                 PantallaAceptacion(onAceptar = ajustes::aceptarDocumentosLegales, onSalir = { contexto.actividad()?.finish() })
@@ -207,6 +215,9 @@ private fun Navegacion(
     }
 
     val animar = LocalEstiloVisual.current.animaciones
+    val tamanoVentana = rememberTamanoVentana()
+    val seccionElegida = SeccionPrincipal.entries.find { seccion -> destino?.hasRoute(seccion.ruta::class) == true }
+        ?: SeccionPrincipal.INICIO
     val visual = LocalEstiloVisual.current.visual
     val avisoSkills = remember(valores.avisoInternetSkills, ajustes) {
         PreferenciaAvisoSkills(valores.avisoInternetSkills) { ajustes.cambiarAvisoInternetSkills(false) }
@@ -218,15 +229,15 @@ private fun Navegacion(
         Scaffold(
             containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
             bottomBar = {
-                if (!pantallaCompleta) {
-                    val elegida = SeccionPrincipal.entries.find { seccion ->
-                        destino?.hasRoute(seccion.ruta::class) == true
-                    } ?: SeccionPrincipal.INICIO
-                    BarraPrincipalViva(elegida, ::cambiarSeccion)
-                }
+                // En teléfono vertical, barra inferior; en tablet u horizontal, el riel lateral (más abajo).
+                if (!pantallaCompleta && tamanoVentana == TamanoVentana.COMPACTO) BarraPrincipalViva(seccionElegida, ::cambiarSeccion)
             },
             snackbarHost = { if (!pantallaCompleta) SnackbarHost(mensajes) },
         ) { relleno ->
+          Row(Modifier.fillMaxSize()) {
+            if (!pantallaCompleta && tamanoVentana != TamanoVentana.COMPACTO) {
+                RielPrincipalVivo(seccionElegida, ::cambiarSeccion, Modifier.fillMaxHeight())
+            }
             NavHost(
                 navController = navegacion,
                 startDestination = Inicio,
@@ -235,7 +246,7 @@ private fun Navegacion(
                 exitTransition = { if (animar) salidaPantalla(visual) else ExitTransition.None },
                 popEnterTransition = { if (animar) entradaAlVolver(visual) else EnterTransition.None },
                 popExitTransition = { if (animar) salidaAlVolver(visual) else ExitTransition.None },
-                modifier = Modifier.fillMaxSize().padding(relleno).consumeWindowInsets(relleno),
+                modifier = Modifier.weight(1f).fillMaxHeight().padding(relleno).consumeWindowInsets(relleno),
             ) {
                 composable<Inicio> { PantallaInicio(bibliotecaActual, accionesActuales) { cambiarSeccion(SeccionPrincipal.PLANTILLAS) } }
                 composable<Biblioteca> { PantallaBiblioteca(bibliotecaActual, accionesActuales) }
@@ -275,6 +286,7 @@ private fun Navegacion(
                     )
                 }
             }
+          }
         }
     }
 }

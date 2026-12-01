@@ -1,5 +1,10 @@
 package ia.configurador.app.ui
 
+import ia.configurador.app.ui.componentes.HojaLeerQr
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.outlined.QrCode2
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.LinearEasing
@@ -79,6 +84,7 @@ import ia.configurador.app.estado.BibliotecaViewModel
 import ia.configurador.app.estado.EstadoBiblioteca
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.componentes.Formas
+import ia.configurador.app.ui.componentes.anchoLegible
 import ia.configurador.app.ui.efectos.PulsoVivo
 import ia.configurador.app.ui.efectos.TextoVivo
 import ia.configurador.app.ui.efectos.aparecer
@@ -86,6 +92,7 @@ import ia.configurador.app.ui.efectos.rebote
 import ia.configurador.app.ui.tema.LocalEstiloVisual
 import ia.configurador.app.ui.tema.TemaConfigurador
 import ia.configurador.motor.importacion.ResultadoImportacion
+import java.io.File
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -105,13 +112,35 @@ fun PantallaInicio(viewModel: BibliotecaViewModel, acciones: AccionesBiblioteca,
             acciones.abrir(it)
         }
     }
+    var leyendoQr by rememberSaveable { mutableStateOf(false) }
+    val carpetaFotos = File(LocalContext.current.cacheDir, "qr")
+    val lector = rememberLectorQr(
+        alLeer = { uri ->
+            viewModel.importarDesdeQr(resolver, uri) { carpetaFotos.listFiles().orEmpty().forEach { it.delete() } }
+        },
+        alFallar = viewModel::informarErrorQr,
+    )
+    // Leído el QR, la hoja se cierra y queda el diálogo con lo que cambiará al importar.
+    LaunchedEffect(estado.problemasImportacion) {
+        if (estado.problemasImportacion.isNotEmpty()) leyendoQr = false
+    }
     ContenidoInicio(
         estado, acciones, onPlantillas,
         onImportar = { selector.launch(arrayOf("*/*")) },
         onCerrarProblemas = viewModel::cerrarProblemasImportacion,
         onImportarCompatible = viewModel::importarCompatible,
         titulosSeccion = viewModel.catalogo.secciones.associate { it.id to it.titulo },
+        onImportarQr = { viewModel.cerrarErrorQr(); leyendoQr = true },
     )
+    if (leyendoQr) {
+        HojaLeerQr(
+            leyendo = estado.importando,
+            error = estado.errorQr,
+            alTomarFoto = { viewModel.cerrarErrorQr(); lector.tomarFoto() },
+            alElegirImagen = { viewModel.cerrarErrorQr(); lector.elegirImagen() },
+            alCerrar = { leyendoQr = false; viewModel.cerrarErrorQr() },
+        )
+    }
 }
 
 @Composable
@@ -123,13 +152,15 @@ fun ContenidoInicio(
     onCerrarProblemas: () -> Unit = {},
     onImportarCompatible: () -> Unit = {},
     titulosSeccion: Map<String, String> = emptyMap(),
+    onImportarQr: () -> Unit = {},
 ) {
     val interaccionNueva = remember { MutableInteractionSource() }
     val interaccionPlantillas = remember { MutableInteractionSource() }
     val interaccionImportar = remember { MutableInteractionSource() }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        // En tablet u horizontal, el contenido queda centrado con un ancho cómodo de leer.
+        modifier = Modifier.fillMaxSize().anchoLegible(),
         contentPadding = PaddingValues(Espacio.md),
         verticalArrangement = Arrangement.spacedBy(Espacio.md),
     ) {
@@ -193,6 +224,24 @@ fun ContenidoInicio(
                 )
                 Spacer(Modifier.width(Espacio.sm))
                 Text(if (estado.importando) "Importando…" else "Importar")
+            }
+        }
+        item {
+            TextButton(
+                onClick = onImportarQr,
+                enabled = !estado.importando && !estado.exportandoCopia,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = Espacio.toqueMinimo)
+                    .aparecer(2),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.QrCode2,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(Espacio.sm))
+                Text("Importar desde un QR")
             }
         }
         if (estado.perfiles.isNotEmpty()) {

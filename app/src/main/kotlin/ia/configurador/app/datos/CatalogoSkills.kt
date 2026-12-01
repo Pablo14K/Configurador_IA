@@ -1,8 +1,6 @@
 package ia.configurador.app.datos
 
 import ia.configurador.motor.Motor
-import ia.configurador.motor.catalogo.CargadorSkills
-import ia.configurador.motor.catalogo.ValidadorSkills
 import ia.configurador.motor.generadores.ArchivoGenerado
 import ia.configurador.motor.generadores.Slug
 import ia.configurador.motor.generadores.TipoArchivo
@@ -11,6 +9,7 @@ import ia.configurador.motor.importacion.LimitesSkills
 import ia.configurador.motor.importacion.SkillLeida
 import ia.configurador.motor.importacion.UrlsSkills
 import ia.configurador.motor.importacion.nombreSkillDisponible
+import ia.configurador.motor.importacion.origenCatalogo
 import ia.configurador.motor.modelo.CatalogoSkills
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.SkillCatalogada
@@ -20,10 +19,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-
-internal val catalogoSkillsLocal: Result<CatalogoSkills> by lazy {
-    runCatching { CargadorSkills.incluido().also { check(ValidadorSkills.validar(it).isEmpty()) } }
-}
 
 private val marcas = Regex("\\p{M}+")
 private fun normalizarBusqueda(texto: String): String =
@@ -99,8 +94,9 @@ internal fun nombreSkillCatalogoDisponible(base: String, ocupados: Set<String>):
 internal fun SkillCatalogada.estaAgregada(perfil: Perfil): Boolean {
     val nombre = Slug.de(id)
     val prefijo = nombre + SEPARADOR_CATALOGO
+    val origen = origenCatalogo()
     return perfil.skillsTerceros.any {
-        it.origen == "Catálogo · $repositorio" && (it.nombre == nombre ||
+        it.origen == origen && (it.nombre == nombre ||
             (it.nombre.startsWith(prefijo) && (it.nombre.removePrefix(prefijo).toIntOrNull() ?: 0) >= 2))
     }
 }

@@ -9,8 +9,8 @@ package ia.configurador.app.ui.legal
  * catálogo de skills, copias de seguridad desactivadas). Si eso cambia, hay que actualizarlos.
  */
 
-internal const val VERSION_LEGAL = 2
-internal const val FECHA_LEGAL = "30 de noviembre de 2026"
+internal const val VERSION_LEGAL = 3
+internal const val FECHA_LEGAL = "1 de diciembre de 2026"
 
 enum class DocumentoLegal(val titulo: String, val resumen: String) {
     TERMINOS(
@@ -89,10 +89,15 @@ private val TERMINOS = listOf(
             "terminan en archivos de texto que pueden leer otras personas, programas o agentes de IA.",
     )),
     SeccionLegal("Skills de terceros", listOf(
-        "El catálogo «Skills de terceros» muestra skills públicas creadas por otras personas y publicadas en GitHub. " +
+        "El catálogo «Skills de terceros» muestra skills públicas creadas por otras personas y publicadas en GitHub, " +
+            "GitLab, Codeberg o Hugging Face. " +
             "Pertenecen a sus autores y se rigen por sus propias licencias (MIT, Apache-2.0, Creative Commons y otras).",
         "• Algunas licencias sólo permiten el uso no comercial. Revisa la licencia de cada skill en su repositorio (botón " +
-            "«Ver en GitHub») antes de usarla en un proyecto comercial.",
+            "«Ver en GitHub», «Ver en GitLab», «Ver en Codeberg» o «Ver en Hugging Face») antes de usarla en un proyecto " +
+            "comercial.",
+        "• El catálogo viene incluido en la app y puede renovarse desde «Buscar catálogo nuevo»: la app baja la lista " +
+            "publicada por el autor de la app, le aplica las mismas comprobaciones que al catálogo incluido y, si no las " +
+            "pasa, la descarta. Puedes volver al catálogo incluido cuando quieras.",
         "• Cada skill se revisó por seguridad antes de incluirla y quedó fijada a una versión concreta (un commit). La app " +
             "comprueba con sha256 que cada archivo descargado sea exactamente el revisado y, si no coincide, no lo instala.",
         "• Esa revisión reduce riesgos, pero no es una garantía: las skills se ofrecen tal como las publicaron sus autores.",
@@ -139,8 +144,9 @@ private val PRIVACIDAD = listOf(
         "• Configurador IA no tiene cuentas: no te pide nombre, correo ni teléfono.",
         "• No incluye publicidad, analíticas ni rastreadores, y no registra cómo usas la app.",
         "• Lo que escribes y lo que generas queda guardado en tu teléfono.",
-        "• La app sólo se conecta a Internet cuando descargas o agregas una skill del catálogo, y sólo para bajar los " +
-            "archivos de esa skill desde GitHub.",
+        "• La app sólo se conecta a Internet cuando tú lo pides: al descargar o agregar una skill del catálogo, para " +
+            "bajar los archivos de esa skill desde el sitio donde está publicada, o al tocar «Buscar catálogo nuevo».",
+        "• Compartir por QR no usa Internet: el código se arma y se lee en el teléfono.",
         "• La app no vende, no comparte y no envía a nadie tus datos.",
     )),
     SeccionLegal("Qué datos guarda la app y dónde", listOf(
@@ -148,6 +154,7 @@ private val PRIVACIDAD = listOf(
         "• Tus configuraciones: nombre, descripción, IA elegida, objetivos, opciones, reglas propias, datos del proyecto, " +
             "herramientas, delegación y demás ajustes de cada una.",
         "• Las skills que subes o agregas desde el catálogo, con sus archivos.",
+        "• El catálogo de skills nuevo, si buscaste uno; se borra con «Volver al catálogo incluido».",
         "• Tus modelos propios: los nombres de modelos y niveles de razonamiento que agregues.",
         "• Tus preferencias: tema, color dinámico, modo avanzado, si ya viste la bienvenida, el aviso de Internet, tus " +
             "skills favoritas y la versión y la fecha en que aceptaste estos documentos.",
@@ -158,13 +165,17 @@ private val PRIVACIDAD = listOf(
     SeccionLegal("Conexiones a Internet", listOf(
         "La app pide el permiso de Internet sólo para el catálogo «Skills de terceros». Ver la lista de skills no usa " +
             "Internet: el catálogo viene incluido en la app.",
-        "• Cuando tocas «Descargar» o «Agregar» en una skill, la app se conecta por HTTPS únicamente a " +
-            "raw.githubusercontent.com, un servicio de GitHub, y pide los archivos de esa skill en la versión revisada.",
-        "• En esa conexión no se envía nada de lo que escribiste ni datos de tus configuraciones.",
-        "• Como en cualquier conexión a Internet, GitHub recibe datos técnicos inevitables, como la dirección IP de tu " +
-            "conexión y la hora del pedido. Su tratamiento se rige por la Declaración de privacidad de GitHub.",
-        "• El botón «Ver en GitHub» abre la página de la skill en tu navegador; desde ahí rigen las políticas del " +
-            "navegador y de GitHub.",
+        "• Cuando tocas «Descargar» o «Agregar» en una skill, la app se conecta por HTTPS sólo al sitio donde está " +
+            "publicada y pide los archivos de esa skill en la versión revisada: raw.githubusercontent.com (GitHub), " +
+            "gitlab.com (GitLab), codeberg.org (Codeberg) o huggingface.co (Hugging Face).",
+        "• Cuando tocas «Buscar catálogo nuevo», la app se conecta por HTTPS a raw.githubusercontent.com y baja la lista " +
+            "de skills publicada por el autor de la app. No se conecta sola ni busca actualizaciones en segundo plano.",
+        "• En esas conexiones no se envía nada de lo que escribiste ni datos de tus configuraciones.",
+        "• Como en cualquier conexión a Internet, el sitio recibe datos técnicos inevitables, como la dirección IP de tu " +
+            "conexión y la hora del pedido. Su tratamiento se rige por la política de privacidad de ese sitio (GitHub, " +
+            "GitLab, Codeberg o Hugging Face).",
+        "• El botón «Ver en …» abre la página de la skill en tu navegador; desde ahí rigen las políticas del navegador y " +
+            "de ese sitio.",
         "• La app rechaza las conexiones sin cifrar y las redirecciones a otros sitios.",
         "• Antes de cada descarga, la app te avisa que necesita Internet. Puedes apagar ese aviso en Ajustes.",
     )),
@@ -174,16 +185,21 @@ private val PRIVACIDAD = listOf(
         "• Cuando compartes, Android te muestra sus opciones y el archivo va a la app que elijas (correo, mensajería, " +
             "nube). Desde ese momento rige la política de privacidad de esa app.",
         "• Cuando importas una configuración, una guía o una skill, la app lee en el teléfono sólo el archivo que elegiste.",
+        "• Compartir por QR: el código lleva tu configuración (sin las skills de terceros) y lo puede leer cualquiera que " +
+            "lo vea o lo fotografíe. Muéstralo sólo a quien quieras.",
+        "• Importar desde un QR: tomas la foto con la app de cámara del teléfono o eliges una imagen. La app lee sólo esa " +
+            "imagen, no la guarda en tu galería y borra la foto tomada apenas termina de leerla.",
     )),
     SeccionLegal("Permisos", listOf(
-        "• Internet: sólo para descargar skills del catálogo, como se explica arriba. Android lo concede al instalar la " +
-            "app.",
+        "• Internet: sólo para descargar skills del catálogo y buscar un catálogo nuevo, como se explica arriba. Android " +
+            "lo concede al instalar la app.",
         "• Almacenamiento, sólo en Android 8 y 9: para guardar los .zip directamente en la carpeta Descargas. La app lo " +
             "pide con una explicación la primera vez que descargas algo; si no lo concedes, te deja elegir dónde guardar " +
             "cada archivo. En Android 10 o más nuevo no se pide, porque Android permite guardar en Descargas sin ese " +
             "permiso.",
         "• La app no pide acceso a tu ubicación, contactos, cámara, micrófono, fotos, calendario ni al resto de tus " +
-            "archivos. Para abrir un archivo usa el selector de Android, donde tú eliges qué archivo.",
+            "archivos. Para abrir un archivo o una imagen usa el selector de Android, donde tú eliges cuál; para leer un QR " +
+            "con una foto usa la app de cámara del teléfono, sin darle a Configurador IA permiso de cámara.",
         "• Puedes revisar los permisos en Ajustes › Permisos y cambiarlos en los ajustes de Android.",
     )),
     SeccionLegal("Copias de seguridad", listOf(

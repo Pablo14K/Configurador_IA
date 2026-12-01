@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -63,6 +64,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -78,12 +80,16 @@ import ia.configurador.app.ui.Interruptor
 import ia.configurador.app.ui.componentes.BannerAviso
 import ia.configurador.app.ui.componentes.BarraDesplazamientoRapido
 import ia.configurador.app.ui.componentes.BarraPasos
+import ia.configurador.app.ui.componentes.BarraPasosVertical
 import ia.configurador.app.ui.componentes.ChipContadorAvisos
 import ia.configurador.app.ui.componentes.EncabezadoInmersivo
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.componentes.EspacioEncabezado
+import ia.configurador.app.ui.componentes.TamanoVentana
+import ia.configurador.app.ui.componentes.anchoLegible
 import ia.configurador.app.ui.componentes.pasosAsistentePredeterminados
 import ia.configurador.app.ui.componentes.rememberEstadoEncabezadoInmersivo
+import ia.configurador.app.ui.componentes.rememberTamanoVentana
 import ia.configurador.app.ui.efectos.BarraCargaViva
 import ia.configurador.app.ui.efectos.CambioDePaso
 import ia.configurador.app.ui.efectos.IndicadorCarga
@@ -347,6 +353,8 @@ fun ContenidoEditor(
     }
 
     val encabezado = rememberEstadoEncabezadoInmersivo()
+    // Tablet u horizontal amplio: los pasos van en una columna a la izquierda (diseño adaptable, pedido del usuario).
+    val pasosAlCostado = rememberTamanoVentana() == TamanoVentana.EXPANDIDO
     LaunchedEffect(estado.paso) { encabezado.mostrar() }
     Scaffold(
         containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
@@ -378,7 +386,17 @@ fun ContenidoEditor(
             Modifier.fillMaxSize().padding(bottom = relleno.calculateBottomPadding())
                 .then(if (estado.paso != 4) Modifier.nestedScroll(encabezado.conexion) else Modifier),
         ) {
-            Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxSize()) {
+            if (pasosAlCostado && perfil != null) {
+                Column(Modifier.width(260.dp).fillMaxHeight()) {
+                    EspacioEncabezado(encabezado)
+                    BarraPasosVertical(
+                        pasosAsistentePredeterminados((0 until estado.paso).toSet()), estado.paso, acciones.irAlPaso,
+                        Modifier.padding(horizontal = Espacio.sm),
+                    )
+                }
+            }
+            Column(Modifier.weight(1f).fillMaxSize()) {
                 when {
                     estado.errorCarga != null -> {
                         EspacioEncabezado(encabezado)
@@ -423,7 +441,7 @@ fun ContenidoEditor(
                                         EspacioEncabezado(encabezado)
                                         banners()
                                         Column(
-                                            Modifier.padding(Espacio.md),
+                                            Modifier.anchoLegible().padding(Espacio.md),
                                             verticalArrangement = Arrangement.spacedBy(Espacio.md),
                                         ) {
                                             when (paso) {
@@ -442,6 +460,7 @@ fun ContenidoEditor(
                         }
                     }
                 }
+            }
             }
             EncabezadoInmersivo(encabezado) {
                     TopAppBar(
@@ -498,7 +517,9 @@ fun ContenidoEditor(
                             )
                             TextButton(onClick = { acciones.irAlPaso(4) }) { Text("Vista previa") }
                         }
-                        BarraPasos(pasosAsistentePredeterminados((0 until estado.paso).toSet()), estado.paso, acciones.irAlPaso)
+                        if (!pasosAlCostado) {
+                            BarraPasos(pasosAsistentePredeterminados((0 until estado.paso).toSet()), estado.paso, acciones.irAlPaso)
+                        }
                     }
             }
         }

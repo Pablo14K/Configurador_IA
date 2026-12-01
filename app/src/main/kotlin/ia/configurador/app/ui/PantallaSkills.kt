@@ -29,21 +29,32 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import ia.configurador.app.datos.CatalogoSkillsActivo
 import ia.configurador.app.datos.FalloDescargaSkill
 import ia.configurador.app.datos.ImportacionInvalida
 import ia.configurador.app.datos.PerfilDanado
 import ia.configurador.app.datos.RedSkills
 import ia.configurador.app.datos.RedSkillsGitHub
 import ia.configurador.app.datos.RepositorioPerfiles
+import ia.configurador.app.datos.ResultadoCatalogo
 import ia.configurador.app.datos.SinConexionSkill
+import ia.configurador.app.datos.buscarCatalogoNuevo
 import ia.configurador.app.datos.catalogoSkillsLocal
 import ia.configurador.app.datos.estaAgregada
+import ia.configurador.app.datos.volverAlCatalogoIncluido
 import ia.configurador.app.datos.zipSkill
 import ia.configurador.app.ui.componentes.Espacio
+import ia.configurador.app.ui.componentes.nombreFuente
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.SkillCatalogada
 import java.io.IOException
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -57,14 +68,23 @@ internal fun PantallaSkills(
     mensajes: SnackbarHostState,
     red: RedSkills = RedSkillsGitHub,
 ) {
-    val catalogo by recordarCatalogoSkills()
+    val carpetaCatalogo = recordarCarpetaCatalogoSkills()
+    var revisionCatalogo by remember { mutableStateOf(0) }
+    val catalogoActivo by recordarCatalogoSkillsActivo(carpetaCatalogo, revisionCatalogo)
+    val catalogo = catalogoActivo?.map { it.catalogo }
     val carga = remember(red) { CargaSkill(red) }
     val contexto = LocalContext.current
     val alcance = rememberCoroutineScope()
     val pedirAviso = recordarAvisoDescargaSkill()
+    val pedirAvisoCatalogo = recordarAvisoDescargaSkill(
+        "Para buscar un catálogo nuevo, la app se conecta a GitHub, descarga el catálogo y lo valida antes de guardarlo.",
+        "Buscar catálogo nuevo",
+    )
     var perfilEnCurso by remember { mutableStateOf(false) }
     var idParaAgregar by rememberSaveable { mutableStateOf<String?>(null) }
     var sinConexion by remember { mutableStateOf<ReintentoSkill?>(null) }
+    var catalogoSinConexion by remember { mutableStateOf(false) }
+    var comprobandoCatalogo by remember { mutableStateOf(false) }
 
     fun avisar(texto: String) {
         alcance.launch { mensajes.showSnackbar(texto, duration = SnackbarDuration.Long) }
@@ -74,7 +94,7 @@ internal fun PantallaSkills(
         mensajes,
         errorSelector = "Android no pudo abrir el selector de archivos. Vuelve a intentar la descarga.",
     ) { id ->
-        val datos = catalogo ?: withContext(Dispatchers.IO) { catalogoSkillsLocal }
+        val datos = catalogo ?: withContext(Dispatchers.IO) { catalogoSkillsLocal(carpetaCatalogo).map { it.catalogo } }
         val skill = datos.getOrNull()?.skills?.firstOrNull { it.id == id }
             ?: throw DescargaNoDisponible("Vuelve a la lista de skills e inicia la descarga otra vez.")
         try {
@@ -87,7 +107,46 @@ internal fun PantallaSkills(
         }
     }
 
-    val ocupada = descarga.ocupada || perfilEnCurso
+    val ocupada = descarga.ocupada || perfilEnCurso || comprobandoCatalogo
+
+    fun buscarCatalogo() {
+        val actual = catalogo?.getOrNull() ?: return
+        if (ocupada) return
+        comprobandoCatalogo = true
+        alcance.launch {
+            try {
+                when (val resultado = buscarCatalogoNuevo(red, actual, carpetaCatalogo)) {
+                    is ResultadoCatalogo.Actualizado -> {
+                        revisionCatalogo++
+                        avisar("Catálogo actualizado: ${resultado.cantidad} skills, del ${fechaCatalogo(resultado.revisadoEl)}")
+                    }
+                    is ResultadoCatalogo.YaEsElUltimo -> avisar("Ya tienes el catálogo más nuevo")
+                    ResultadoCatalogo.SinConexion -> catalogoSinConexion = true
+                    is ResultadoCatalogo.Invalido -> avisar(resultado.motivo)
+                }
+            } finally {
+                comprobandoCatalogo = false
+            }
+        }
+    }
+
+    fun volverAlIncluido() {
+        if (ocupada) return
+        comprobandoCatalogo = true
+        alcance.launch {
+            try {
+                withContext(Dispatchers.IO) { volverAlCatalogoIncluido(carpetaCatalogo) }
+                revisionCatalogo++
+                avisar("Se restauró el catálogo incluido.")
+            } catch (_: IOException) {
+                avisar("No se pudo restaurar el catálogo incluido. Vuelve a intentarlo.")
+            } catch (_: SecurityException) {
+                avisar("Android no permitió restaurar el catálogo incluido. Vuelve a intentarlo.")
+            } finally {
+                comprobandoCatalogo = false
+            }
+        }
+    }
 
     fun agregarA(perfil: Perfil, skill: SkillCatalogada) {
         if (ocupada) return
@@ -116,18 +175,26 @@ internal fun PantallaSkills(
 
     Column(Modifier.fillMaxSize()) {
         ProgresoDescargaSkill(carga) { avisar("Descarga cancelada.") }
-        ListaSkills(catalogo, Modifier.weight(1f)) { skill ->
+        ListaSkills(catalogo, Modifier.weight(1f), resumen = {
+            catalogoActivo?.getOrNull()?.let { activo ->
+                ResumenCatalogoSkills(
+                    activo, habilitado = !ocupada, comprobando = comprobandoCatalogo,
+                    buscar = { pedirAvisoCatalogo(::buscarCatalogo) }, restaurar = ::volverAlIncluido,
+                )
+            }
+        }) { skill ->
             AccionesTarjetaSkill(
+                fuente = skill.nombreFuente,
                 habilitadas = !ocupada,
                 descargar = { pedirAviso(skill, false) { descarga.iniciar(skill.id) } },
                 agregar = { pedirAviso(skill, true) { idParaAgregar = skill.id } },
-                verEnGitHub = {
+                verEnFuente = {
                     try {
                         contexto.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(skill.enlace)))
                     } catch (_: ActivityNotFoundException) {
-                        avisar("No se pudo abrir GitHub. Instala un navegador y vuelve a intentarlo.")
+                        avisar("No se pudo abrir ${skill.nombreFuente}. Instala un navegador y vuelve a intentarlo.")
                     } catch (_: SecurityException) {
-                        avisar("Android no permitió abrir GitHub. Abre el repositorio desde tu navegador.")
+                        avisar("Android no permitió abrir ${skill.nombreFuente}. Abre el repositorio desde tu navegador.")
                     }
                 },
             )
@@ -147,15 +214,62 @@ internal fun PantallaSkills(
             if (perfil == null) descarga.iniciar(reintento.skill.id) else agregarA(perfil, reintento.skill)
         })
     }
+    if (catalogoSinConexion) {
+        DialogoSinConexionConTexto(
+            "No se puede buscar un catálogo nuevo porque el teléfono no tiene conexión.",
+            cerrar = { catalogoSinConexion = false },
+            reintentar = {
+                catalogoSinConexion = false
+                buscarCatalogo()
+            },
+        )
+    }
+}
+
+private val formatoFechaCatalogo = DateTimeFormatter.ofPattern("dd/MM/uuuu")
+
+private fun fechaCatalogo(fecha: String): String = try {
+    LocalDate.parse(fecha).format(formatoFechaCatalogo)
+} catch (_: DateTimeParseException) {
+    fecha
+}
+
+@Composable
+private fun ResumenCatalogoSkills(
+    activo: CatalogoSkillsActivo,
+    habilitado: Boolean,
+    comprobando: Boolean,
+    buscar: () -> Unit,
+    restaurar: () -> Unit,
+) {
+    Column {
+        Text(
+            "Catálogo del ${fechaCatalogo(activo.catalogo.revisadoEl)} · ${activo.catalogo.skills.size} skills",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Espacio.sm)) {
+            TextButton(onClick = buscar, enabled = habilitado) { Text("Buscar catálogo nuevo") }
+            if (activo.descargado) {
+                TextButton(onClick = restaurar, enabled = habilitado) { Text("Volver al catálogo incluido") }
+            }
+        }
+        if (comprobando) {
+            Text(
+                "Actualizando el catálogo…", Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
 }
 
 @Composable
 private fun AccionesTarjetaSkill(
-    habilitadas: Boolean, descargar: () -> Unit, agregar: () -> Unit, verEnGitHub: () -> Unit,
+    fuente: String, habilitadas: Boolean, descargar: () -> Unit, agregar: () -> Unit, verEnFuente: () -> Unit,
 ) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Espacio.sm)) {
         Button(onClick = descargar, enabled = habilitadas) { Text("Descargar") }
-        TextButton(onClick = verEnGitHub) { Text("Ver en GitHub") }
+        TextButton(onClick = verEnFuente) { Text("Ver en $fuente") }
     }
     FilledTonalButton(onClick = agregar, enabled = habilitadas) { Text("Agregar a una configuración") }
 }

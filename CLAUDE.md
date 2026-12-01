@@ -19,10 +19,13 @@ copias del SGP y Facturacion_API: **lo que iba con GPT 6.2 Astra va con GPT 6.2 
 - **Estructura** (a medida que exista): `motor/` (Kotlin puro: catálogo, reglas, generadores, zip; se prueba en la JVM),
   `app/` (interfaz Compose), `docs/`.
 - **Lo delicado**: que nada de lo que genera la app rodee la seguridad de la IA; los permisos de Android (Internet **sólo**
-  para descargar skills del catálogo de terceros desde raw.githubusercontent.com, decisión del usuario del 29/11/2026;
-  ningún otro uso de red sin su decisión; almacenamiento **sólo** en Android 8 y 9 para guardar los .zip en Descargas, con
+  cuando la persona lo pide: descargar skills del catálogo de terceros (raw.githubusercontent.com, decisión del usuario del
+  29/11/2026; gitlab.com, codeberg.org y huggingface.co, decisión del 01/12/2026) y «Buscar catálogo nuevo» desde el repositorio
+  público `pablo14k/configurador-ia-catalogo` (01/12/2026); ningún otro uso de red sin su decisión; almacenamiento **sólo** en Android 8 y 9 para guardar los .zip en Descargas, con
   explicación antes del pedido, decisión del 30/11/2026; si cambian los permisos, actualizar la Política de privacidad y
-  subir `VERSION_LEGAL`); las skills del catálogo, fijadas a un commit revisado y verificadas por sha256;
+  subir `VERSION_LEGAL`); las skills del catálogo, fijadas a un commit revisado y verificadas por sha256 (también las del catálogo descargado,
+  que pasa por el mismo validador y el mismo control de seguridad); el QR, que lleva la configuración sin las skills de
+  terceros y se lee sin permiso de cámara;
   la firma del APK y sus claves (nunca en el repositorio); la privacidad de los perfiles.
 - **Versión**: `versionName` semántico en `app/build.gradle.kts`; una fila por entrega en `HISTORIAL.md`.
 - **Entrega**: qué se hizo, qué se delegó, hallazgos de la revisión y, cuando hay APK nuevo, dónde descargarlo.

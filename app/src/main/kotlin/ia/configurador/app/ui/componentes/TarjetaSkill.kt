@@ -21,6 +21,14 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import ia.configurador.motor.modelo.SkillCatalogada
 
+internal val SkillCatalogada.nombreFuente: String
+    get() = when (fuente) {
+        "gitlab" -> "GitLab"
+        "codeberg" -> "Codeberg"
+        "huggingface" -> "Hugging Face"
+        else -> "GitHub"
+    }
+
 /**
  * Tarjeta del catálogo (pedido del usuario): título con la estrella de favoritos, descripción y «Categoría: …».
  * Lo demás va en el aviso de descarga.

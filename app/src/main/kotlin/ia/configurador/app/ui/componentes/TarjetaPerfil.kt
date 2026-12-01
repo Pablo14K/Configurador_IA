@@ -21,6 +21,7 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.QrCode2
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.Tune
@@ -74,6 +75,7 @@ fun TarjetaPerfil(
     onRenombrar: () -> Unit,
     onBorrar: () -> Unit,
     modifier: Modifier = Modifier,
+    onCompartirQr: (() -> Unit)? = null,
 ) {
     var menuAbierto by remember { mutableStateOf(false) }
     val interaccion = remember { MutableInteractionSource() }
@@ -226,6 +228,21 @@ fun TarjetaPerfil(
                                 onDescargar()
                             },
                         )
+                        if (onCompartirQr != null) {
+                            DropdownMenuItem(
+                                text = { Text("Compartir por QR") },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Outlined.QrCode2,
+                                        contentDescription = null,
+                                    )
+                                },
+                                onClick = {
+                                    menuAbierto = false
+                                    onCompartirQr()
+                                },
+                            )
+                        }
                         DropdownMenuItem(
                             text = { Text("Renombrar") },
                             leadingIcon = {

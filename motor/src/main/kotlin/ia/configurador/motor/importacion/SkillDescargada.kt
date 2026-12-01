@@ -11,6 +11,10 @@ import ia.configurador.motor.reglas.CategoriaAviso
 import ia.configurador.motor.reglas.Gravedad
 import java.security.MessageDigest
 
+/** Conserva el origen de las skills de GitHub que ya están guardadas en perfiles. */
+fun SkillCatalogada.origenCatalogo(): String =
+    if (fuente == "github") "Catálogo · $repositorio" else "Catálogo · $fuente/$repositorio"
+
 internal fun leerSkillDescargada(skill: SkillCatalogada, archivos: Map<String, ByteArray>): LecturaSkills {
     fun error(titulo: String, motivo: String, categoria: CategoriaAviso = CategoriaAviso.ARCHIVO) =
         LecturaSkills(emptyList(), emptyList(), listOf(Aviso(
@@ -46,7 +50,7 @@ internal fun leerSkillDescargada(skill: SkillCatalogada, archivos: Map<String, B
 
     val scripts = contarScriptsSkill(verificados)
     val traeScripts = skill.traeScripts || scripts > 0
-    val leida = SkillTercero(nombre, skill.descripcion, "Catálogo · ${skill.repositorio}",
+    val leida = SkillTercero(nombre, skill.descripcion, skill.origenCatalogo(),
         verificados.keys.toList(), traeScripts = traeScripts, evadeDeteccion = skill.evadeDeteccion)
     return LecturaSkills(listOf(SkillLeida(leida, verificados)), emptyList(),
         if (traeScripts) listOf(avisoScriptsSkill(nombre, scripts)) else emptyList())

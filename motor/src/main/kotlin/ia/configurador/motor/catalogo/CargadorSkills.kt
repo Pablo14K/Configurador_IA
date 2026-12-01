@@ -2,6 +2,7 @@ package ia.configurador.motor.catalogo
 
 import ia.configurador.motor.generadores.Slug
 import ia.configurador.motor.generadores.rutaRelativa
+import ia.configurador.motor.importacion.FuenteSkill
 import ia.configurador.motor.importacion.LimitesSkills
 import ia.configurador.motor.importacion.nombreSkillValido
 import ia.configurador.motor.importacion.rutaSkill
@@ -12,20 +13,38 @@ import ia.configurador.motor.modelo.SkillCatalogada
 import java.net.URI
 
 object CargadorSkills {
+    fun desdeJson(texto: String): CatalogoSkills = jsonMotor.decodeFromString<CatalogoSkills>(texto)
+
     fun incluido(): CatalogoSkills {
         val recurso = checkNotNull(javaClass.getResourceAsStream("/catalogo/skills_terceros.json")) {
             "No se encontró el catálogo de skills."
         }
-        return recurso.bufferedReader(Charsets.UTF_8).use { jsonMotor.decodeFromString<CatalogoSkills>(it.readText()) }
+        return recurso.bufferedReader(Charsets.UTF_8).use { desdeJson(it.readText()) }
     }
 }
 
 private val repositorioGitHub = Regex("[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+")
-internal val commitGitHub = Regex("[A-Fa-f0-9]{40}")
+private val segmentoGitLab = Regex("[A-Za-z0-9._-]+")
+private val repositorioCodeberg = Regex("[A-Za-z0-9._-]+/[A-Za-z0-9._-]+")
+private val repositorioHuggingFace = Regex("(?:datasets/|spaces/)?[A-Za-z0-9._-]+/[A-Za-z0-9._-]+")
+internal val commitSkill = Regex("[A-Fa-f0-9]{40}")
 internal val hashSkill = Regex("[A-Fa-f0-9]{64}")
 
-internal fun repositorioSkillValido(repositorio: String): Boolean =
-    repositorioGitHub.matches(repositorio) && rutaRelativa(repositorio)
+internal fun repositorioSkillValido(fuente: FuenteSkill, repositorio: String): Boolean {
+    val formatoValido = when (fuente) {
+        FuenteSkill.GITHUB -> repositorioGitHub.matches(repositorio)
+        FuenteSkill.GITLAB -> '/' in repositorio && repositorio.split('/').all(segmentoGitLab::matches)
+        FuenteSkill.CODEBERG -> repositorioCodeberg.matches(repositorio)
+        FuenteSkill.HUGGING_FACE -> repositorioHuggingFace.matches(repositorio)
+    }
+    return formatoValido && rutaRelativa(repositorio)
+}
+
+private fun enlaceSkillValido(skill: SkillCatalogada, fuente: FuenteSkill): Boolean {
+    if (!skill.enlace.startsWith("https://${fuente.hostPagina}/${skill.repositorio}/")) return false
+    val uri = runCatching { URI(skill.enlace) }.getOrNull() ?: return false
+    return uri.host == fuente.hostPagina && uri.path.split('/').none { it == "." || it == ".." }
+}
 
 internal fun problemaLimitesSkill(skill: SkillCatalogada): String? =
     "Se admiten entre 0 bytes y 2 MB por archivo.".takeIf { skill.archivos.any { it.tam !in 0L..LimitesSkills.ARCHIVO.toLong() } }
@@ -65,15 +84,19 @@ object ValidadorSkills {
             if (skill.categoria !in categorias) add(ProblemaCatalogo("$ruta.categoria", "Elige una categoría del catálogo."))
             if (skill.evadeDeteccion && skill.categoria != "documentos")
                 add(ProblemaCatalogo("$ruta.categoria", "Las skills para que el texto no parezca de IA van en «documentos»."))
-            if (!repositorioSkillValido(skill.repositorio))
-                add(ProblemaCatalogo("$ruta.repositorio", "Usa el formato dueño/nombre de GitHub."))
-            if (!commitGitHub.matches(skill.commit))
+            val fuente = FuenteSkill.de(skill.fuente)
+            if (fuente == null) {
+                add(ProblemaCatalogo("$ruta.fuente", "Elige github, gitlab, codeberg o huggingface."))
+            } else {
+                if (!repositorioSkillValido(fuente, skill.repositorio))
+                    add(ProblemaCatalogo("$ruta.repositorio", "Usa una ruta de repositorio válida para ${fuente.hostPagina}."))
+                if (!enlaceSkillValido(skill, fuente))
+                    add(ProblemaCatalogo("$ruta.enlace", "Usa un enlace HTTPS al repositorio en ${fuente.hostPagina}."))
+            }
+            if (!commitSkill.matches(skill.commit))
                 add(ProblemaCatalogo("$ruta.commit", "El commit debe tener 40 dígitos hexadecimales."))
             if (skill.ruta.isNotEmpty() && rutaSkill(skill.ruta) != skill.ruta)
                 add(ProblemaCatalogo("$ruta.ruta", "Usa una ruta relativa válida."))
-            if (!skill.enlace.startsWith("https://github.com/${skill.repositorio}/") ||
-                runCatching { URI(skill.enlace).host }.getOrNull() != "github.com"
-            ) add(ProblemaCatalogo("$ruta.enlace", "Usa un enlace HTTPS al repositorio en GitHub."))
             if (skill.archivos.isEmpty() || !rutasCatalogadasValidas(skill))
                 add(ProblemaCatalogo("$ruta.archivos", "Incluye archivos con rutas relativas, únicas y compatibles."))
             problemaLimitesSkill(skill)?.let { add(ProblemaCatalogo("$ruta.archivos", it)) }

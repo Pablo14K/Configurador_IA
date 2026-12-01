@@ -1,7 +1,9 @@
 package ia.configurador.app
 
 import ia.configurador.app.datos.AVISO_DETECCION
+import ia.configurador.app.datos.DescargaDemasiadoGrande
 import ia.configurador.app.datos.FalloDescargaSkill
+import ia.configurador.app.datos.FuenteRedirigida
 import ia.configurador.app.datos.RedSkills
 import ia.configurador.app.datos.RedSkillsGitHub
 import ia.configurador.app.datos.RepositorioPerfiles
@@ -94,6 +96,7 @@ class CatalogoSkillsTest {
             RedSkillsFalsa(fallo = ConnectException()) to SKILL_SIN_CONEXION,
             RedSkillsFalsa(fallo = SocketTimeoutException()) to SKILL_SERVIDOR,
             RedSkillsFalsa(fallo = FalloDescargaSkill(SKILL_ARCHIVO_GRANDE)) to SKILL_ARCHIVO_GRANDE,
+            RedSkillsFalsa(fallo = FuenteRedirigida()) to "La fuente redirigió el archivo: no se instala",
         )
         for ((red, esperado) in casos) {
             val error = runCatching { descargarSkill(red, skill) }.exceptionOrNull()
@@ -114,7 +117,8 @@ class CatalogoSkillsTest {
     @Test
     fun laRedRealRechazaUrlsFueraDelHostAntesDeConectarse() {
         for (url in listOf("http://raw.githubusercontent.com/test", "https://github.com/test",
-            "https://raw.githubusercontent.com@github.com/test", "https://raw.githubusercontent.com:443/test")) {
+            "https://raw.githubusercontent.com@github.com/test", "https://raw.githubusercontent.com:443/test",
+            "https://gitlab.com.example/test", "http://codeberg.org/test", "https://huggingface.co/test?otro=1")) {
             assertThrows(IllegalArgumentException::class.java) {
                 kotlinx.coroutines.runBlocking { RedSkillsGitHub.bajar(url, 1) }
             }
@@ -136,6 +140,7 @@ class CatalogoSkillsTest {
         val agregada = guardada.skillsTerceros.single { it.origen == leida.skill.origen }
         assertEquals(listOf(subida, leida.skill.copy(nombre = "${skill.id}__2")), guardada.skillsTerceros)
         assertTrue(skill.estaAgregada(guardada))
+        assertTrue(!skill.copy(fuente = "codeberg").estaAgregada(guardada))
         assertTrue(!skill.copy(id = "${skill.id}_2").estaAgregada(guardada))
         val archivos = repositorio.leerTerceros(guardada)
         assertArrayEquals(bytesSubidos, archivos.getValue(subida.nombre).getValue("SKILL.md"))
@@ -165,7 +170,7 @@ internal class RedSkillsFalsa(
         peticiones.add(url)
         fallo?.let { throw it }
         val bytes = archivos.getValue(url)
-        if (bytes.size > limiteBytes) throw FalloDescargaSkill(SKILL_ARCHIVO_GRANDE)
+        if (bytes.size > limiteBytes) throw DescargaDemasiadoGrande()
         return bytes
     }
 }

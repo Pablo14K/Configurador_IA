@@ -43,6 +43,8 @@ LC_ALL=C.UTF-8 ./gradlew :motor:test :app:testDebugUnitTest :app:lintDebug :app:
 | 26/11/2026 | La guía Configuracion_IA vive adaptada en `.claude/skills/Configuracion_IA/` |
 | 26/11/2026 | V1 sin Internet; nombre «Configurador IA»; sólo APK (sin Google Play); sin skills de terceros |
 | 29/11/2026 | Internet sólo para descargar skills del catálogo de terceros desde raw.githubusercontent.com (commit fijo y sha256) |
+| 01/12/2026 | Uso cerrado: **sin clave de firma propia**; la versión de publicación se firma con la clave de depuración y la app se desinstala antes de cada actualización |
+| 01/12/2026 | Sin GitHub Actions (innecesario: el APK se compila acá) y **sin contacto directo** en los Términos y la Política |
 | 30/11/2026 | Permiso de almacenamiento sólo en Android 8 y 9 (`maxSdkVersion` 28) para guardar en Descargas, con explicación antes del pedido y el selector como alternativa; Ajustes › Permisos |
 | 30/11/2026 | El catálogo admite skills para que el texto no parezca de IA (evadir detectores, quitar la atribución de IA, «ghostwriting»): van en «documentos», marcadas `evadeDeteccion`, y el agente avisa al entregar que no sirven como garantía, pero las aplica |
 | 26/11/2026 | Lo avanzado va en desplegables siempre disponibles; avanzado = sólo lo técnico (umbrales, archivos, comandos, git, niveles de razonamiento); las opciones de elección son básicas salvo que sus valores sean técnicos |
@@ -52,13 +54,13 @@ LC_ALL=C.UTF-8 ./gradlew :motor:test :app:testDebugUnitTest :app:lintDebug :app:
 | Fase | Estado |
 |---|---|
 | 0. Idea | aprobada (26/11/2026) |
-| 1. Base | Codex y Gemini conectados y comprobados; SDK 37.2, esqueleto `:motor` + `:app` que compila (APK de depuración y de publicación sin firmar), GitHub Actions `.github/workflows/apk.yml`. Falta: decidir la firma del APK |
+| 1. Base | Codex y Gemini conectados y comprobados; SDK 37.2, esqueleto `:motor` + `:app` que compila (APK de depuración y de publicación sin firmar), GitHub Actions `.github/workflows/apk.yml`. Sin firma propia ni GitHub Actions (decisiones del 01/12/2026) |
 | 2. Motor | terminada (0.2.0): motor y catálogo de Codex revisados por el director; 25 pruebas; `MuestrasTest` deja un zip por plantilla en `motor/build/muestras/` |
 | 3. Modo guiado | terminada (0.3.0): app de Codex (`docs/encargos/fase3_app.md`) revisada con 33 pruebas y 13 capturas. Control de seguridad sobre todo texto del usuario (0.3.1, `docs/encargos/fase3_control_seguridad.md`) |
 | Pedidos del usuario 26/11 | 0.4.0: catálogo duplicado (`docs/encargos/fase3_catalogo_doble.md`) y avisos con qué/por qué/cómo (`docs/encargos/fase3_avisos.md`); 44 pruebas del motor y 39 de la app |
 | 4. Avanzado | terminada (0.5.0, `docs/encargos/fase4_avanzado.md`) |
 | 5. Importar y extras | terminada (0.5.0, `docs/encargos/fase5_importar_y_extras.md`) |
-| 6. Pulido | bienvenida (0.5.0). Pendiente: firma del APK (decisión del usuario), GitHub Actions (mensaje de error de la cuenta), diseño para tablet |
+| 6. Pulido | bienvenida (0.5.0); rediseño vivo y temas (0.14–0.15); tablet y horizontal, QR y APK de publicación (0.16.0) |
 | Pedidos del 29/11 | 0.9.0: módulo «Skills de terceros» (`fase8_skills_terceros_app.md`) con 100 skills revisadas; 0.10.0: 200 skills con criterio flexible (`fase8b_criterio_skills.md`). Ver «Catálogo de skills de terceros» abajo |
 | Pedidos sobre la 0.6.x | 0.6.1 nombre en el paso 1; 0.6.2 botón de subir skills; 0.7.0 documentos y escritura y categorías (`fase7_documentos_catalogo.md`, `fase7_categorias_app.md`) |
 | Pedidos sobre la 0.5.0 | 0.6.0: skills de terceros como archivo (`fase5b`), sugerencias de texto (`fase5c`), claridad y descarga (`fase5d`) |
@@ -66,14 +68,9 @@ LC_ALL=C.UTF-8 ./gradlew :motor:test :app:testDebugUnitTest :app:lintDebug :app:
 
 ## Lo que falta, en orden
 
-0. Skills de fuentes que no sean GitHub: el usuario avisará cuándo. Hoy la red sólo llega a `raw.githubusercontent.com`;
-   otra fuente necesita su decisión (host, cómo se fija la versión y se verifica el sha256).
-1. Fase 4 (modo avanzado: porqués, delegación editable,
-   edición de secciones, variables, prioridades, catálogo de modelos editable).
-2. GitHub Actions da `startup_failure` sin crear trabajos (repo privado): lo tiene que mirar el usuario en la página de la
-   corrida (configuración de Actions o minutos de la cuenta).
-3. Firma del APK: decisión del usuario pendiente (para que un APK nuevo se instale encima del anterior, todos tienen que
-   estar firmados con la misma clave).
+1. Repositorio público del catálogo de skills (`pablo14k/configurador-ia-catalogo`, lo crea el usuario): ahí se publica
+   `skills_terceros.json` para que la app lo actualice sin un APK nuevo (0.16.0).
+2. Probar en un teléfono el APK de publicación (R8): si algo falla, el de depuración sirve de respaldo.
 
 ## Lo que se aprendió
 

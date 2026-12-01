@@ -18,7 +18,9 @@ android {
         versionName = "0.15.0"
     }
 
-    // La firma de publicación sólo existe en GitHub Actions, con los secretos del repositorio (nunca en el código).
+    // Uso cerrado (decisión del usuario, 01/12/2026): sin clave propia, la versión de publicación se firma con la clave de
+    // depuración de la máquina que compila (se desinstala la app antes de cada actualización). Si algún día existe una
+    // clave, va en estas variables de entorno, nunca en el código.
     val almacenFirma = System.getenv("FIRMA_ALMACEN")
     signingConfigs {
         if (almacenFirma != null) {
@@ -33,7 +35,7 @@ android {
 
     buildTypes {
         release {
-            if (almacenFirma != null) signingConfig = signingConfigs.getByName("publicacion")
+            signingConfig = signingConfigs.getByName(if (almacenFirma != null) "publicacion" else "debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -81,6 +83,8 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.serialization.json)
+    // Generar y leer códigos QR para compartir configuraciones sin Internet (Java puro, sin permisos).
+    implementation(libs.zxing.core)
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

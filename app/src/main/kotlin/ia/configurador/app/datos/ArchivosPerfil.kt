@@ -112,7 +112,7 @@ private fun tieneFirmaZip(flujo: InputStream): Boolean {
         firma.contentEquals(byteArrayOf(0x50, 0x4b, 0x05, 0x06))
 }
 
-private fun deserializarPerfil(texto: String): Perfil {
+internal fun deserializarPerfil(texto: String): Perfil {
     val datos = texto.removePrefix("\uFEFF")
     try {
         val formato = Motor.formatoPerfil(datos)

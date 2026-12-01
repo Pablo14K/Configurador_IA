@@ -6272,15 +6272,12 @@
     },
     {
       "id": "articulo_cientifico",
-      "titulo": "Artículo científico",
-      "descripcion": "Prepara un manuscrito que siga las instrucciones de la revista y haga visibles el método y los hallazgos.",
+      "titulo": "Enfoque científico",
+      "descripcion": "Método y resultados a la vista, limitaciones declaradas, cifras verificadas y estructura de artículo. El tipo de documento lo eliges en Módulos.",
       "icono": "science",
       "categoria": "documentos",
       "selecciones": {
         "integridad_academica.sin_inventar_fuentes": true,
-        "tipo_documento.tipos": [
-          "articulo_cientifico"
-        ],
         "estructura_documento.partes": [
           "resumen",
           "palabras_clave",
@@ -6299,15 +6296,12 @@
     },
     {
       "id": "informe_tecnico",
-      "titulo": "Informe técnico",
-      "descripcion": "Documenta el método, las condiciones de ejecución, los hallazgos y las recomendaciones respaldadas.",
+      "titulo": "Enfoque técnico",
+      "descripcion": "Método, condiciones, hallazgos y recomendaciones con datos verificables y su fuente. El tipo de documento lo eliges en Módulos.",
       "icono": "description",
       "categoria": "documentos",
       "selecciones": {
         "integridad_academica.sin_inventar_fuentes": true,
-        "tipo_documento.tipos": [
-          "informe_tecnico"
-        ],
         "estructura_documento.partes": [
           "introduccion",
           "metodologia",
@@ -6325,15 +6319,12 @@
     },
     {
       "id": "test_o_examen",
-      "titulo": "Test o examen",
-      "descripcion": "Prepara preguntas alineadas con el aprendizaje y separa las consignas de la pauta de corrección.",
+      "titulo": "Enfoque evaluativo",
+      "descripcion": "Preguntas alineadas con lo que se quiere evaluar, pauta de corrección explicada y rúbrica. El tipo de documento lo eliges en Módulos.",
       "icono": "quiz",
       "categoria": "documentos",
       "selecciones": {
         "integridad_academica.sin_inventar_fuentes": true,
-        "tipo_documento.tipos": [
-          "test_examen"
-        ],
         "tests_examenes.alinear_objetivos": true,
         "tests_examenes.clave_explicada": true,
         "tests_examenes.rubrica": true,
@@ -8146,7 +8137,7 @@
           "razonamientos": [
             "auto"
           ],
-          "nota": "Sólo en Gemini CLI (`gemini --model auto`, la opción recomendada por Google): elige entre Pro y Flash según la tarea."
+          "nota": "Sólo en Gemini CLI (`gemini --model auto`, la opción recomendada por Google): elige entre Pro y Flash según la tarea. Con cuentas AI Pro, Ultra o gratuitas, usa Antigravity: la Gemini CLI de código abierto ya no las atiende (desde el 18/06/2026); sigue disponible con clave de API o Google Cloud."
         },
         {
           "id": "gemini-3.1-pro-preview",
@@ -8154,7 +8145,7 @@
           "razonamientos": [
             "high"
           ],
-          "nota": "Gemini CLI, con el alias `pro` si la cuenta tiene acceso a vista previa (si no, `pro` usa `gemini-2.5-pro`). Razona en nivel alto por defecto; se cambia en `modelConfigs` de settings.json, no en el id."
+          "nota": "Gemini CLI, con el alias `pro` si la cuenta tiene acceso a vista previa (si no, `pro` usa `gemini-2.5-pro`). Razona en nivel alto por defecto; se cambia en `modelConfigs` de settings.json, no en el id. Con cuentas AI Pro, Ultra o gratuitas, usa Antigravity: la Gemini CLI de código abierto ya no las atiende (desde el 18/06/2026); sigue disponible con clave de API o Google Cloud."
         },
         {
           "id": "gemini-3.5-flash-lite",
@@ -8162,7 +8153,7 @@
           "razonamientos": [
             "high"
           ],
-          "nota": "Gemini CLI, con el alias `flash-lite` (si la cuenta aún no tiene acceso, usa `gemini-3.1-flash-lite`). Para tareas simples y rápidas."
+          "nota": "Gemini CLI, con el alias `flash-lite` (si la cuenta aún no tiene acceso, usa `gemini-3.1-flash-lite`). Para tareas simples y rápidas. Con cuentas AI Pro, Ultra o gratuitas, usa Antigravity: la Gemini CLI de código abierto ya no las atiende (desde el 18/06/2026); sigue disponible con clave de API o Google Cloud."
         },
         {
           "id": "gemini-2.5-pro",
@@ -8170,7 +8161,7 @@
           "razonamientos": [
             "thinking"
           ],
-          "nota": "Gemini CLI sin acceso a vista previa (lo usan `auto` y `pro`). Razona con un presupuesto de 8192 tokens por defecto."
+          "nota": "Gemini CLI sin acceso a vista previa (lo usan `auto` y `pro`). Razona con un presupuesto de 8192 tokens por defecto. Con cuentas AI Pro, Ultra o gratuitas, usa Antigravity: la Gemini CLI de código abierto ya no las atiende (desde el 18/06/2026); sigue disponible con clave de API o Google Cloud."
         }
       ]
     },
@@ -8221,7 +8212,7 @@
     {
       "id": "gemini",
       "nombre": "Gemini CLI / Antigravity",
-      "descripcion": "Archivo de instrucciones para la raíz del proyecto.",
+      "descripcion": "GEMINI.md en la raíz del proyecto. Con cuentas AI Pro, Ultra o gratuitas, usa Antigravity: la Gemini CLI de código abierto ya no las atiende.",
       "archivoReglas": "GEMINI.md"
     },
     {

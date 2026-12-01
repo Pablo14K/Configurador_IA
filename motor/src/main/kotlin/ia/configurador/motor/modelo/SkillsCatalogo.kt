@@ -9,8 +9,12 @@ import kotlinx.serialization.Serializable
  * Cada archivo se descarga de raw.githubusercontent.com en ESE commit y se comprueba su sha256 antes de guardarlo:
  * lo que se instala es exactamente lo que se revisó. Si el autor cambia la skill después, no se descarga lo nuevo.
  *
- * URL de cada archivo: https://raw.githubusercontent.com/{repositorio}/{commit}/{ruta}/{archivo.ruta}
- * (con `ruta` vacía, sin ese segmento; cada segmento codificado para URL).
+ * URL de cada archivo según la fuente (con `ruta` vacía, sin ese segmento; cada segmento codificado para URL):
+ * - github:      https://raw.githubusercontent.com/{repositorio}/{commit}/{ruta}/{archivo.ruta}
+ * - gitlab:      https://gitlab.com/{repositorio}/-/raw/{commit}/{ruta}/{archivo.ruta}
+ * - codeberg:    https://codeberg.org/{repositorio}/raw/commit/{commit}/{ruta}/{archivo.ruta}
+ * - huggingface: https://huggingface.co/{repositorio}/resolve/{commit}/{ruta}/{archivo.ruta}
+ *   (para datasets o spaces, `repositorio` empieza con «datasets/» o «spaces/»).
  */
 
 @Serializable
@@ -63,6 +67,11 @@ data class SkillCatalogada(
     val evadeDeteccion: Boolean = false,
     /** AAAA-MM-DD de la revisión de seguridad de esta skill. */
     val revisadoEl: String,
+    /**
+     * Dónde está publicada (pedido del usuario, 01/12/2026): "github" (por defecto), "gitlab", "codeberg" o "huggingface".
+     * En todas se descarga el commit revisado y se verifica cada archivo por sha256. Ver `UrlsSkills` para el host de cada una.
+     */
+    val fuente: String = "github",
 )
 
 @Serializable

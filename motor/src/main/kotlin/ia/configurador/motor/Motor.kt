@@ -18,7 +18,9 @@ import ia.configurador.motor.modelo.SkillCatalogada
 import ia.configurador.motor.reglas.CategoriaAviso
 import ia.configurador.motor.reglas.LugarAviso
 import ia.configurador.motor.reglas.Combinador
+import ia.configurador.motor.reglas.ProblemaPerfil
 import ia.configurador.motor.reglas.Resolutor
+import ia.configurador.motor.reglas.revisarPerfil
 import ia.configurador.motor.reglas.sugerirDelegacion
 import java.io.OutputStream
 import kotlinx.serialization.json.JsonObject
@@ -55,7 +57,13 @@ object Motor {
 
     fun validarPerfil(c: Catalogo, p: Perfil) = Combinador.validarPerfil(c, p)
 
-    fun prepararImportacion(c: Catalogo, p: Perfil) = Combinador.prepararImportacion(c, p)
+    fun prepararImportacion(c: Catalogo, p: Perfil) = Combinador.prepararImportacion(c, p).let { compatible ->
+        val revision = revisarPerfil(c, compatible.perfil)
+        compatible.copy(perfil = revision.perfil, problemas = compatible.problemas + revision.avisos.map { aviso ->
+            val ruta = (aviso.lugar as? LugarAviso.Campo)?.nombre ?: "seguridad"
+            ProblemaPerfil(ruta, "${aviso.titulo}. ${aviso.porque}", aviso.comoSeArregla)
+        })
+    }
 
     fun importarGuia(c: Catalogo, texto: String, nombreArchivo: String, id: String, fecha: String): ResultadoImportacion =
         ImportadorGuia.importar(c, texto, nombreArchivo, id, fecha)

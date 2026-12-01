@@ -11,6 +11,8 @@ import ia.configurador.app.datos.avisoCopia
 import ia.configurador.app.datos.guardarZip
 import ia.configurador.app.datos.leerArchivo
 import ia.configurador.app.datos.leerCopia
+import ia.configurador.app.datos.leerQrDeImagen
+import ia.configurador.app.datos.perfilDesdeTextoQr
 import ia.configurador.app.datos.motivoEscritura
 import ia.configurador.motor.Motor
 import ia.configurador.motor.importacion.ResultadoImportacion
@@ -46,6 +48,8 @@ data class EstadoBiblioteca(
     val puedeImportarCompatible: Boolean = false,
     val perfilesDanados: List<String> = emptyList(),
     val guiaPendiente: ResultadoImportacion? = null,
+    /** Qué salió mal al leer un QR; se muestra en la hoja de lectura para probar con otra foto. */
+    val errorQr: String? = null,
     val exportandoCopia: Boolean = false,
     val resultadoCopia: ResultadoCopia? = null,
     val errorCarga: Aviso? = null,
@@ -141,6 +145,55 @@ class BibliotecaViewModel(
                 is ArchivoImportado.Configuracion -> revisarPerfilImportado(archivo)
             }
         }
+    }
+
+    /**
+     * Lee un QR desde una foto o captura y muestra lo que cambiará antes de guardar, con la misma revisión que un archivo
+     * (el aviso de que las skills de terceros no viajan en el QR siempre está, así que siempre se confirma).
+     */
+    fun importarDesdeQr(resolver: ContentResolver, uri: Uri, alTerminarLectura: () -> Unit = {}) {
+        if (estado.value.importando || estado.value.exportandoCopia) {
+            alTerminarLectura()
+            return
+        }
+        cerrarProblemasImportacion()
+        mutable.update { it.copy(importando = true, errorQr = null) }
+        viewModelScope.launch {
+            try {
+                val leido = try {
+                    leerQrDeImagen(resolver, uri)
+                } finally {
+                    // La foto tomada con la cámara se borra apenas se lee (lo promete la Política de privacidad).
+                    alTerminarLectura()
+                }
+                val texto = leido ?: throw ImportacionInvalida(
+                    "No se encontró un QR en la imagen. Que el código salga entero, nítido y sin reflejos, y vuelve a intentarlo.",
+                )
+                val compatible = withContext(Dispatchers.Default) { perfilDesdeTextoQr(texto, catalogo) }
+                importacionPendiente = ArchivoImportado.Configuracion(compatible.perfil)
+                val problemas = compatible.problemas.map { problema ->
+                    listOf(problema.mensaje, problema.comoSeArregla).filter(String::isNotBlank)
+                        .joinToString(" ") { parte -> parte.trim().let { if (it.endsWith('.')) it else "$it." } }
+                }
+                mutable.update { it.copy(problemasImportacion = problemas, puedeImportarCompatible = true) }
+            } catch (cancelacion: CancellationException) {
+                throw cancelacion
+            } catch (problema: ImportacionInvalida) {
+                mutable.update { it.copy(errorQr = problema.message.orEmpty()) }
+            } catch (_: Exception) {
+                mutable.update { it.copy(errorQr = "La app no pudo abrir esa imagen. Prueba con otra foto o captura del QR.") }
+            } finally {
+                mutable.update { it.copy(importando = false) }
+            }
+        }
+    }
+
+    fun informarErrorQr(mensaje: String) {
+        mutable.update { it.copy(errorQr = mensaje) }
+    }
+
+    fun cerrarErrorQr() {
+        mutable.update { it.copy(errorQr = null) }
     }
 
     private suspend fun revisarPerfilImportado(archivo: ArchivoImportado.Configuracion) {

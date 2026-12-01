@@ -12,6 +12,7 @@ import java.security.MessageDigest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -105,6 +106,56 @@ class CatalogoSkillsTest {
             "$base/dise%C3%B1o%20web/gu%C3%ADas/ejemplos/caf%C3%A9%20%2B%20%231%25.md",
             UrlsSkills.archivo(muestra.copy(ruta = "diseño web/guías"), archivo.copy(ruta = "ejemplos/café + #1%.md")),
         )
+    }
+
+    @Test
+    fun validaLasCuatroFuentesYConstruyeSusUrlsFijadasAlCommit() {
+        val commit = muestra.commit
+        val fuentes = mapOf(
+            "github" to ("github.com/equipo/proyecto" to "raw.githubusercontent.com/equipo/proyecto/$commit"),
+            "gitlab" to ("gitlab.com/equipo/subgrupo/proyecto" to "gitlab.com/equipo/subgrupo/proyecto/-/raw/$commit"),
+            "codeberg" to ("codeberg.org/equipo/proyecto" to "codeberg.org/equipo/proyecto/raw/commit/$commit"),
+            "huggingface" to ("huggingface.co/datasets/equipo/proyecto" to "huggingface.co/datasets/equipo/proyecto/resolve/$commit"),
+        )
+        assertEquals(setOf("raw.githubusercontent.com", "gitlab.com", "codeberg.org", "huggingface.co"), UrlsSkills.HOSTS)
+        for ((fuente, urls) in fuentes) {
+            val (pagina, base) = urls
+            val skill = muestra.copy(
+                fuente = fuente, repositorio = pagina.substringAfter('/'), enlace = "https://$pagina/skills",
+                ruta = "guías y notas", archivos = listOf(archivo.copy(ruta = "info/café #1%.md")),
+            )
+            assertTrue(ValidadorSkills.validar(incluido.copy(skills = listOf(skill))).isEmpty(), fuente)
+            assertEquals("https://$base/gu%C3%ADas%20y%20notas/info/caf%C3%A9%20%231%25.md",
+                UrlsSkills.archivo(skill, skill.archivos.single()))
+        }
+        val space = muestra.copy(fuente = "huggingface", repositorio = "spaces/equipo/proyecto", ruta = "",
+            enlace = "https://huggingface.co/spaces/equipo/proyecto/tree/$commit")
+        assertTrue(ValidadorSkills.validar(incluido.copy(skills = listOf(space))).isEmpty())
+        assertEquals("https://huggingface.co/spaces/equipo/proyecto/resolve/$commit/SKILL.md",
+            UrlsSkills.archivo(space, archivo.copy(ruta = "SKILL.md")))
+    }
+
+    @Test
+    fun rechazaFuentesRepositoriosYEnlacesIncompatibles() {
+        val gitlab = muestra.copy(fuente = "gitlab", repositorio = "grupo/subgrupo/proyecto",
+            enlace = "https://gitlab.com/grupo/subgrupo/proyecto/-/tree/${muestra.commit}")
+        val casos = listOf(
+            muestra.copy(fuente = "otro") to "fuente",
+            muestra.copy(repositorio = "grupo/subgrupo/proyecto") to "repositorio",
+            gitlab.copy(repositorio = "grupo/../proyecto") to "repositorio",
+            gitlab.copy(repositorio = "grupo//proyecto") to "repositorio",
+            gitlab.copy(fuente = "codeberg") to "repositorio",
+            gitlab.copy(fuente = "huggingface") to "repositorio",
+            gitlab.copy(enlace = "https://gitlab.com@otro.example/grupo/subgrupo/proyecto/-/tree/main") to "enlace",
+            gitlab.copy(enlace = "https://codeberg.org/grupo/subgrupo/proyecto/-/tree/main") to "enlace",
+            gitlab.copy(enlace = "https://gitlab.com/grupo/subgrupo/proyecto/%2e%2e/otro") to "enlace",
+            gitlab.copy(enlace = "https://gitlab.com/grupo/subgrupo/proyecto2/-/tree/main") to "enlace",
+        )
+        for ((skill, campo) in casos) {
+            assertTrue(ValidadorSkills.validar(incluido.copy(skills = listOf(skill))).any { it.ruta == "skills[0].$campo" },
+                "$campo en ${skill.fuente}")
+            if (campo != "enlace") assertFailsWith<IllegalArgumentException> { UrlsSkills.archivo(skill, archivo) }
+        }
     }
 
     @Test

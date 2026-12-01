@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,6 +45,7 @@ import ia.configurador.app.datos.abrirPermisosDeLaApp
 import ia.configurador.app.estado.AjustesViewModel
 import ia.configurador.app.ui.componentes.BarraDesplazamientoRapido
 import ia.configurador.app.ui.componentes.Espacio
+import ia.configurador.app.ui.componentes.anchoLegible
 import ia.configurador.app.ui.legal.DocumentoLegal
 import ia.configurador.app.ui.legal.VERSION_LEGAL
 import ia.configurador.app.ui.tema.LocalEstiloVisual
@@ -100,7 +102,7 @@ fun ContenidoAjustes(
     val desplazamiento = rememberScrollState()
     Box(Modifier.fillMaxSize()) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(desplazamiento).padding(Espacio.md),
+        modifier = Modifier.fillMaxSize().verticalScroll(desplazamiento).anchoLegible(720.dp).padding(Espacio.md),
         verticalArrangement = Arrangement.spacedBy(Espacio.md),
     ) {
         TituloPantalla("Ajustes")

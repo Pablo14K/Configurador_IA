@@ -39,8 +39,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -49,6 +51,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -56,6 +59,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
+import ia.configurador.app.datos.CatalogoSkillsActivo
 import ia.configurador.app.datos.FalloDescargaSkill
 import ia.configurador.app.datos.RedSkills
 import ia.configurador.app.datos.buscarSkills
@@ -65,11 +69,13 @@ import ia.configurador.app.ui.componentes.BarraDesplazamientoRapido
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.componentes.TarjetaSkill
+import ia.configurador.app.ui.componentes.nombreFuente
 import ia.configurador.app.ui.efectos.BarraCargaViva
 import ia.configurador.app.ui.efectos.IndicadorCarga
 import ia.configurador.motor.importacion.LecturaSkills
 import ia.configurador.motor.modelo.CatalogoSkills
 import ia.configurador.motor.modelo.SkillCatalogada
+import java.io.File
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -79,8 +85,21 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun recordarCatalogoSkills(): State<Result<CatalogoSkills>?> = produceState(null) {
-    value = withContext(Dispatchers.IO) { catalogoSkillsLocal }
+internal fun recordarCarpetaCatalogoSkills(): File {
+    val archivos = LocalContext.current.filesDir
+    return remember(archivos) { File(archivos, "catalogo-skills") }
+}
+
+@Composable
+internal fun recordarCatalogoSkillsActivo(carpeta: File, revision: Int): State<Result<CatalogoSkillsActivo>?> =
+    produceState(null, carpeta, revision) {
+        value = withContext(Dispatchers.IO) { catalogoSkillsLocal(carpeta) }
+    }
+
+@Composable
+internal fun recordarCatalogoSkills(): State<Result<CatalogoSkills>?> {
+    val activo = recordarCatalogoSkillsActivo(recordarCarpetaCatalogoSkills(), 0)
+    return remember(activo) { derivedStateOf { activo.value?.map { it.catalogo } } }
 }
 
 @Composable
@@ -88,6 +107,7 @@ internal fun ListaSkills(
     catalogo: Result<CatalogoSkills>?,
     modifier: Modifier = Modifier,
     compacta: Boolean = false,
+    resumen: (@Composable () -> Unit)? = null,
     acciones: @Composable (SkillCatalogada) -> Unit,
 ) {
     var consulta by rememberSaveable { mutableStateOf("") }
@@ -96,11 +116,15 @@ internal fun ListaSkills(
     val favoritas = LocalFavoritasSkills.current
     val foco = LocalFocusManager.current
     val datos = catalogo?.getOrNull()
-    val coincidencias = remember(datos, consulta, categoria, soloFavoritas, favoritas.ids) {
-        datos?.buscarSkills(consulta, categoria, favoritas.ids.takeIf { soloFavoritas }).orEmpty()
-    }
     val cantidades = remember(datos) { datos?.skills.orEmpty().groupingBy { it.categoria }.eachCount() }
     val categorias = remember(datos) { datos?.categorias.orEmpty().associate { it.id to it.titulo } }
+    val filtroCategoria = categoria?.takeIf { it in categorias }
+    LaunchedEffect(datos, categoria) {
+        if (datos != null && filtroCategoria == null) categoria = null
+    }
+    val coincidencias = remember(datos, consulta, filtroCategoria, soloFavoritas, favoritas.ids) {
+        datos?.buscarSkills(consulta, filtroCategoria, favoritas.ids.takeIf { soloFavoritas }).orEmpty()
+    }
 
     val estadoLista = rememberLazyListState()
     // Barra lateral de desplazamiento rápido (pedido del usuario), con la categoría de la skill a la vista.
@@ -120,6 +144,7 @@ internal fun ListaSkills(
             )
         }
         if (datos != null) {
+            if (resumen != null) item { resumen() }
             item {
                 OutlinedTextField(
                     consulta, { consulta = it }, Modifier.fillMaxWidth(),
@@ -140,7 +165,7 @@ internal fun ListaSkills(
             item {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(Espacio.sm)) {
                     item {
-                        FilterChip(categoria == null && !soloFavoritas, {
+                        FilterChip(filtroCategoria == null && !soloFavoritas, {
                             categoria = null
                             soloFavoritas = false
                         }, { Text("Todas (${datos.skills.size})") })
@@ -190,7 +215,10 @@ internal fun ListaSkills(
     }
     BarraDesplazamientoRapido(
         estadoLista, Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-        etiqueta = { indice -> coincidencias.getOrNull(indice - 3)?.let { categorias[it.categoria] } },
+        etiqueta = { indice ->
+            val encabezados = if (resumen == null) 3 else 4
+            coincidencias.getOrNull(indice - encabezados)?.let { categorias[it.categoria] }
+        },
     )
     }
 }
@@ -262,7 +290,13 @@ internal data class PreferenciaAvisoSkills(val mostrar: Boolean = true, val ocul
 
 internal val LocalAvisoSkills = compositionLocalOf { PreferenciaAvisoSkills() }
 
-private data class PedidoSkill(val skill: SkillCatalogada, val agregar: Boolean, val seguir: () -> Unit)
+private data class PedidoDescarga(
+    val texto: String,
+    val accion: String,
+    val traeScripts: Boolean = false,
+    val evadeDeteccion: Boolean = false,
+    val seguir: () -> Unit,
+)
 
 /**
  * Antes de bajar una skill: avisa que hace falta Internet (con «No volver a mostrar») y, si trae scripts, que hay que
@@ -270,49 +304,64 @@ private data class PedidoSkill(val skill: SkillCatalogada, val agregar: Boolean,
  */
 @Composable
 internal fun recordarAvisoDescargaSkill(): (SkillCatalogada, Boolean, () -> Unit) -> Unit {
+    val pedir = recordarAvisoDescarga()
+    return remember(pedir) {
+        { skill, agregar, seguir ->
+            val archivos = skill.archivos.size
+            val accion = if (agregar) "Agregar" else "Descargar"
+            val texto = "Para ${accion.lowercase()} «${skill.titulo}», la app se conecta a ${skill.nombreFuente}, baja " +
+                (if (archivos == 1) "su archivo" else "sus $archivos archivos") +
+                " (${tamanoLegible(skill.archivos.sumOf { it.tam })}) y comprueba que " +
+                (if (archivos == 1) "sea el mismo que se revisó." else "sean los mismos que se revisaron.")
+            pedir(PedidoDescarga(texto, accion, skill.traeScripts, skill.evadeDeteccion, seguir))
+        }
+    }
+}
+
+@Composable
+internal fun recordarAvisoDescargaSkill(texto: String, accion: String): (() -> Unit) -> Unit {
+    val pedir = recordarAvisoDescarga()
+    return remember(pedir, texto, accion) { { seguir -> pedir(PedidoDescarga(texto, accion, seguir = seguir)) } }
+}
+
+@Composable
+private fun recordarAvisoDescarga(): (PedidoDescarga) -> Unit {
     val preferencia = LocalAvisoSkills.current
-    var pendiente by remember { mutableStateOf<PedidoSkill?>(null) }
+    var pendiente by remember { mutableStateOf<PedidoDescarga?>(null) }
     pendiente?.let { pedido ->
-        DialogoAvisoDescarga(pedido.skill, pedido.agregar, preferencia.mostrar, cancelar = { pendiente = null }) { noMostrar ->
+        DialogoAvisoDescarga(pedido, preferencia.mostrar, cancelar = { pendiente = null }) { noMostrar ->
             pendiente = null
             if (noMostrar) preferencia.ocultar()
             pedido.seguir()
         }
     }
     return remember(preferencia) {
-        { skill, agregar, seguir ->
-            if (preferencia.mostrar || skill.traeScripts) pendiente = PedidoSkill(skill, agregar, seguir) else seguir()
+        { pedido ->
+            if (preferencia.mostrar || pedido.traeScripts) pendiente = pedido else pedido.seguir()
         }
     }
 }
 
 @Composable
 private fun DialogoAvisoDescarga(
-    skill: SkillCatalogada,
-    agregar: Boolean,
+    pedido: PedidoDescarga,
     avisoInternet: Boolean,
     cancelar: () -> Unit,
     seguir: (noMostrar: Boolean) -> Unit,
 ) {
     var noMostrar by rememberSaveable { mutableStateOf(false) }
-    val archivos = skill.archivos.size
     AlertDialog(
         onDismissRequest = cancelar,
         icon = { Icon(if (avisoInternet) Icons.Outlined.Wifi else Icons.Outlined.Code, contentDescription = null) },
         title = { Text(if (avisoInternet) "Se necesita Internet" else "Esta skill trae scripts") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Espacio.sm)) {
-                if (avisoInternet) Text(
-                    "Para ${if (agregar) "agregar" else "descargar"} «${skill.titulo}», la app se conecta a GitHub, baja " +
-                        (if (archivos == 1) "su archivo" else "sus $archivos archivos") +
-                        " (${tamanoLegible(skill.archivos.sumOf { it.tam })}) y comprueba que " +
-                        (if (archivos == 1) "sea el mismo que se revisó." else "sean los mismos que se revisaron."),
-                )
-                if (skill.evadeDeteccion) Text(
+                if (avisoInternet) Text(pedido.texto)
+                if (pedido.evadeDeteccion) Text(
                     "Busca que el texto no parezca escrito por IA. Aunque exista una skill para esto, no sirve como " +
                         "garantía: los detectores pueden seguir marcándolo.",
                 )
-                if (skill.traeScripts) Text(
+                if (pedido.traeScripts) Text(
                     "Trae scripts: revísalos antes de usarla.",
                     color = MaterialTheme.colorScheme.tertiary,
                     style = MaterialTheme.typography.labelLarge,
@@ -328,21 +377,28 @@ private fun DialogoAvisoDescarga(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { seguir(noMostrar) }) { Text(if (agregar) "Agregar" else "Descargar") } },
+        confirmButton = { TextButton(onClick = { seguir(noMostrar) }) { Text(pedido.accion) } },
         dismissButton = { TextButton(onClick = cancelar) { Text("Cancelar") } },
     )
 }
 
 /** Sin conexión: explica que no se puede seguir con la descarga y ofrece reintentar. */
 @Composable
-internal fun DialogoSinConexion(titulo: String, reintentar: () -> Unit, cerrar: () -> Unit) {
+internal fun DialogoSinConexion(titulo: String, reintentar: () -> Unit, cerrar: () -> Unit) =
+    DialogoSinConexionConTexto(
+        "No se puede seguir con la descarga de «$titulo» porque el teléfono no tiene conexión.",
+        reintentar, cerrar,
+    )
+
+@Composable
+internal fun DialogoSinConexionConTexto(explicacion: String, reintentar: () -> Unit, cerrar: () -> Unit) {
     AlertDialog(
         onDismissRequest = cerrar,
         icon = { Icon(Icons.Outlined.WifiOff, contentDescription = null) },
         title = { Text("Sin conexión a Internet") },
         text = {
             Text(
-                "No se puede seguir con la descarga de «$titulo» porque el teléfono no tiene conexión. " +
+                "$explicacion " +
                     "Conéctate a una red Wi-Fi o a los datos móviles y vuelve a intentarlo.",
             )
         },

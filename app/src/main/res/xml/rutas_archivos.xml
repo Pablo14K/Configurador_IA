@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <cache-path name="exportaciones" path="compartir/" />
+    <!-- Foto del QR que toma la app de cámara del sistema (sin permiso de cámara en esta app). -->
+    <cache-path name="fotos_qr" path="qr/" />
 </paths>

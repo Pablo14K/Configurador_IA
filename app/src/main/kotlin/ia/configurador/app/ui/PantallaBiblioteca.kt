@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,6 +46,8 @@ import ia.configurador.app.ui.componentes.BarraDesplazamientoRapido
 import ia.configurador.app.ui.componentes.Espacio
 import ia.configurador.app.ui.componentes.EstadoVacio
 import ia.configurador.app.ui.componentes.TarjetaPerfil
+import ia.configurador.app.ui.componentes.columnasPara
+import ia.configurador.app.ui.componentes.rememberTamanoVentana
 import ia.configurador.app.ui.efectos.IndicadorCarga
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -105,6 +108,7 @@ fun ContenidoBiblioteca(
             it.iaPrincipal.contains(consulta, ignoreCase = true)
     }
     val estadoLista = rememberLazyListState()
+    val columnas = columnasPara(rememberTamanoVentana())
     Box(Modifier.fillMaxSize()) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -164,7 +168,12 @@ fun ContenidoBiblioteca(
             visibles.isEmpty() && estado.perfiles.isNotEmpty() -> item {
                 EstadoVacio(Icons.Outlined.Search, "Sin resultados", "Prueba con otro nombre o IA.")
             }
-            else -> items(visibles, key = { it.perfil.id }) { TarjetaEnBiblioteca(it, acciones) }
+            else -> items(visibles.chunked(columnas), key = { fila -> fila.first().perfil.id }) { fila ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Espacio.md)) {
+                    for (resumen in fila) Box(Modifier.weight(1f)) { TarjetaEnBiblioteca(resumen, acciones) }
+                    repeat(columnas - fila.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
     }
     BarraDesplazamientoRapido(estadoLista, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
@@ -222,13 +231,16 @@ internal fun TarjetaEnBiblioteca(resumen: ResumenPerfil, acciones: AccionesBibli
         .getOrDefault(perfil.modificadoEl)
     var renombrando by rememberSaveable { mutableStateOf(false) }
     var nuevoNombre by rememberSaveable { mutableStateOf("") }
+    var compartiendoQr by rememberSaveable { mutableStateOf(false) }
     TarjetaPerfil(
         nombre = nombre, iaPrincipal = resumen.iaPrincipal, fechaModificacion = fecha,
         cantidadReglas = resumen.cantidadReglas, onClick = { acciones.abrir(perfil.id) },
         onDuplicar = { acciones.duplicar(perfil.id) }, onDescargar = { acciones.descargar(perfil.id) },
         onRenombrar = { nuevoNombre = perfil.nombre; renombrando = true },
         onBorrar = { acciones.borrar(perfil.id) },
+        onCompartirQr = { compartiendoQr = true },
     )
+    if (compartiendoQr) CompartirPerfilPorQr(perfil, alCerrar = { compartiendoQr = false })
     if (renombrando) {
         AlertDialog(
             onDismissRequest = { renombrando = false },

@@ -5,6 +5,7 @@ import ia.configurador.motor.importacion.LimitesSkills
 import ia.configurador.motor.importacion.SkillLeida
 import ia.configurador.motor.modelo.Perfil
 import ia.configurador.motor.modelo.SkillCatalogada
+import ia.configurador.motor.seguridad.ControlSeguridad
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -166,7 +167,9 @@ class RepositorioPerfiles(
         // También se conserva un archivo ilegible si ocupa ese identificador.
         val id = perfil.id.takeIf { idPerfilValido(it) && !archivo(it).exists() }
             ?: generateSequence { UUID.randomUUID().toString() }.first { !archivo(it).exists() }
-        return perfil.copy(id = id).also { escribirConAdjuntos(it, adjuntos) }
+        // El flujo de archivos permite importar con el nombre original tras confirmar los avisos.
+        val nombre = perfil.nombre.takeIf { ControlSeguridad.revisar(it).isEmpty() } ?: "Configuración"
+        return perfil.copy(id = id, nombre = nombre).also { escribirConAdjuntos(it, adjuntos) }
     }
 
     private fun escribirConAdjuntos(perfil: Perfil, adjuntos: AdjuntosTerceros) {
