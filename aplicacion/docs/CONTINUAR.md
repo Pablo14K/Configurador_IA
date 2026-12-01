@@ -123,6 +123,18 @@ del copyright de LICENSE es un autor conocido de GitHub, o el repositorio replic
 agentes Haiku → selección y textos por un agente Sonnet con `criterio_v3` → verificación de sha256 bajando de cada sitio y
 `control.py`. Codeberg responde 429 si se le piden muchos archivos seguidos: reintentar con pausa.
 
+**Estrellas y descargas (0.17.0)**: `estrellas` (del repositorio entero) y `descargas` (de cada skill) en cada entrada y
+`metricasAl` en el catálogo; la app no se conecta a esos sitios. Cómo se midieron: estrellas de GitHub con la búsqueda
+(`gh api -X GET search/repositories -f q='repo:a/b repo:c/d …'`, varios por consulta y pausas: `gh api repos/…` no tiene
+acceso fuera de este repositorio), de GitLab con `https://gitlab.com/api/v4/projects/<ruta codificada>` (`star_count`), de
+Codeberg con `https://codeberg.org/api/v1/repos/<repo>` (`stars_count`) y de Hugging Face con
+`https://huggingface.co/api/datasets/<repo>` (`likes`). Descargas: la página pública `https://www.skills.sh/<dueño>/<repo>/<skill>`
+(nombre del SKILL.md o carpeta) trae `"interactionType":"https://schema.org/InstallAction","userInteractionCount":N`; su API
+pide una cuenta de Vercel y `robots.txt` excluye `/api/`, así que se leen las páginas, a ritmo pausado. skills.sh sólo
+conoce skills de GitHub. Al publicar un catálogo con números nuevos, actualizar `metricasAl`. El filtro vive en
+`datos/FiltroSkills.kt` (orden «Recomendadas» = log10(1+estrellas) + log10(1+descargas)) y la hoja en
+`componentes/HojaFiltrosSkills.kt`; se guarda en Ajustes (`filtroSkills`, JSON). `FiltroSkillsTest`, `FiltrosCapturasTest`.
+
 ## Temas y animaciones (0.14.0)
 
 `ui/tema/` (`Tema.kt` con las paletas por modo, `EstiloVisual.kt` con `LocalEstiloVisual`, `SelectorTemaVisual.kt`) y

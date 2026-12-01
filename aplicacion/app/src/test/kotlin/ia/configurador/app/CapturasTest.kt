@@ -155,7 +155,8 @@ class CapturasTest {
         capturar(nombre, SeccionPrincipal.SKILLS, preparar = {
             esperarBuscadorSkills()
             val datos = CargadorSkills.incluido()
-            compose.onNodeWithText("Todas (${datos.skills.size})").assertIsDisplayed()
+            compose.onNodeWithText("${datos.skills.size} skills · Recomendadas").assertIsDisplayed()
+            compose.onNodeWithText("Filtros").assertIsDisplayed()
             if (filtrar) {
                 val skill = datos.skills.firstOrNull { it.id == "diseno_frontend" } ?: datos.skills.first()
                 compose.onNode(hasSetTextAction()).performTextInput(skill.titulo)
@@ -173,7 +174,10 @@ class CapturasTest {
         val favorita = datos.skills.first { it.id == "diseno_frontend" }
         capturar("skills_favoritos", SeccionPrincipal.SKILLS, preparar = {
             esperarBuscadorSkills()
-            compose.onNodeWithText("Favoritos (1)").performClick()
+            compose.onNodeWithText("Filtros").performClick()
+            compose.onNodeWithText("Sólo favoritas (1)").performScrollTo().performClick()
+            compose.onNodeWithText("Ver 1 skill").performScrollTo().performClick()
+            compose.waitForIdle()
             compose.onNodeWithText(favorita.titulo).assertIsDisplayed()
             compose.onNodeWithContentDescription("Quitar de favoritos").assertIsDisplayed()
         }) {

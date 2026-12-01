@@ -21,7 +21,9 @@ import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import com.github.takahirom.roborazzi.captureRoboImage
+import ia.configurador.app.datos.FiltroSkills
 import ia.configurador.app.datos.RepositorioPerfiles
+import ia.configurador.app.datos.filtrarSkills
 import ia.configurador.app.estado.EstadoEditor
 import ia.configurador.app.ui.PantallaSkills
 import ia.configurador.app.ui.editor.AccionesEditor
@@ -76,7 +78,8 @@ class InmersionTest {
 
     @Test
     fun laBarraLateralLlevaAlFinalDelCatalogo() {
-        val skills = CargadorSkills.incluido().skills
+        // La lista viene en el orden por defecto del filtro («Recomendadas»).
+        val skills = CargadorSkills.incluido().filtrarSkills("", FiltroSkills(), emptySet())
         compose.setContent {
             TemaConfigurador(colorDinamico = false) {
                 PantallaSkills(RepositorioPerfiles(temporal.root), remember { SnackbarHostState() }, red = remember { RedSkillsFalsa() })
@@ -144,7 +147,7 @@ class InmersionTest {
     /** Con la barra escondida, tocar el borde derecho no mueve la lista: la barra sólo se agarra después de desplazar. */
     @Test
     fun tocarElBordeConLaBarraEscondidaNoSaltaLaLista() {
-        val skills = CargadorSkills.incluido().skills
+        val skills = CargadorSkills.incluido().filtrarSkills("", FiltroSkills(), emptySet())
         compose.setContent {
             TemaConfigurador(colorDinamico = false) {
                 PantallaSkills(RepositorioPerfiles(temporal.root), remember { SnackbarHostState() }, red = remember { RedSkillsFalsa() })

@@ -24,6 +24,8 @@ data class CatalogoSkills(
     val revisadoEl: String,
     val categorias: List<CategoriaSkill>,
     val skills: List<SkillCatalogada>,
+    /** AAAA-MM-DD en que se midieron las estrellas y las descargas de las skills (null si no se midieron). */
+    val metricasAl: String? = null,
 )
 
 @Serializable
@@ -72,6 +74,17 @@ data class SkillCatalogada(
      * En todas se descarga el commit revisado y se verifica cada archivo por sha256. Ver `UrlsSkills` para el host de cada una.
      */
     val fuente: String = "github",
+    /**
+     * Estrellas del repositorio de origen (GitHub, GitLab o Codeberg; «me gusta» en Hugging Face) al medir el catálogo
+     * (pedido del usuario, 01/12/2026). Es la cantidad de personas que lo marcaron: ningún sitio publica una nota de 1 a 5.
+     * Es del repositorio entero, no de cada skill. Null si no se pudo medir.
+     */
+    val estrellas: Long? = null,
+    /**
+     * Instalaciones de esta skill que registra skills.sh (con la CLI `skills`, sin repetir equipos) al medir el catálogo.
+     * Null si skills.sh no la conoce (pasa con las publicadas fuera de GitHub).
+     */
+    val descargas: Long? = null,
 )
 
 @Serializable

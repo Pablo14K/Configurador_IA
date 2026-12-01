@@ -34,6 +34,7 @@ class AjustesViewModel internal constructor(
     fun alternarSkillFavorita(id: String) = guardar { ajustes.alternarSkillFavorita(id) }
     fun cambiarTemaVisual(visual: TemaVisual) = guardar { ajustes.cambiarTemaVisual(visual) }
     fun cambiarAnimaciones(activar: Boolean) = guardar { ajustes.cambiarAnimaciones(activar) }
+    fun cambiarFiltroSkills(filtro: ia.configurador.app.datos.FiltroSkills) = guardar { ajustes.cambiarFiltroSkills(filtro) }
     fun aceptarDocumentosLegales() = guardar {
         ajustes.aceptarDocumentosLegales(VERSION_LEGAL, java.time.LocalDate.now().toString())
     }

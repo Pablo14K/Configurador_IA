@@ -225,7 +225,13 @@ private fun Navegacion(
     val favoritasSkills = remember(valores.skillsFavoritas, ajustes) {
         FavoritasSkills(valores.skillsFavoritas, ajustes::alternarSkillFavorita)
     }
-    CompositionLocalProvider(LocalAvisoSkills provides avisoSkills, LocalFavoritasSkills provides favoritasSkills) {
+    val filtroSkills = remember(valores.filtroSkills, ajustes) {
+        PreferenciaFiltroSkills(valores.filtroSkills, ajustes::cambiarFiltroSkills)
+    }
+    CompositionLocalProvider(
+        LocalAvisoSkills provides avisoSkills, LocalFavoritasSkills provides favoritasSkills,
+        LocalFiltroSkills provides filtroSkills,
+    ) {
         Scaffold(
             containerColor = Color.Transparent, contentColor = MaterialTheme.colorScheme.onBackground,
             bottomBar = {

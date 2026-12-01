@@ -44,6 +44,11 @@ class CatalogoSkillsTest {
         // Las skills para que el texto no parezca de IA van en «documentos» (decisión del usuario, 30/11/2026).
         assertTrue("skills[0].categoria" in validar(muestra.copy(evadeDeteccion = true, categoria = "escritura")))
         assertTrue("skills[0].categoria" !in validar(muestra.copy(evadeDeteccion = true, categoria = "documentos")))
+        // Estrellas y descargas medidas (pedido del usuario, 01/12/2026): opcionales, nunca negativas.
+        assertTrue("skills[0].estrellas" in validar(muestra.copy(estrellas = -1)))
+        assertTrue("skills[0].descargas" in validar(muestra.copy(descargas = -5)))
+        assertTrue(validar(muestra.copy(estrellas = null, descargas = null)).isEmpty())
+        assertTrue(ValidadorSkills.validar(incluido.copy(metricasAl = "1 de diciembre")).any { it.ruta == "metricasAl" })
 
         val problemas = ValidadorSkills.validar(incluido.copy(revisadoEl = "", categorias = listOf(
             categoria, categoria.copy(titulo = "", grupo = "otros"),

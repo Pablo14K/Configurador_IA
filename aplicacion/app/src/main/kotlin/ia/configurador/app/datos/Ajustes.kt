@@ -45,9 +45,14 @@ data class ValoresAjustes(
     val temaVisual: TemaVisual = TemaVisual.NORMAL,
     /** Animaciones vivas (fondos, partículas, cargas). Si Android tiene las animaciones quitadas, se apagan igual. */
     val animaciones: Boolean = true,
+    /** Filtro y orden del catálogo de skills (botón «Filtros»); se recuerda entre sesiones. */
+    val filtroSkills: FiltroSkills = FiltroSkills(),
 )
 
 private val Context.almacenAjustes by preferencesDataStore(name = "ajustes")
+
+/** Valores con estructura guardados como texto (el filtro de skills); tolera campos nuevos o viejos. */
+private val jsonAjustes = kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
 
 class Ajustes(contexto: Context) {
     private val almacen = contexto.applicationContext.almacenAjustes
@@ -66,6 +71,9 @@ class Ajustes(contexto: Context) {
             fechaLegalAceptada = preferencias[FECHA_LEGAL_ACEPTADA].orEmpty(),
             temaVisual = TemaVisual.entries.firstOrNull { it.name == preferencias[TEMA_VISUAL] } ?: TemaVisual.NORMAL,
             animaciones = preferencias[ANIMACIONES] ?: true,
+            filtroSkills = preferencias[FILTRO_SKILLS]?.let { texto ->
+                runCatching { jsonAjustes.decodeFromString<FiltroSkills>(texto) }.getOrNull()
+            } ?: FiltroSkills(),
         )
     }
 
@@ -111,6 +119,10 @@ class Ajustes(contexto: Context) {
         almacen.edit { it[ANIMACIONES] = activar }
     }
 
+    suspend fun cambiarFiltroSkills(filtro: FiltroSkills) {
+        almacen.edit { it[FILTRO_SKILLS] = jsonAjustes.encodeToString(filtro) }
+    }
+
     private companion object {
         val TEMA = stringPreferencesKey("tema")
         val COLOR_DINAMICO = booleanPreferencesKey("colorDinamico")
@@ -122,5 +134,6 @@ class Ajustes(contexto: Context) {
         val FECHA_LEGAL_ACEPTADA = stringPreferencesKey("fechaLegalAceptada")
         val TEMA_VISUAL = stringPreferencesKey("temaVisual")
         val ANIMACIONES = booleanPreferencesKey("animaciones")
+        val FILTRO_SKILLS = stringPreferencesKey("filtroSkills")
     }
 }

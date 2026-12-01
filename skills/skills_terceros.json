@@ -49,7 +49,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 26,
+      "descargas": 9
     },
     {
       "id": "accessibility_hci",
@@ -71,7 +73,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 81,
+      "descargas": 9
     },
     {
       "id": "qdrant_version_upgrade",
@@ -93,7 +97,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 270,
+      "descargas": 1472
     },
     {
       "id": "address_sanitizer",
@@ -125,7 +131,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8558,
+      "descargas": 6459
     },
     {
       "id": "dpop_adoption",
@@ -147,7 +155,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 25350,
+      "descargas": 4398
     },
     {
       "id": "physics_tuning",
@@ -174,7 +184,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 18634
     },
     {
       "id": "coverage_analysis",
@@ -206,7 +218,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8558,
+      "descargas": 6547
     },
     {
       "id": "sast_scanning",
@@ -233,7 +247,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1232,
+      "descargas": 438
     },
     {
       "id": "unity_animation",
@@ -260,7 +276,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 16282
     },
     {
       "id": "ai_behavior_trees_utility_ai",
@@ -302,7 +320,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 16207
     },
     {
       "id": "codebase_architecture",
@@ -424,7 +444,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 229,
+      "descargas": 661
     },
     {
       "id": "graphql_architect",
@@ -476,7 +498,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12563,
+      "descargas": 4497
     },
     {
       "id": "odin_gamedev",
@@ -523,7 +547,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 3,
+      "descargas": 4
     },
     {
       "id": "google_cloud_solution_architecture",
@@ -570,7 +596,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 25350,
+      "descargas": 7998
     },
     {
       "id": "dots_system_architect",
@@ -627,7 +655,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 81,
+      "descargas": 3
     },
     {
       "id": "gh_address_comments",
@@ -674,7 +704,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 29242,
+      "descargas": 5429
     },
     {
       "id": "code_auditor",
@@ -696,7 +728,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 698,
+      "descargas": 348
     },
     {
       "id": "supply_chain_audit",
@@ -749,7 +783,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "auditing_compose_performance",
@@ -771,7 +806,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 536,
+      "descargas": 193
     },
     {
       "id": "playwright_skill",
@@ -818,7 +855,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 3336,
+      "descargas": 8529
     },
     {
       "id": "appium_skill",
@@ -870,7 +909,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 398,
+      "descargas": 458
     },
     {
       "id": "unreal_behavior_trees",
@@ -897,7 +938,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 14932
     },
     {
       "id": "benchmark",
@@ -920,7 +963,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "unreal_blueprints",
@@ -947,7 +991,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 15148
     },
     {
       "id": "tdd_loop",
@@ -1020,7 +1066,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "email_best_practices",
@@ -1097,7 +1144,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 220,
+      "descargas": 14935
     },
     {
       "id": "real_python_best_practices",
@@ -1145,7 +1194,8 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "unreal_best_practices",
@@ -1192,7 +1242,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 33,
+      "descargas": 180
     },
     {
       "id": "finding_duplicate_functions",
@@ -1239,7 +1291,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 441,
+      "descargas": 672
     },
     {
       "id": "qdrant_hybrid_search",
@@ -1271,7 +1325,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 270,
+      "descargas": 16
     },
     {
       "id": "godot_csharp",
@@ -1298,7 +1354,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 16381
     },
     {
       "id": "unreal_cpp_gameplay",
@@ -1325,7 +1383,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 15107
     },
     {
       "id": "qdrant_search_quality",
@@ -1377,7 +1437,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 270,
+      "descargas": 1903
     },
     {
       "id": "camera_systems",
@@ -1404,7 +1466,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 19724
     },
     {
       "id": "pict_test_designer",
@@ -1556,7 +1620,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 106,
+      "descargas": 395
     },
     {
       "id": "finishing_a_development_branch",
@@ -1578,7 +1644,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 330938,
+      "descargas": 247656
     },
     {
       "id": "survival_crafting",
@@ -1605,7 +1673,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 16671
     },
     {
       "id": "unslop_review",
@@ -1627,7 +1697,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 202,
+      "descargas": 104
     },
     {
       "id": "attach_review_to_pr",
@@ -1649,7 +1721,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1865,
+      "descargas": 1245
     },
     {
       "id": "unity_build_pipeline",
@@ -1676,7 +1750,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 15797
     },
     {
       "id": "build_test_release",
@@ -1704,7 +1780,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "implement_in_app_purchases",
@@ -1796,7 +1873,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1341,
+      "descargas": 7574
     },
     {
       "id": "cpp_concurrency",
@@ -1819,7 +1898,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "gitlab"
+      "fuente": "gitlab",
+      "estrellas": 0
     },
     {
       "id": "koin_setup",
@@ -1896,7 +1976,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 73,
+      "descargas": 64
     },
     {
       "id": "mysql",
@@ -1943,7 +2025,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 463,
+      "descargas": 443
     },
     {
       "id": "postgres",
@@ -1990,7 +2074,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 463,
+      "descargas": 681
     },
     {
       "id": "postgres_user",
@@ -2013,7 +2099,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "ai_coding_agent_guardrails",
@@ -2035,7 +2122,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1232,
+      "descargas": 402
     },
     {
       "id": "converting_email_templates",
@@ -2117,7 +2206,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 11,
+      "descargas": 57
     },
     {
       "id": "cpp_core_guidelines",
@@ -2140,7 +2231,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "gitlab"
+      "fuente": "gitlab",
+      "estrellas": 0
     },
     {
       "id": "flaky_test_fixes_skill",
@@ -2167,7 +2259,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 398,
+      "descargas": 11
     },
     {
       "id": "fix_tests",
@@ -2189,7 +2283,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1865,
+      "descargas": 1283
     },
     {
       "id": "react_email",
@@ -2241,7 +2337,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 220,
+      "descargas": 13910
     },
     {
       "id": "aws_cost_operations",
@@ -2273,7 +2371,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 380,
+      "descargas": 930
     },
     {
       "id": "gke_cluster_creation",
@@ -2300,7 +2400,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 25350,
+      "descargas": 8354
     },
     {
       "id": "pr_creator",
@@ -2332,7 +2434,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 229,
+      "descargas": 661
     },
     {
       "id": "mcp_builder",
@@ -2404,7 +2508,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 202866,
+      "descargas": 150563
     },
     {
       "id": "commit",
@@ -2426,7 +2532,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1865,
+      "descargas": 1279
     },
     {
       "id": "create_hook",
@@ -2448,7 +2556,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1865,
+      "descargas": 1260
     },
     {
       "id": "cypress_author",
@@ -2505,7 +2615,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 49,
+      "descargas": 10164
     },
     {
       "id": "architecture_review",
@@ -2548,7 +2660,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "jupyter_notebook",
@@ -2625,7 +2738,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 29242,
+      "descargas": 6308
     },
     {
       "id": "choosing_derivedstateof",
@@ -2647,7 +2762,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 536,
+      "descargas": 175
     },
     {
       "id": "bigquery_bigframes",
@@ -2684,7 +2801,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 25350,
+      "descargas": 8350
     },
     {
       "id": "godot_resource_data_patterns",
@@ -2781,7 +2900,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1016,
+      "descargas": 597
     },
     {
       "id": "systematic_debugging",
@@ -2828,7 +2949,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 330938,
+      "descargas": 355500
     },
     {
       "id": "godot_debugging_profiling",
@@ -2960,7 +3083,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1016,
+      "descargas": 568
     },
     {
       "id": "backend_development",
@@ -2983,7 +3108,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "tdd_superpowers",
@@ -3010,7 +3136,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 330938,
+      "descargas": 298339
     },
     {
       "id": "mobile_development",
@@ -3033,7 +3161,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "gh_fix_ci",
@@ -3080,7 +3209,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 29242,
+      "descargas": 12391
     },
     {
       "id": "koin_diagnose",
@@ -3157,7 +3288,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 73,
+      "descargas": 67
     },
     {
       "id": "gke_workload_scaling_troubleshooting",
@@ -3184,7 +3317,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 25350,
+      "descargas": 3212
     },
     {
       "id": "game_performance",
@@ -3226,7 +3361,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 3,
+      "descargas": 2
     },
     {
       "id": "performance_diagnosis",
@@ -3248,7 +3385,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12,
+      "descargas": 9
     },
     {
       "id": "deferring_state_reads",
@@ -3275,7 +3414,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 536,
+      "descargas": 187
     },
     {
       "id": "qdrant_sizing",
@@ -3297,7 +3438,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 270,
+      "descargas": 247
     },
     {
       "id": "api_and_interface_design",
@@ -3319,7 +3462,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 121651,
+      "descargas": 85621
     },
     {
       "id": "architecture_designer",
@@ -3366,7 +3511,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12563,
+      "descargas": 8770
     },
     {
       "id": "harness_writing",
@@ -3398,7 +3545,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8558,
+      "descargas": 6528
     },
     {
       "id": "tool_design",
@@ -3435,7 +3584,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 18461,
+      "descargas": 360
     },
     {
       "id": "frontend_ui_engineering",
@@ -3462,7 +3613,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 121651,
+      "descargas": 91627
     },
     {
       "id": "puzzle",
@@ -3489,7 +3642,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 16794
     },
     {
       "id": "roguelike",
@@ -3516,7 +3671,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 17043
     },
     {
       "id": "tower_defense",
@@ -3548,7 +3705,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 16575
     },
     {
       "id": "data_oriented_design",
@@ -3605,7 +3764,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12,
+      "descargas": 1
     },
     {
       "id": "mobile_first",
@@ -3642,7 +3803,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12,
+      "descargas": 7
     },
     {
       "id": "codebase_documenter",
@@ -3664,7 +3827,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 698,
+      "descargas": 599
     },
     {
       "id": "cypress_docs",
@@ -3686,7 +3851,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 49,
+      "descargas": 9260
     },
     {
       "id": "qdrant_deployment_options",
@@ -3708,7 +3875,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 270,
+      "descargas": 1534
     },
     {
       "id": "unreal_packaging",
@@ -3730,7 +3899,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 14966
     },
     {
       "id": "security_and_hardening",
@@ -3762,7 +3933,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 121651,
+      "descargas": 96013
     },
     {
       "id": "moe_training",
@@ -3804,7 +3977,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 213,
+      "descargas": 143
     },
     {
       "id": "interview_me",
@@ -3826,7 +4001,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 121651,
+      "descargas": 78987
     },
     {
       "id": "sending_emails",
@@ -3848,7 +4025,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 11,
+      "descargas": 64
     },
     {
       "id": "threejs_scene_setup",
@@ -3875,7 +4054,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 15877
     },
     {
       "id": "writing_skills",
@@ -3942,7 +4123,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 330938,
+      "descargas": 250934
     },
     {
       "id": "test_strategy",
@@ -3965,7 +4148,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "evaluate_tests",
@@ -4008,7 +4192,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "agent_evaluation",
@@ -4040,7 +4225,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 18461,
+      "descargas": 322
     },
     {
       "id": "advanced_evaluation",
@@ -4087,7 +4274,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 18461,
+      "descargas": 228
     },
     {
       "id": "flutter_expert",
@@ -4140,7 +4329,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "gitlab"
+      "fuente": "gitlab",
+      "estrellas": 0
     },
     {
       "id": "react_expert",
@@ -4197,7 +4387,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12563,
+      "descargas": 6064
     },
     {
       "id": "cypress_explain",
@@ -4234,7 +4426,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 49,
+      "descargas": 9064
     },
     {
       "id": "godot_export",
@@ -4261,7 +4455,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 17239
     },
     {
       "id": "godot_gdextension",
@@ -4283,7 +4479,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 36,
+      "descargas": 8
     },
     {
       "id": "phaser_arcade_physics",
@@ -4310,7 +4508,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 15728
     },
     {
       "id": "avian",
@@ -4332,7 +4532,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 139,
+      "descargas": 4
     },
     {
       "id": "unity_physics",
@@ -4364,7 +4566,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 15931
     },
     {
       "id": "git_workflow_and_versioning",
@@ -4386,7 +4590,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 121651,
+      "descargas": 81145
     },
     {
       "id": "secure_workflow_guide",
@@ -4428,7 +4634,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8558,
+      "descargas": 8542
     },
     {
       "id": "fitness_function_testing",
@@ -4451,7 +4659,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 1
     },
     {
       "id": "libfuzzer",
@@ -4483,7 +4692,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8558,
+      "descargas": 6305
     },
     {
       "id": "atheris",
@@ -4525,7 +4736,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8558,
+      "descargas": 6242
     },
     {
       "id": "cargo_fuzz",
@@ -4557,7 +4770,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8558,
+      "descargas": 6482
     },
     {
       "id": "unreal_gas",
@@ -4599,7 +4814,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 33,
+      "descargas": 157
     },
     {
       "id": "godot_gdscript",
@@ -4631,7 +4848,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 18018
     },
     {
       "id": "procedural_gen",
@@ -4663,7 +4882,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 18975
     },
     {
       "id": "matplotlib",
@@ -4715,7 +4936,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 213,
+      "descargas": 175
     },
     {
       "id": "engine_guide",
@@ -4772,7 +4995,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 7467,
+      "descargas": 121
     },
     {
       "id": "incremental_implementation",
@@ -4799,7 +5024,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 121651,
+      "descargas": 83371
     },
     {
       "id": "review_implementing",
@@ -4821,7 +5048,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 698,
+      "descargas": 260
     },
     {
       "id": "aws_cdk_development",
@@ -4853,7 +5082,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 380,
+      "descargas": 1209
     },
     {
       "id": "aws_sst_development",
@@ -4890,7 +5121,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 380,
+      "descargas": 330
     },
     {
       "id": "terraform_aws",
@@ -4927,7 +5160,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1232,
+      "descargas": 443
     },
     {
       "id": "devops_engineer",
@@ -4985,7 +5220,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "gitlab"
+      "fuente": "gitlab",
+      "estrellas": 0
     },
     {
       "id": "sign_in_with_google_web",
@@ -5032,7 +5268,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 25350,
+      "descargas": 2684
     },
     {
       "id": "unity_input_system",
@@ -5059,7 +5297,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 16087
     },
     {
       "id": "ci_cd_and_automation",
@@ -5081,7 +5321,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 121651,
+      "descargas": 79465
     },
     {
       "id": "create_ui",
@@ -5153,7 +5395,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1341,
+      "descargas": 593
     },
     {
       "id": "bevy_ui",
@@ -5175,7 +5419,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 139,
+      "descargas": 2
     },
     {
       "id": "scenario_godot_ui",
@@ -5297,7 +5543,8 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 97
     },
     {
       "id": "koin",
@@ -5374,7 +5621,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 73,
+      "descargas": 71
     },
     {
       "id": "n8n_code_javascript",
@@ -5421,7 +5670,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 6739,
+      "descargas": 7861
     },
     {
       "id": "pygame_core",
@@ -5448,7 +5699,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 14741
     },
     {
       "id": "bevy_ecs",
@@ -5475,7 +5728,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 14844
     },
     {
       "id": "love2d_core",
@@ -5502,7 +5757,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 14638
     },
     {
       "id": "kotlin_specialist",
@@ -5549,7 +5806,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12563,
+      "descargas": 5732
     },
     {
       "id": "deploy_check",
@@ -5572,7 +5831,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "localize_unity_project",
@@ -5639,7 +5899,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1341,
+      "descargas": 1146
     },
     {
       "id": "n8n_error_handling",
@@ -5686,7 +5948,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 6739,
+      "descargas": 2606
     },
     {
       "id": "gke_manifest_generation",
@@ -5733,7 +5997,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 25350,
+      "descargas": 6442
     },
     {
       "id": "schema_markup",
@@ -5765,7 +6031,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 63630,
+      "descargas": 101692
     },
     {
       "id": "memory_profiler_expert",
@@ -5797,7 +6065,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 81,
+      "descargas": 3
     },
     {
       "id": "thinking_scientific_method",
@@ -5819,7 +6089,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1785,
+      "descargas": 724
     },
     {
       "id": "tensorboard",
@@ -5866,7 +6138,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 213,
+      "descargas": 145
     },
     {
       "id": "migrate_to_rust",
@@ -5903,7 +6177,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 25350,
+      "descargas": 2551
     },
     {
       "id": "migration",
@@ -5926,7 +6202,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "gitlab"
+      "fuente": "gitlab",
+      "estrellas": 0
     },
     {
       "id": "migrate_birp_to_urp",
@@ -6018,7 +6295,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1341,
+      "descargas": 5090
     },
     {
       "id": "threat_modeling",
@@ -6045,7 +6324,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1232,
+      "descargas": 416
     },
     {
       "id": "security_threat_model",
@@ -6087,7 +6368,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 29242,
+      "descargas": 10009
     },
     {
       "id": "card_game",
@@ -6114,7 +6397,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 16733
     },
     {
       "id": "godot_2d_movement",
@@ -6146,7 +6431,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 17000
     },
     {
       "id": "godot_multiplayer",
@@ -6173,7 +6460,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 16517
     },
     {
       "id": "build_multiplayer_game",
@@ -6285,7 +6574,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1341,
+      "descargas": 648
     },
     {
       "id": "agency_unreal_multiplayer_architect",
@@ -6317,7 +6608,8 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 97
     },
     {
       "id": "unity_navmesh",
@@ -6339,7 +6631,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 15550
     },
     {
       "id": "godot_nodes_scenes",
@@ -6371,7 +6665,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 17864
     },
     {
       "id": "visual_novel",
@@ -6398,7 +6694,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 16488
     },
     {
       "id": "phaser_core",
@@ -6425,7 +6723,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 16148
     },
     {
       "id": "observability_and_instrumentation",
@@ -6452,7 +6752,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 121651,
+      "descargas": 76016
     },
     {
       "id": "performance_optimization",
@@ -6479,7 +6781,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 20044
     },
     {
       "id": "performance_optimization_addyosmani",
@@ -6511,7 +6815,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 121651,
+      "descargas": 88421
     },
     {
       "id": "efficient_programs",
@@ -6534,7 +6840,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "gitlab"
+      "fuente": "gitlab",
+      "estrellas": 0
     },
     {
       "id": "ordering_modifier_chains",
@@ -6556,7 +6863,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 536,
+      "descargas": 169
     },
     {
       "id": "n8n_workflow_patterns",
@@ -6608,7 +6917,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 6739,
+      "descargas": 12648
     },
     {
       "id": "multi_agent_patterns",
@@ -6640,7 +6951,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 18461,
+      "descargas": 395
     },
     {
       "id": "game_developer",
@@ -6687,7 +7000,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12563,
+      "descargas": 7305
     },
     {
       "id": "requesting_code_review",
@@ -6714,7 +7029,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 330938,
+      "descargas": 298382
     },
     {
       "id": "game_ci_pipeline",
@@ -6766,7 +7083,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 59,
+      "descargas": 89
     },
     {
       "id": "marketing_plan",
@@ -6863,7 +7182,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 63630,
+      "descargas": 89599
     },
     {
       "id": "writing_plans",
@@ -6885,7 +7206,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 330938,
+      "descargas": 322033
     },
     {
       "id": "planning",
@@ -7002,7 +7325,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 229,
+      "descargas": 603
     },
     {
       "id": "platformer",
@@ -7034,7 +7359,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 16793
     },
     {
       "id": "mirrord_quickstart",
@@ -7061,7 +7388,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 31,
+      "descargas": 106
     },
     {
       "id": "go",
@@ -7124,7 +7453,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "gitlab"
+      "fuente": "gitlab",
+      "estrellas": 0
     },
     {
       "id": "dspy",
@@ -7176,7 +7506,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 213,
+      "descargas": 153
     },
     {
       "id": "rpg",
@@ -7203,7 +7535,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 17558
     },
     {
       "id": "defold_core",
@@ -7245,7 +7579,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 10187
     },
     {
       "id": "property_based_testing",
@@ -7307,7 +7643,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8558,
+      "descargas": 8952
     },
     {
       "id": "behave_skill",
@@ -7339,7 +7677,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 398,
+      "descargas": 234
     },
     {
       "id": "jest_skill",
@@ -7371,7 +7711,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 398,
+      "descargas": 300
     },
     {
       "id": "robot_framework_skill",
@@ -7408,7 +7750,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 398,
+      "descargas": 260
     },
     {
       "id": "load_testing",
@@ -7431,7 +7775,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 1
     },
     {
       "id": "testing_with_sandbox",
@@ -7453,7 +7798,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 11,
+      "descargas": 63
     },
     {
       "id": "integration_testing",
@@ -7476,7 +7823,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 1
     },
     {
       "id": "hegel",
@@ -7544,7 +7892,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "bevy_testing_patterns",
@@ -7571,7 +7920,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1016,
+      "descargas": 69
     },
     {
       "id": "capybara_skill",
@@ -7608,7 +7959,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 398,
+      "descargas": 217
     },
     {
       "id": "godot_gdscript_headless_testing",
@@ -7630,7 +7983,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 14478
     },
     {
       "id": "junit_5_skill",
@@ -7662,7 +8017,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 398,
+      "descargas": 302
     },
     {
       "id": "nunit_skill",
@@ -7694,7 +8051,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 398,
+      "descargas": 218
     },
     {
       "id": "unittest_skill",
@@ -7726,7 +8085,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 398,
+      "descargas": 243
     },
     {
       "id": "xunit_skill",
@@ -7758,7 +8119,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 398,
+      "descargas": 234
     },
     {
       "id": "automated_unit_testing",
@@ -7795,7 +8158,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 81,
+      "descargas": 3
     },
     {
       "id": "webapp_testing",
@@ -7842,7 +8207,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 202866,
+      "descargas": 218893
     },
     {
       "id": "itch_publish",
@@ -7879,7 +8246,8 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 97
     },
     {
       "id": "steam_publish",
@@ -7921,7 +8289,8 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 97
     },
     {
       "id": "project_bootstrapper",
@@ -7943,7 +8312,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 698,
+      "descargas": 214
     },
     {
       "id": "dependency_updates",
@@ -7966,7 +8337,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "python_pro",
@@ -8013,7 +8385,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12563,
+      "descargas": 9857
     },
     {
       "id": "root_cause_tracing",
@@ -8035,7 +8409,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1865,
+      "descargas": 1388
     },
     {
       "id": "receiving_code_review",
@@ -8057,7 +8433,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 330938,
+      "descargas": 255928
     },
     {
       "id": "collecting_flows_safely",
@@ -8079,7 +8457,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 536,
+      "descargas": 182
     },
     {
       "id": "unity_build_size",
@@ -8141,7 +8521,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 6424
     },
     {
       "id": "code_refactor",
@@ -8163,7 +8545,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 698,
+      "descargas": 307
     },
     {
       "id": "programming_swift",
@@ -8395,7 +8779,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 46,
+      "descargas": 15
     },
     {
       "id": "bevy_reflection",
@@ -8417,7 +8803,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 139,
+      "descargas": 2
     },
     {
       "id": "bevy_debugging_profiling",
@@ -8444,7 +8832,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1016,
+      "descargas": 68
     },
     {
       "id": "vibesec",
@@ -8496,7 +8886,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1442,
+      "descargas": 37
     },
     {
       "id": "pixijs_rendering",
@@ -8523,7 +8915,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 15440
     },
     {
       "id": "dispatching_parallel_agents",
@@ -8545,7 +8939,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 330938,
+      "descargas": 251466
     },
     {
       "id": "agent_ready_repo",
@@ -8597,7 +8993,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 229,
+      "descargas": 28
     },
     {
       "id": "review_local_changes",
@@ -8619,7 +9017,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1865,
+      "descargas": 1359
     },
     {
       "id": "code_reviewer",
@@ -8671,7 +9071,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12563,
+      "descargas": 7279
     },
     {
       "id": "game_code_review",
@@ -8723,7 +9125,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 59,
+      "descargas": 96
     },
     {
       "id": "gerrit_code_review",
@@ -8765,7 +9169,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 25350,
+      "descargas": 643
     },
     {
       "id": "code_review_and_quality",
@@ -8797,7 +9203,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 121651,
+      "descargas": 98818
     },
     {
       "id": "thinking_red_team",
@@ -8819,7 +9227,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1785,
+      "descargas": 867
     },
     {
       "id": "svelte_runes",
@@ -8877,7 +9287,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "pragmatic_rust",
@@ -8940,7 +9351,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "unity_scriptableobjects",
@@ -8967,7 +9379,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 16024
     },
     {
       "id": "mlflow",
@@ -9019,7 +9433,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 213,
+      "descargas": 145
     },
     {
       "id": "instruction_surface_security",
@@ -9056,7 +9472,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 18461,
+      "descargas": 15
     },
     {
       "id": "wordpress_plugin_security",
@@ -9099,7 +9517,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "huggingface"
+      "fuente": "huggingface",
+      "estrellas": 1
     },
     {
       "id": "secure_code_guardian",
@@ -9146,7 +9565,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12563,
+      "descargas": 5746
     },
     {
       "id": "bevy_picking",
@@ -9168,7 +9589,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 139,
+      "descargas": 2
     },
     {
       "id": "godot_signals_groups",
@@ -9195,7 +9618,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 17308
     },
     {
       "id": "aws_serverless_eda",
@@ -9247,7 +9672,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 380,
+      "descargas": 763
     },
     {
       "id": "godot_shaders",
@@ -9274,7 +9701,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 17851
     },
     {
       "id": "ios_simulator_skill",
@@ -9536,7 +9965,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1344,
+      "descargas": 2531
     },
     {
       "id": "n8n_expression_syntax",
@@ -9573,7 +10004,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 6739,
+      "descargas": 7291
     },
     {
       "id": "save_systems",
@@ -9600,7 +10033,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 19711
     },
     {
       "id": "memory_systems",
@@ -9632,7 +10067,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 18461,
+      "descargas": 411
     },
     {
       "id": "n8n_subworkflows",
@@ -9669,7 +10106,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 6739,
+      "descargas": 2511
     },
     {
       "id": "supabase",
@@ -9701,7 +10140,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12,
+      "descargas": 48
     },
     {
       "id": "vaex",
@@ -9753,7 +10194,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 213,
+      "descargas": 155
     },
     {
       "id": "shader_programming",
@@ -9780,7 +10223,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 18754
     },
     {
       "id": "prompt_engineering",
@@ -9802,7 +10247,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1865,
+      "descargas": 1560
     },
     {
       "id": "unity_tilemap_2d",
@@ -9824,7 +10271,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 12511,
+      "descargas": 15528
     },
     {
       "id": "using_tmux_for_interactive_commands",
@@ -9851,7 +10300,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 441,
+      "descargas": 521
     },
     {
       "id": "qdrant_memory_usage_optimization",
@@ -9873,7 +10324,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 270,
+      "descargas": 12
     },
     {
       "id": "mcp_cli",
@@ -9895,7 +10348,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 441,
+      "descargas": 497
     },
     {
       "id": "insecure_defaults",
@@ -9923,7 +10378,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "wycheproof",
@@ -9955,7 +10411,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8558,
+      "descargas": 6221
     },
     {
       "id": "flutter_verify",
@@ -9978,7 +10436,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "verification_before_completion",
@@ -10000,7 +10459,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 330938,
+      "descargas": 296932
     },
     {
       "id": "vue_expert_js",
@@ -10047,7 +10508,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12563,
+      "descargas": 4505
     },
     {
       "id": "animate",
@@ -10069,7 +10532,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 496,
+      "descargas": 775
     },
     {
       "id": "colorize",
@@ -10091,7 +10556,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 496,
+      "descargas": 1105
     },
     {
       "id": "theme_factory",
@@ -10173,7 +10640,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 202866,
+      "descargas": 109403
     },
     {
       "id": "genart",
@@ -10275,7 +10744,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 201,
+      "descargas": 15
     },
     {
       "id": "game_design_bartle_archetype_audit",
@@ -10307,7 +10778,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 109,
+      "descargas": 46
     },
     {
       "id": "game_design_flow_audit",
@@ -10339,7 +10812,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 109,
+      "descargas": 78
     },
     {
       "id": "game_design_fairness_frustration_audit",
@@ -10371,7 +10846,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 109,
+      "descargas": 76
     },
     {
       "id": "audit",
@@ -10393,7 +10870,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 496,
+      "descargas": 1156
     },
     {
       "id": "typography_audit",
@@ -10855,7 +11334,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 229,
+      "descargas": 1282
     },
     {
       "id": "ui_craft",
@@ -11047,7 +11528,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 496,
+      "descargas": 1830
     },
     {
       "id": "critique",
@@ -11069,7 +11552,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 496,
+      "descargas": 797
     },
     {
       "id": "diseno_frontend",
@@ -11096,7 +11581,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 202866,
+      "descargas": 1191561
     },
     {
       "id": "design_product",
@@ -11124,7 +11611,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "ui_craft_editorial",
@@ -11146,7 +11634,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 496,
+      "descargas": 1127
     },
     {
       "id": "ui_craft_minimal",
@@ -11168,7 +11658,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 496,
+      "descargas": 1126
     },
     {
       "id": "open_rpg_system_designer",
@@ -11210,7 +11702,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 109,
+      "descargas": 32
     },
     {
       "id": "superdesign",
@@ -11292,7 +11786,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1104,
+      "descargas": 12634
     },
     {
       "id": "canvas_design",
@@ -11724,7 +12220,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 202866,
+      "descargas": 143710
     },
     {
       "id": "swiftui_design_skill",
@@ -11806,7 +12304,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 218,
+      "descargas": 1350
     },
     {
       "id": "ui_design",
@@ -12493,7 +12993,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 229,
+      "descargas": 1694
     },
     {
       "id": "unhappy",
@@ -12515,7 +13017,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 496,
+      "descargas": 740
     },
     {
       "id": "game_design_design_pillars_extractor",
@@ -12547,7 +13051,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 109,
+      "descargas": 54
     },
     {
       "id": "imagegen",
@@ -12619,7 +13125,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 29242,
+      "descargas": 6943
     },
     {
       "id": "game_design_molyneux_lens",
@@ -12651,7 +13159,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 109,
+      "descargas": 44
     },
     {
       "id": "polish",
@@ -12673,7 +13183,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 496,
+      "descargas": 679
     },
     {
       "id": "ai_slop",
@@ -12696,7 +13208,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "thinking_pre_mortem",
@@ -12718,7 +13231,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1785,
+      "descargas": 874
     },
     {
       "id": "cognitive_load_analyser",
@@ -12740,7 +13255,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1054,
+      "descargas": 293
     },
     {
       "id": "opportunity_solution_tree",
@@ -12772,7 +13289,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8206,
+      "descargas": 3005
     },
     {
       "id": "thinking_steel_manning",
@@ -12794,7 +13313,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1785,
+      "descargas": 750
     },
     {
       "id": "attribution",
@@ -12841,7 +13362,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 63630,
+      "descargas": 58033
     },
     {
       "id": "avoid_ai_writing",
@@ -12889,7 +13412,9 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 6446,
+      "descargas": 5733
     },
     {
       "id": "notion_knowledge_capture",
@@ -12996,7 +13521,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 29242,
+      "descargas": 3904
     },
     {
       "id": "porters_five_forces",
@@ -13018,7 +13545,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 28425,
+      "descargas": 3100
     },
     {
       "id": "porters_five_forces_deanpeters",
@@ -13055,7 +13584,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8206,
+      "descargas": 1058
     },
     {
       "id": "internal_comms",
@@ -13102,7 +13633,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 202866,
+      "descargas": 91427
     },
     {
       "id": "markdown_to_epub_converter",
@@ -13144,7 +13677,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 174,
+      "descargas": 746
     },
     {
       "id": "docx",
@@ -13466,7 +14001,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 202866,
+      "descargas": 229510
     },
     {
       "id": "pptx",
@@ -13773,7 +14310,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 202866,
+      "descargas": 267821
     },
     {
       "id": "alterlab_ai_use_disclosure",
@@ -13825,7 +14364,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 86,
+      "descargas": 7
     },
     {
       "id": "define_goal",
@@ -13857,7 +14398,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 29242,
+      "descargas": 3259
     },
     {
       "id": "unblock_action",
@@ -13879,7 +14422,8 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "descargas": 163
     },
     {
       "id": "voice_checker",
@@ -13902,7 +14446,9 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 724,
+      "descargas": 261
     },
     {
       "id": "ai_writing_detector",
@@ -13940,7 +14486,9 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 6446,
+      "descargas": 79
     },
     {
       "id": "ai_check",
@@ -13962,7 +14510,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 657,
+      "descargas": 184
     },
     {
       "id": "flowchart_creator",
@@ -14004,7 +14554,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 698,
+      "descargas": 774
     },
     {
       "id": "alterlab_preregistration_discipline",
@@ -14046,7 +14598,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 86,
+      "descargas": 62
     },
     {
       "id": "productive_failure_desirable_difficulty",
@@ -14068,7 +14622,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1054,
+      "descargas": 184
     },
     {
       "id": "presentation_creator",
@@ -14135,7 +14691,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 229,
+      "descargas": 1085
     },
     {
       "id": "biophilic_learning_environment_designer",
@@ -14157,7 +14715,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1054,
+      "descargas": 172
     },
     {
       "id": "doc",
@@ -14195,7 +14755,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "gitlab"
+      "fuente": "gitlab",
+      "estrellas": 0
     },
     {
       "id": "technical_doc_creator",
@@ -14232,7 +14793,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 698,
+      "descargas": 223
     },
     {
       "id": "decision_doc",
@@ -14254,7 +14817,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12,
+      "descargas": 55
     },
     {
       "id": "humanizer_ru",
@@ -14376,7 +14941,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 629,
+      "descargas": 1738
     },
     {
       "id": "erroneous_example_designer",
@@ -14398,7 +14965,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1054,
+      "descargas": 210
     },
     {
       "id": "ghostwriter",
@@ -14561,7 +15130,9 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 229,
+      "descargas": 355
     },
     {
       "id": "persuasive_legal_writing",
@@ -14588,7 +15159,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 990,
+      "descargas": 19
     },
     {
       "id": "product_spec",
@@ -14620,7 +15193,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12,
+      "descargas": 9
     },
     {
       "id": "systems_paper_writing",
@@ -14717,7 +15292,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 213,
+      "descargas": 172
     },
     {
       "id": "ai_writing_detox",
@@ -14755,7 +15332,9 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 469,
+      "descargas": 366
     },
     {
       "id": "teach_back_evaluator",
@@ -14777,7 +15356,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1054,
+      "descargas": 183
     },
     {
       "id": "article_extractor",
@@ -14799,7 +15380,8 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "descargas": 669
     },
     {
       "id": "learn_this",
@@ -14821,7 +15403,8 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "descargas": 195
     },
     {
       "id": "workshop_facilitation",
@@ -14848,7 +15431,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8206,
+      "descargas": 2507
     },
     {
       "id": "case_briefer",
@@ -14890,7 +15475,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 990,
+      "descargas": 6
     },
     {
       "id": "paper_card",
@@ -14917,7 +15504,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 213,
+      "descargas": 84
     },
     {
       "id": "fact_check_workflow",
@@ -14944,7 +15533,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 469,
+      "descargas": 749
     },
     {
       "id": "master_claude_for_legal",
@@ -15136,7 +15727,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 82,
+      "descargas": 29
     },
     {
       "id": "free_tools",
@@ -15173,7 +15766,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 63630,
+      "descargas": 93390
     },
     {
       "id": "user_story",
@@ -15215,7 +15810,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8206,
+      "descargas": 4522
     },
     {
       "id": "xlsx",
@@ -15497,7 +16094,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 202866,
+      "descargas": 209413
     },
     {
       "id": "sepia",
@@ -15620,7 +16219,9 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 3994,
+      "descargas": 1986
     },
     {
       "id": "unslop_file",
@@ -15743,7 +16344,9 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 202,
+      "descargas": 111
     },
     {
       "id": "agentic_humanizer",
@@ -15886,7 +16489,9 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 62,
+      "descargas": 84
     },
     {
       "id": "turkish_anti_ai_skill",
@@ -16044,7 +16649,9 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 339,
+      "descargas": 207
     },
     {
       "id": "humanize_skills",
@@ -16481,7 +17088,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 49,
+      "descargas": 125
     },
     {
       "id": "viet_nhu_nguoi",
@@ -16619,7 +17228,9 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 85,
+      "descargas": 38
     },
     {
       "id": "humanize",
@@ -16647,7 +17258,9 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 657,
+      "descargas": 206
     },
     {
       "id": "my_humanizer_es_en",
@@ -16710,7 +17323,9 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 4,
+      "descargas": 21
     },
     {
       "id": "stakeholder_identification",
@@ -16747,7 +17362,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8206,
+      "descargas": 999
     },
     {
       "id": "recommendation_canvas",
@@ -16784,7 +17401,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8206,
+      "descargas": 2294
     },
     {
       "id": "startup_canvas",
@@ -16806,7 +17425,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 28425,
+      "descargas": 3605
     },
     {
       "id": "business_model",
@@ -16828,7 +17449,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 28425,
+      "descargas": 4185
     },
     {
       "id": "lean_canvas",
@@ -16850,7 +17473,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 28425,
+      "descargas": 3253
     },
     {
       "id": "bibtex_hygiene",
@@ -16877,7 +17502,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 213,
+      "descargas": 237
     },
     {
       "id": "unslop_reasoning",
@@ -16900,7 +17527,9 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 202,
+      "descargas": 102
     },
     {
       "id": "interdisciplinary_real_world_connection",
@@ -16922,7 +17551,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1054,
+      "descargas": 177
     },
     {
       "id": "customer_journey_map",
@@ -16944,7 +17575,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 28425,
+      "descargas": 3503
     },
     {
       "id": "decision_rights_matrix",
@@ -16981,7 +17614,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8206,
+      "descargas": 79
     },
     {
       "id": "humanize_scan",
@@ -17004,7 +17639,9 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 6859,
+      "descargas": 487
     },
     {
       "id": "feedback_quality_analyser",
@@ -17026,7 +17663,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1054,
+      "descargas": 205
     },
     {
       "id": "natural_japanese",
@@ -17143,7 +17782,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 2094,
+      "descargas": 5929
     },
     {
       "id": "unslop_commit",
@@ -17166,7 +17807,9 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 202,
+      "descargas": 108
     },
     {
       "id": "sales_value_narrative",
@@ -17203,7 +17846,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8206,
+      "descargas": 79
     },
     {
       "id": "ideal_customer_profile",
@@ -17225,7 +17870,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 28425,
+      "descargas": 3354
     },
     {
       "id": "adaptive_hint_sequence_designer",
@@ -17247,7 +17894,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1054,
+      "descargas": 208
     },
     {
       "id": "ship_learn_next",
@@ -17269,7 +17918,8 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "descargas": 288
     },
     {
       "id": "incident_response_plan",
@@ -17292,7 +17942,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 1
     },
     {
       "id": "roadmap_planning",
@@ -17329,7 +17980,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8206,
+      "descargas": 4049
     },
     {
       "id": "spaced_practice_scheduler",
@@ -17351,7 +18004,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1054,
+      "descargas": 277
     },
     {
       "id": "interleaving_unit_planner",
@@ -17373,7 +18028,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1054,
+      "descargas": 205
     },
     {
       "id": "family_history_planning",
@@ -17490,7 +18147,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 143,
+      "descargas": 67
     },
     {
       "id": "retrieval_practice_generator",
@@ -17512,7 +18171,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1054,
+      "descargas": 319
     },
     {
       "id": "discernment_nudge",
@@ -17539,7 +18200,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 202866,
+      "descargas": 21944
     },
     {
       "id": "thinking_socratic",
@@ -17561,7 +18224,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1785,
+      "descargas": 779
     },
     {
       "id": "oral_argument",
@@ -17588,7 +18253,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 990,
+      "descargas": 10
     },
     {
       "id": "fundraising",
@@ -17620,7 +18287,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12,
+      "descargas": 9
     },
     {
       "id": "academic_pptx",
@@ -17667,7 +18336,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1744,
+      "descargas": 1464
     },
     {
       "id": "academic_humanizer",
@@ -17734,7 +18405,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 6807,
+      "descargas": 1157
     },
     {
       "id": "yomiyasu",
@@ -17961,7 +18634,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 3608,
+      "descargas": 21029
     },
     {
       "id": "humanizer_zh",
@@ -18023,7 +18698,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 24105,
+      "descargas": 61201
     },
     {
       "id": "structural_humanizer",
@@ -18061,7 +18738,9 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 389,
+      "descargas": 68
     },
     {
       "id": "zero_slop",
@@ -18599,7 +19278,9 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 182,
+      "descargas": 208
     },
     {
       "id": "anti_vibe_writing",
@@ -18687,7 +19368,9 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 137,
+      "descargas": 70
     },
     {
       "id": "aigc_detector",
@@ -18745,7 +19428,9 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 167,
+      "descargas": 12
     },
     {
       "id": "qu_ai_wei",
@@ -19092,7 +19777,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 798,
+      "descargas": 1273
     },
     {
       "id": "ste80_humanizer",
@@ -19340,7 +20027,9 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 1189,
+      "descargas": 873
     },
     {
       "id": "irac_prompt_stephane_boghossian",
@@ -19367,7 +20056,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 990,
+      "descargas": 7
     },
     {
       "id": "session_log",
@@ -19389,7 +20080,8 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "descargas": 177
     },
     {
       "id": "paper_summarizer",
@@ -19412,7 +20104,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 0
     },
     {
       "id": "literature_review",
@@ -19435,7 +20128,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 1
     },
     {
       "id": "outdoor_learning_sequence_designer",
@@ -19457,7 +20151,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1054,
+      "descargas": 172
     },
     {
       "id": "eol_stakeholder_sequence",
@@ -19494,7 +20190,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8206,
+      "descargas": 1077
     },
     {
       "id": "tam_sam_som_calculator",
@@ -19531,7 +20229,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 8206,
+      "descargas": 2460
     },
     {
       "id": "human_writing",
@@ -19604,7 +20304,9 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 4821,
+      "descargas": 980
     },
     {
       "id": "work_humanizer",
@@ -19637,7 +20339,9 @@
       ],
       "traeScripts": true,
       "revisadoEl": "2026-11-30",
-      "evadeDeteccion": true
+      "evadeDeteccion": true,
+      "estrellas": 140,
+      "descargas": 105
     },
     {
       "id": "pdf",
@@ -19714,7 +20418,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 202866,
+      "descargas": 241312
     },
     {
       "id": "transcribe",
@@ -19766,7 +20472,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 29242,
+      "descargas": 4368
     },
     {
       "id": "source_verification",
@@ -19838,7 +20546,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 469,
+      "descargas": 533
     },
     {
       "id": "adaptation",
@@ -19890,7 +20600,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 472,
+      "descargas": 562
     },
     {
       "id": "worldbuilding",
@@ -19957,7 +20669,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 472,
+      "descargas": 1358
     },
     {
       "id": "create_slop_grader_rules",
@@ -19979,7 +20693,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 37,
+      "descargas": 1
     },
     {
       "id": "humanizer_voces",
@@ -20026,7 +20742,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 335,
+      "descargas": 1533
     },
     {
       "id": "emails",
@@ -20068,7 +20786,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 63630,
+      "descargas": 99365
     },
     {
       "id": "theme_craft",
@@ -20115,7 +20835,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 472,
+      "descargas": 593
     },
     {
       "id": "copy_editing",
@@ -20157,7 +20879,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 63630,
+      "descargas": 174284
     },
     {
       "id": "reader_first_technical_edit",
@@ -20194,7 +20918,8 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 990
     },
     {
       "id": "write_concisely",
@@ -20216,7 +20941,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 1865,
+      "descargas": 1443
     },
     {
       "id": "chapter_writing",
@@ -20253,7 +20980,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 472,
+      "descargas": 1129
     },
     {
       "id": "thriller_writing",
@@ -20415,7 +21144,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 38,
+      "descargas": 10
     },
     {
       "id": "verse_craft",
@@ -20452,7 +21183,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 472,
+      "descargas": 542
     },
     {
       "id": "newsroom_style",
@@ -20479,7 +21212,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 469,
+      "descargas": 297
     },
     {
       "id": "taste_evals",
@@ -20511,7 +21246,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12,
+      "descargas": 1
     },
     {
       "id": "eli5",
@@ -20543,7 +21280,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 229,
+      "descargas": 463
     },
     {
       "id": "character_management",
@@ -20585,7 +21324,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 472,
+      "descargas": 1173
     },
     {
       "id": "humanizador",
@@ -20677,7 +21418,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 75501,
+      "descargas": 15117
     },
     {
       "id": "humanize_voz",
@@ -20714,7 +21457,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12,
+      "descargas": 6
     },
     {
       "id": "story_init",
@@ -20746,7 +21491,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 472,
+      "descargas": 1149
     },
     {
       "id": "false_positive_reviewer",
@@ -20773,7 +21520,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 6446,
+      "descargas": 61
     },
     {
       "id": "story_research",
@@ -20805,7 +21554,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 472,
+      "descargas": 560
     },
     {
       "id": "inclusive_language",
@@ -20828,7 +21579,8 @@
       ],
       "traeScripts": false,
       "revisadoEl": "2026-12-01",
-      "fuente": "codeberg"
+      "fuente": "codeberg",
+      "estrellas": 1
     },
     {
       "id": "cold_outreach",
@@ -20875,7 +21627,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12,
+      "descargas": 9
     },
     {
       "id": "naming",
@@ -21032,7 +21786,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 145,
+      "descargas": 173
     },
     {
       "id": "reader_panel",
@@ -21079,7 +21835,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 472,
+      "descargas": 546
     },
     {
       "id": "story_pitch",
@@ -21106,7 +21864,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 469,
+      "descargas": 226
     },
     {
       "id": "publishing",
@@ -21158,7 +21918,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 472,
+      "descargas": 557
     },
     {
       "id": "econ_write",
@@ -21200,7 +21962,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 762,
+      "descargas": 327
     },
     {
       "id": "copywriting",
@@ -21242,7 +22006,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 63630,
+      "descargas": 273428
     },
     {
       "id": "write",
@@ -21289,7 +22055,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 407,
+      "descargas": 5
     },
     {
       "id": "unslop_academic_writing",
@@ -21326,7 +22094,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 213,
+      "descargas": 471
     },
     {
       "id": "slop_grading",
@@ -21633,7 +22403,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 37,
+      "descargas": 2
     },
     {
       "id": "editorial_review",
@@ -21675,7 +22447,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 472,
+      "descargas": 567
     },
     {
       "id": "ui_copy",
@@ -21702,7 +22476,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12,
+      "descargas": 9
     },
     {
       "id": "fact_check",
@@ -21734,7 +22510,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 12,
+      "descargas": 2
     },
     {
       "id": "voice_style",
@@ -21766,7 +22544,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 472,
+      "descargas": 627
     },
     {
       "id": "mc_harmony",
@@ -21793,7 +22573,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 244,
+      "descargas": 76
     },
     {
       "id": "music_composition",
@@ -22495,7 +23277,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 115,
+      "descargas": 442
     },
     {
       "id": "slack_gif_creator",
@@ -22547,7 +23331,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 202866,
+      "descargas": 85687
     },
     {
       "id": "game_audio_director",
@@ -22584,7 +23370,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 59,
+      "descargas": 104
     },
     {
       "id": "game_creative_director",
@@ -22616,7 +23404,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 59,
+      "descargas": 106
     },
     {
       "id": "game_art_director",
@@ -22648,7 +23438,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 59,
+      "descargas": 130
     },
     {
       "id": "game_narrative_director",
@@ -22685,7 +23477,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 59,
+      "descargas": 156
     },
     {
       "id": "game_ux_designer",
@@ -22722,7 +23516,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 59,
+      "descargas": 107
     },
     {
       "id": "game_economy_designer",
@@ -22759,7 +23555,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 59,
+      "descargas": 170
     },
     {
       "id": "lyric_writer",
@@ -22796,7 +23594,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 724,
+      "descargas": 588
     },
     {
       "id": "mc_melody",
@@ -22823,7 +23623,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 244,
+      "descargas": 80
     },
     {
       "id": "interactive_fiction",
@@ -23550,7 +24352,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 42,
+      "descargas": 32
     },
     {
       "id": "speech",
@@ -23647,7 +24451,9 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 29242,
+      "descargas": 4015
     },
     {
       "id": "game_brainstorm",
@@ -23679,7 +24485,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 59,
+      "descargas": 109
     },
     {
       "id": "album_conceptualizer",
@@ -23706,7 +24514,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 724,
+      "descargas": 273
     },
     {
       "id": "game_jam_mode",
@@ -23738,7 +24548,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 59,
+      "descargas": 86
     },
     {
       "id": "game_producer",
@@ -23770,7 +24582,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 59,
+      "descargas": 99
     },
     {
       "id": "mc_progressions",
@@ -23802,7 +24616,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 244,
+      "descargas": 74
     },
     {
       "id": "pronunciation_specialist",
@@ -23829,7 +24645,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 724,
+      "descargas": 302
     },
     {
       "id": "lyric_refiner",
@@ -23851,7 +24669,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 724,
+      "descargas": 289
     },
     {
       "id": "cook",
@@ -23963,7 +24783,8 @@
         }
       ],
       "traeScripts": true,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 1
     },
     {
       "id": "game_design_review",
@@ -23995,7 +24816,9 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-29"
+      "revisadoEl": "2026-11-29",
+      "estrellas": 59,
+      "descargas": 110
     },
     {
       "id": "lyric_reviewer",
@@ -24022,7 +24845,10 @@
         }
       ],
       "traeScripts": false,
-      "revisadoEl": "2026-11-30"
+      "revisadoEl": "2026-11-30",
+      "estrellas": 724,
+      "descargas": 377
     }
-  ]
+  ],
+  "metricasAl": "2026-12-01"
 }

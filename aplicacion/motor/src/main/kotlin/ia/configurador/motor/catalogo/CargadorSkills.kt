@@ -28,6 +28,7 @@ private val segmentoGitLab = Regex("[A-Za-z0-9._-]+")
 private val repositorioCodeberg = Regex("[A-Za-z0-9._-]+/[A-Za-z0-9._-]+")
 private val repositorioHuggingFace = Regex("(?:datasets/|spaces/)?[A-Za-z0-9._-]+/[A-Za-z0-9._-]+")
 internal val commitSkill = Regex("[A-Fa-f0-9]{40}")
+private val fechaMetricas = Regex("\\d{4}-\\d{2}-\\d{2}")
 internal val hashSkill = Regex("[A-Fa-f0-9]{64}")
 
 internal fun repositorioSkillValido(fuente: FuenteSkill, repositorio: String): Boolean {
@@ -58,6 +59,8 @@ internal fun rutasCatalogadasValidas(skill: SkillCatalogada): Boolean {
 object ValidadorSkills {
     fun validar(c: CatalogoSkills): List<ProblemaCatalogo> = buildList {
         if (c.revisadoEl.isBlank()) add(ProblemaCatalogo("revisadoEl", "Completa la fecha de revisión."))
+        if (c.metricasAl != null && !fechaMetricas.matches(c.metricasAl))
+            add(ProblemaCatalogo("metricasAl", "Usa una fecha AAAA-MM-DD."))
         val categorias = c.categorias.associateBy { it.id }
         val idsCategorias = mutableSetOf<String>()
         for ((i, categoria) in c.categorias.withIndex()) {
@@ -82,6 +85,8 @@ object ValidadorSkills {
                 if (valor.isBlank()) add(ProblemaCatalogo("$ruta.$campo", "Completa este campo."))
             }
             if (skill.categoria !in categorias) add(ProblemaCatalogo("$ruta.categoria", "Elige una categoría del catálogo."))
+            if ((skill.estrellas ?: 0) < 0) add(ProblemaCatalogo("$ruta.estrellas", "Las estrellas no pueden ser negativas."))
+            if ((skill.descargas ?: 0) < 0) add(ProblemaCatalogo("$ruta.descargas", "Las descargas no pueden ser negativas."))
             if (skill.evadeDeteccion && skill.categoria != "documentos")
                 add(ProblemaCatalogo("$ruta.categoria", "Las skills para que el texto no parezca de IA van en «documentos»."))
             val fuente = FuenteSkill.de(skill.fuente)

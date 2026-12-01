@@ -1,5 +1,15 @@
 package ia.configurador.app.ui
 
+import ia.configurador.app.ui.componentes.HojaFiltrosSkills
+import ia.configurador.app.datos.filtrarSkills
+import ia.configurador.app.datos.FiltroSkills
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Badge
+import androidx.compose.material.icons.outlined.FilterList
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -111,19 +121,21 @@ internal fun ListaSkills(
     acciones: @Composable (SkillCatalogada) -> Unit,
 ) {
     var consulta by rememberSaveable { mutableStateOf("") }
-    var categoria by rememberSaveable { mutableStateOf<String?>(null) }
-    var soloFavoritas by rememberSaveable { mutableStateOf(false) }
+    // Filtro guardado en Ajustes (pedido del usuario, 01/12/2026); sin proveedor (vistas previas), queda en memoria.
+    val preferenciaFiltro = LocalFiltroSkills.current
+    var filtro by remember(preferenciaFiltro.filtro) { mutableStateOf(preferenciaFiltro.filtro) }
+    val cambiarFiltro: (FiltroSkills) -> Unit = { nuevo ->
+        filtro = nuevo
+        preferenciaFiltro.cambiar(nuevo)
+    }
+    var mostrarFiltros by rememberSaveable { mutableStateOf(false) }
     val favoritas = LocalFavoritasSkills.current
     val foco = LocalFocusManager.current
     val datos = catalogo?.getOrNull()
     val cantidades = remember(datos) { datos?.skills.orEmpty().groupingBy { it.categoria }.eachCount() }
     val categorias = remember(datos) { datos?.categorias.orEmpty().associate { it.id to it.titulo } }
-    val filtroCategoria = categoria?.takeIf { it in categorias }
-    LaunchedEffect(datos, categoria) {
-        if (datos != null && filtroCategoria == null) categoria = null
-    }
-    val coincidencias = remember(datos, consulta, filtroCategoria, soloFavoritas, favoritas.ids) {
-        datos?.buscarSkills(consulta, filtroCategoria, favoritas.ids.takeIf { soloFavoritas }).orEmpty()
+    val coincidencias = remember(datos, consulta, filtro, favoritas.ids) {
+        datos?.filtrarSkills(consulta, filtro, favoritas.ids).orEmpty()
     }
 
     val estadoLista = rememberLazyListState()
@@ -163,35 +175,40 @@ internal fun ListaSkills(
                 )
             }
             item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(Espacio.sm)) {
-                    item {
-                        FilterChip(filtroCategoria == null && !soloFavoritas, {
-                            categoria = null
-                            soloFavoritas = false
-                        }, { Text("Todas (${datos.skills.size})") })
-                    }
-                    item {
-                        val cantidad = datos.skills.count { it.id in favoritas.ids }
-                        FilterChip(soloFavoritas, {
-                            soloFavoritas = !soloFavoritas
-                            categoria = null
-                        }, { Text("Favoritos ($cantidad)") }, leadingIcon = {
-                            Icon(Icons.Filled.Star, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize))
-                        })
-                    }
-                    items(datos.categorias, key = { it.id }) { opcion ->
-                        val cantidad = cantidades[opcion.id] ?: 0
-                        FilterChip(categoria == opcion.id, {
-                            categoria = if (categoria == opcion.id) null else opcion.id
-                            soloFavoritas = false
-                        }, { Text("${opcion.titulo} ($cantidad)") })
+                // Un solo botón «Filtros» en lugar de los chips (pedido del usuario, 01/12/2026).
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "${if (coincidencias.size == 1) "1 skill" else "${coincidencias.size} skills"} · ${filtro.orden.etiqueta}",
+                        Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    BadgedBox(badge = { if (filtro.activos > 0) Badge { Text("${filtro.activos}") } }) {
+                        FilledTonalButton(
+                            onClick = { mostrarFiltros = true },
+                            modifier = Modifier.semantics {
+                                if (filtro.activos > 0) stateDescription = "${filtro.activos} cambiados"
+                            },
+                        ) {
+                            Icon(Icons.Outlined.FilterList, contentDescription = null, Modifier.size(FilterChipDefaults.IconSize))
+                            Spacer(Modifier.width(Espacio.sm))
+                            Text("Filtros")
+                        }
                     }
                 }
             }
             if (coincidencias.isEmpty()) item {
-                if (soloFavoritas && consulta.isBlank()) EstadoVacio(Icons.Outlined.StarBorder, "Aún no tienes favoritos",
-                    "Toca la estrella de una skill para guardarla aquí.")
-                else EstadoVacio(Icons.Outlined.Search, "No se encontraron skills", "Prueba otra búsqueda o categoría.")
+                when {
+                    filtro.soloFavoritas && favoritas.ids.none { id -> datos.skills.any { it.id == id } } && consulta.isBlank() ->
+                        EstadoVacio(Icons.Outlined.StarBorder, "Aún no tienes favoritos",
+                            "Toca la estrella de una skill para guardarla aquí.",
+                            textoAccion = "Quitar filtros", onAccion = { cambiarFiltro(filtro.copy(soloFavoritas = false)) })
+                    filtro.recortan -> EstadoVacio(Icons.Outlined.FilterList, "Ninguna skill cumple los filtros",
+                        "Prueba otra búsqueda o afloja los filtros.",
+                        textoAccion = "Quitar filtros",
+                        onAccion = { cambiarFiltro(FiltroSkills(orden = filtro.orden)) })
+                    else -> EstadoVacio(Icons.Outlined.Search, "No se encontraron skills", "Prueba otra búsqueda.")
+                }
             }
             items(coincidencias, key = { it.id }) { skill ->
                 TarjetaSkill(
@@ -212,6 +229,18 @@ internal fun ListaSkills(
                     "El catálogo incluido no se pudo leer. Actualiza la app y vuelve a intentarlo.")
             }
         }
+    }
+    if (mostrarFiltros && datos != null) {
+        HojaFiltrosSkills(
+            filtro = filtro,
+            categorias = datos.categorias,
+            cantidadPorCategoria = cantidades,
+            cantidadFavoritas = datos.skills.count { it.id in favoritas.ids },
+            resultados = coincidencias.size,
+            metricasAl = datos.metricasAl,
+            alCambiar = cambiarFiltro,
+            alCerrar = { mostrarFiltros = false },
+        )
     }
     BarraDesplazamientoRapido(
         estadoLista, Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
@@ -284,6 +313,11 @@ internal fun MensajeCatalogoSkill(mensaje: String) {
 internal data class FavoritasSkills(val ids: Set<String> = emptySet(), val alternar: (String) -> Unit = {})
 
 internal val LocalFavoritasSkills = compositionLocalOf { FavoritasSkills() }
+
+/** Filtro del catálogo guardado en Ajustes; [cambiar] lo guarda. */
+internal data class PreferenciaFiltroSkills(val filtro: FiltroSkills = FiltroSkills(), val cambiar: (FiltroSkills) -> Unit = {})
+
+internal val LocalFiltroSkills = compositionLocalOf { PreferenciaFiltroSkills() }
 
 /** Preferencia «Avisar que se necesita Internet» (Ajustes); la casilla «No volver a mostrar» llama a [ocultar]. */
 internal data class PreferenciaAvisoSkills(val mostrar: Boolean = true, val ocultar: () -> Unit = {})

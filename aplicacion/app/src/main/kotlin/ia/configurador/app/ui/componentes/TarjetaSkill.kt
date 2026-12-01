@@ -1,5 +1,14 @@
 package ia.configurador.app.ui.componentes
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import ia.configurador.app.datos.cantidadCorta
+import ia.configurador.app.datos.cantidadCompleta
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -33,6 +42,7 @@ internal val SkillCatalogada.nombreFuente: String
  * Tarjeta del catálogo (pedido del usuario): título con la estrella de favoritos, descripción y «Categoría: …».
  * Lo demás va en el aviso de descarga.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TarjetaSkill(
     skill: SkillCatalogada,
@@ -64,7 +74,12 @@ internal fun TarjetaSkill(
                 }
             }
             Text(skill.descripcion, style = MaterialTheme.typography.bodyMedium)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Espacio.sm)) {
+            // Si no entra todo en una línea, los números bajan juntos a la siguiente (nunca se cortan).
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Espacio.sm),
+                verticalArrangement = Arrangement.spacedBy(Espacio.xs),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text("Categoría:", style = MaterialTheme.typography.labelLarge)
                 Surface(shape = Formas.chip, color = MaterialTheme.colorScheme.secondaryContainer) {
                     Text(
@@ -72,8 +87,38 @@ internal fun TarjetaSkill(
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }
+                MetricasSkill(skill)
             }
             acciones()
+        }
+    }
+}
+
+/** Estrellas del repositorio y descargas (pedido del usuario, 01/12/2026); lo que no se midió no se muestra. */
+@Composable
+private fun MetricasSkill(skill: SkillCatalogada) {
+    val estrellas = skill.estrellas
+    val descargas = skill.descargas
+    if (estrellas == null && descargas == null) return
+    val lectura = listOfNotNull(
+        estrellas?.let { "${cantidadCompleta(it)} estrellas del repositorio" },
+        descargas?.let { "${cantidadCompleta(it)} descargas" },
+    ).joinToString(", ")
+    Row(
+        Modifier.clearAndSetSemantics { contentDescription = lectura },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Espacio.xs),
+    ) {
+        val estilo = MaterialTheme.typography.labelMedium
+        val color = MaterialTheme.colorScheme.onSurfaceVariant
+        if (estrellas != null) {
+            Icon(Icons.Outlined.StarBorder, contentDescription = null, Modifier.size(16.dp), tint = color)
+            Text(cantidadCorta(estrellas), style = estilo, color = color, maxLines = 1, softWrap = false)
+        }
+        if (descargas != null) {
+            Icon(Icons.Outlined.Download, contentDescription = null,
+                Modifier.padding(start = if (estrellas != null) Espacio.xs else 0.dp).size(16.dp), tint = color)
+            Text(cantidadCorta(descargas), style = estilo, color = color, maxLines = 1, softWrap = false)
         }
     }
 }
