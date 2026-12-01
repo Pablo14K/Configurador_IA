@@ -19,6 +19,9 @@ jobs:
   compilar:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: aplicacion
     steps:
       - uses: actions/checkout@v7
 
@@ -28,6 +31,8 @@ jobs:
           java-version: 21
 
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          build-root-directory: aplicacion
 
       - name: SDK de Android (plataforma 37.2)
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;37.0.0" > /dev/null
@@ -55,7 +60,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: informe-pruebas
-          path: motor/build/reports/tests/
+          path: aplicacion/motor/build/reports/tests/
           retention-days: 7
 
       - name: Subir APK
@@ -63,7 +68,7 @@ jobs:
         with:
           name: configurador-ia-${{ github.run_number }}
           path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/apk/release/*.apk
+            aplicacion/app/build/outputs/apk/debug/*.apk
+            aplicacion/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
