@@ -129,8 +129,21 @@ agentes Haiku → selección y textos por un agente Sonnet con `criterio_v3` →
 y `elegidas.json`; scripts `estrellas_repos.py`, `juntar_revision.py`, `metricas_conjunto.py`, `generar_tanda.py` (licencia
 exacta leyendo LICENSE de la carpeta de la skill o del repositorio) y `control_dirs.py`. Hay un tope de 20 agentes a la vez.
 Varios Haiku intentaron por error usar herramientas de sesiones o mensajes: el sistema de permisos las rechazó; en los encargos
-conviene decir «usá sólo Read, Grep, Glob y Write». Quedaron 77 aprobadas sin usar y las 28 dudosas sin adjudicar, por si
-hace falta más.
+conviene decir «usá sólo Read, Grep, Glob y Write». Quedaron 77 aprobadas sin usar (38 de programación entraron en la
+edición 3) y las 28 dudosas sin adjudicar.
+
+**Desarrollo, herramientas e ingeniería inversa (edición 3, 06/12/2026)**: 233 skills nuevas sin APK (la 0.20.0 admite el
+catálogo). Material en el scratchpad (`tanda_re/`: `meta.json` con 480 repositorios, `candidatas.json`, `revision/`,
+`excluir_repos.json`, `elegidas.json`, `metricas.json`). Criterio de ingeniería inversa (en `revision/brief_revision.md`):
+entran el análisis de binarios propios o autorizados, el de malware en aislamiento, firmware, protocolos, forense y CTF, con
+el aviso «Para binarios propios, con autorización o en retos CTF.»; quedan fuera el cracking, saltar DRM o licencias, trampas
+o anti-trampas de juegos en línea, crear u ocultar malware, evadir antivirus o EDR, atacar a terceros, y los repositorios de
+red team, C2, OSINT o reconocimiento. Si las salvaguardas de ciberseguridad frenan a un agente revisor, se saca ese contenido
+y no se reintenta (pasó con `chainreactors/malice-network`). **Spec Kit**: `github/spec-kit` no trae skills propias (sus
+comandos están en `templates/commands/`), así que entran las oficiales de `github/spec-kit-copilot` (manejan la CLI
+`specify`; títulos «Spec Kit: …», con `--force` advertido en «Spec Kit: iniciar proyecto») y dos propias de
+`dceoy/speckit-agent-skills`; sus copias de los comandos oficiales quedaron fuera porque necesitan el `.specify/` que crea
+`specify init`. Para la prueba de descargas se pide 3/4 del catálogo: skills.sh no registra muchos repositorios nuevos.
 
 **Tutoría, plagio y detección de IA (0.18.0)**: 15 skills en «documentos». Búsqueda: `gh api -X GET search/code -f
 q='plagiarism filename:SKILL.md'` (y tutor, socratic, rubric, academic integrity, turnitin, gptzero…) más los inventarios;

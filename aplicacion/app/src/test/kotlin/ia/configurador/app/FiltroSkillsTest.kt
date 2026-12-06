@@ -81,7 +81,8 @@ class FiltroSkillsTest {
         assertEquals(emptyList<Any>(), ValidadorSkills.validar(incluido))
         assertEquals("2026-12-01", incluido.metricasAl)
         assertTrue(incluido.skills.count { it.estrellas != null } > incluido.skills.size * 9 / 10)
-        assertTrue(incluido.skills.count { it.descargas != null } > incluido.skills.size * 8 / 10)
+        // skills.sh no registra todos los repositorios (edición 3: 977 de 1233 con descargas), así que se pide 3/4.
+        assertTrue(incluido.skills.count { it.descargas != null } > incluido.skills.size * 3 / 4)
         val primera = incluido.filtrarSkills("", FiltroSkills(), emptySet()).first()
         assertTrue(primera.estrellas!! > 10_000 && primera.descargas!! > 100_000)
     }
