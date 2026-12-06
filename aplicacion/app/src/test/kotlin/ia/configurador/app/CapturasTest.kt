@@ -76,6 +76,7 @@ import java.net.UnknownHostException
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -89,6 +90,10 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h800dp-xhdpi")
 class CapturasTest {
+    /** La app no trae la lista de skills: se deja guardada como si ya se hubiera deslizado la lista. */
+    @Before
+    fun listaGuardada() = guardarListaEnElTelefono()
+
     @get:Rule
     val compose = createComposeRule()
 
@@ -154,7 +159,7 @@ class CapturasTest {
     private fun capturaCatalogo(nombre: String, filtrar: Boolean = false) =
         capturar(nombre, SeccionPrincipal.SKILLS, preparar = {
             esperarBuscadorSkills()
-            val datos = CargadorSkills.incluido()
+            val datos = catalogoDelRepositorio
             compose.onNodeWithText("${datos.skills.size} skills · Recomendadas").assertIsDisplayed()
             compose.onNodeWithText("Filtros").assertIsDisplayed()
             if (filtrar) {
@@ -170,7 +175,7 @@ class CapturasTest {
 
     @Test
     fun skillsFavoritos() {
-        val datos = CargadorSkills.incluido()
+        val datos = catalogoDelRepositorio
         val favorita = datos.skills.first { it.id == "diseno_frontend" }
         capturar("skills_favoritos", SeccionPrincipal.SKILLS, preparar = {
             esperarBuscadorSkills()
@@ -205,7 +210,7 @@ class CapturasTest {
     @Test
     @OptIn(ExperimentalRoborazziApi::class)
     fun skillsSinConexion() {
-        val sinScripts = CargadorSkills.incluido().skills.first { !it.traeScripts }
+        val sinScripts = catalogoDelRepositorio.skills.first { !it.traeScripts }
         capturar("skills_sin_conexion_lista", SeccionPrincipal.SKILLS) {
             val repositorio = remember { RepositorioPerfiles(temporal.root) }
             CompositionLocalProvider(LocalAvisoSkills provides PreferenciaAvisoSkills(mostrar = false)) {

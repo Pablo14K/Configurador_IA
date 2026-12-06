@@ -22,9 +22,4 @@ tasks.test {
 // El catálogo de skills vive en la carpeta `skills/` de la raíz del repositorio (pedido del usuario, 01/12/2026): se
 // empaqueta como recurso `catalogo/skills_terceros.json`, igual que antes, y es el mismo archivo que la app baja con
 // «Buscar catálogo nuevo».
-tasks.processResources {
-    from(file("../../skills")) {
-        include("skills_terceros.json")
-        into("catalogo")
-    }
-}
+// El catálogo de skills ya no se empaqueta (pedido del usuario, 06/12/2026): la app lo baja del repositorio.

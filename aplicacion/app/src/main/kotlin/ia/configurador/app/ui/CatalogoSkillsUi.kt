@@ -39,6 +39,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.Clear
 import androidx.compose.material.icons.outlined.Code
+import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.StarBorder
@@ -81,6 +82,7 @@ import ia.configurador.app.datos.FalloDescargaSkill
 import ia.configurador.app.datos.RedSkills
 import ia.configurador.app.datos.buscarSkills
 import ia.configurador.app.datos.CatalogoSinMemoria
+import ia.configurador.app.datos.SinListaDeSkills
 import ia.configurador.app.datos.catalogoSkillsConIndice
 import ia.configurador.app.datos.descargarSkill
 import ia.configurador.app.ui.componentes.BarraDesplazamientoRapido
@@ -262,12 +264,18 @@ internal fun ListaSkills(
             }
         } else {
             item {
-                if (catalogo.exceptionOrNull() is CatalogoSinMemoria) {
+                val error = catalogo.exceptionOrNull()
+                if (error is SinListaDeSkills) {
+                    // La app no trae la lista adentro (pedido del usuario, 06/12/2026): se baja del repositorio al deslizar.
+                    EstadoVacio(Icons.Outlined.CloudDownload, "Todavía no hay lista de skills",
+                        if (alActualizar != null) "Desliza la lista hacia abajo para traerla del repositorio de la app. Necesita Internet."
+                        else "Abre la pestaña Skills y desliza la lista hacia abajo para traerla del repositorio de la app.")
+                } else if (error is CatalogoSinMemoria) {
                     EstadoVacio(Icons.Outlined.Extension, "El catálogo no entra en la memoria",
                         "Este teléfono no tiene memoria libre suficiente para abrir la lista. Cierra otras apps y vuelve a abrir esta.")
                 } else {
                     EstadoVacio(Icons.Outlined.Extension, "No se pudo abrir el catálogo",
-                        "El catálogo incluido no se pudo leer. Actualiza la app y vuelve a intentarlo.")
+                        "La lista guardada no se pudo leer. Vuelve a traerla deslizando hacia abajo la lista de la pestaña Skills.")
                 }
             }
         }

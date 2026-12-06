@@ -27,6 +27,7 @@ import ia.configurador.app.ui.tema.TemaConfigurador
 import ia.configurador.motor.catalogo.CargadorSkills
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -40,13 +41,17 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h800dp-xhdpi")
 class FiltrosCapturasTest {
+    /** La app no trae la lista de skills: se deja guardada como si ya se hubiera deslizado la lista. */
+    @Before
+    fun listaGuardada() = guardarListaEnElTelefono()
+
     @get:Rule
     val compose = createComposeRule()
 
     @get:Rule
     val temporal = TemporaryFolder()
 
-    private val catalogo = CargadorSkills.incluido()
+    private val catalogo = catalogoDelRepositorio
     private var guardado = FiltroSkills()
 
     private fun abrirSkills() {

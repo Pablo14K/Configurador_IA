@@ -9,8 +9,8 @@ package ia.configurador.app.ui.legal
  * catálogo de skills, copias de seguridad desactivadas). Si eso cambia, hay que actualizarlos.
  */
 
-internal const val VERSION_LEGAL = 5
-internal const val FECHA_LEGAL = "1 de diciembre de 2026"
+internal const val VERSION_LEGAL = 6
+internal const val FECHA_LEGAL = "6 de diciembre de 2026"
 
 enum class DocumentoLegal(val titulo: String, val resumen: String) {
     TERMINOS(
@@ -95,9 +95,11 @@ private val TERMINOS = listOf(
         "• Algunas licencias sólo permiten el uso no comercial. Revisa la licencia de cada skill en su repositorio (botón " +
             "«Ver en GitHub», «Ver en GitLab», «Ver en Codeberg» o «Ver en Hugging Face») antes de usarla en un proyecto " +
             "comercial.",
-        "• El catálogo viene incluido en la app y se renueva al deslizar hacia abajo la lista de Skills: la app baja la " +
-            "lista publicada por el autor de la app, le aplica las mismas comprobaciones que al catálogo incluido y, si no " +
-            "las pasa, la descarta y sigue con la que tenía.",
+        "• La lista de skills no viene dentro de la app: se baja del repositorio público de la app en GitHub al deslizar " +
+            "hacia abajo la lista de Skills, así se suman skills nuevas sin actualizar la app. La app le aplica sus " +
+            "comprobaciones y, si no las pasa, la descarta y sigue con la que tenía.",
+        "• Los archivos de cada skill tampoco vienen en la app: se bajan del repositorio de su autor cuando la descargas " +
+            "o la agregas a una configuración.",
         "• Cada skill se revisó por seguridad antes de incluirla y quedó fijada a una versión concreta (un commit). La app " +
             "comprueba con sha256 que cada archivo descargado sea exactamente el revisado y, si no coincide, no lo instala.",
         "• Esa revisión reduce riesgos, pero no es una garantía: las skills se ofrecen tal como las publicaron sus autores.",
@@ -165,8 +167,9 @@ private val PRIVACIDAD = listOf(
         "Nada de esto sale del teléfono, salvo que tú lo exportes o lo compartas.",
     )),
     SeccionLegal("Conexiones a Internet", listOf(
-        "La app pide el permiso de Internet sólo para el catálogo «Skills de terceros». Ver la lista de skills no usa " +
-            "Internet: el catálogo viene incluido en la app.",
+        "La app pide el permiso de Internet sólo para el catálogo «Skills de terceros». La lista de skills no viene en " +
+            "la app: se baja cuando deslizas la lista hacia abajo, y la última que bajaste queda guardada para verla sin " +
+            "Internet.",
         "• Cuando tocas «Descargar» o «Agregar» en una skill, la app se conecta por HTTPS sólo al sitio donde está " +
             "publicada y pide los archivos de esa skill en la versión revisada: raw.githubusercontent.com (GitHub), " +
             "gitlab.com (GitLab), codeberg.org (Codeberg) o huggingface.co (Hugging Face).",

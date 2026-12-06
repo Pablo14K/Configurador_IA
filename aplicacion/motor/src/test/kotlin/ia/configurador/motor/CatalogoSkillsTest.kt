@@ -5,6 +5,7 @@ import ia.configurador.motor.catalogo.ValidadorSkills
 import ia.configurador.motor.importacion.LimitesSkills
 import ia.configurador.motor.importacion.UrlsSkills
 import ia.configurador.motor.modelo.ArchivoCatalogado
+import ia.configurador.motor.modelo.ParteCatalogo
 import ia.configurador.motor.modelo.SkillCatalogada
 import ia.configurador.motor.reglas.CategoriaAviso
 import ia.configurador.motor.reglas.Gravedad
@@ -17,7 +18,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class CatalogoSkillsTest {
-    private val incluido = CargadorSkills.incluido()
+    /** La lista publicada en el repositorio (la app ya no la empaqueta; las pruebas corren en `aplicacion/motor`). */
+    private val textoPublicado = java.io.File("../../skills/skills_terceros.json").readText()
+    private val incluido = CargadorSkills.desdeJson(textoPublicado)
     private val muestra = incluido.skills.first()
     private val archivo = muestra.archivos.first()
 
@@ -29,11 +32,34 @@ class CatalogoSkillsTest {
     /** El catálogo se lee como flujo (sin tope de skills, 06/12/2026) y queda igual que leído como texto. */
     @Test
     fun leerComoFlujoEsIgualQueLeerComoTexto() {
-        val texto = javaClass.getResourceAsStream("/catalogo/skills_terceros.json")!!.use { it.readBytes().decodeToString() }
+        val texto = textoPublicado
         assertEquals(CargadorSkills.desdeJson(texto), CargadorSkills.desdeFlujo(texto.byteInputStream()))
         assertEquals(incluido, CargadorSkills.desdeJson(texto))
         assertFailsWith<IllegalArgumentException> { CargadorSkills.desdeFlujo("{".byteInputStream()) }
         assertFailsWith<IllegalArgumentException> { CargadorSkills.desdeFlujo("$texto basura".byteInputStream()) }
+        // Escribir y volver a leer deja el mismo catálogo.
+        val salida = java.io.ByteArrayOutputStream()
+        CargadorSkills.aFlujo(incluido, salida)
+        assertEquals(incluido, CargadorSkills.desdeFlujo(salida.toByteArray().inputStream()))
+        // La app ya no empaqueta la lista (pedido del usuario, 06/12/2026).
+        assertEquals(null, javaClass.getResource("/catalogo/skills_terceros.json"))
+    }
+
+    /** Partes de la lista: sólo archivos .json dentro de partes/, sin repetir, con tamaño y sha256 válidos. */
+    @Test
+    fun validaLasPartesDelCatalogo() {
+        val sha = "a".repeat(64)
+        val bien = incluido.copy(partes = listOf(ParteCatalogo("partes/parte_002.json", 10, sha), ParteCatalogo("partes/p-3.json", 0, sha)))
+        assertEquals(emptyList(), ValidadorSkills.validar(bien))
+        val mal = incluido.copy(partes = listOf(
+            ParteCatalogo("../parte.json", 1, sha), ParteCatalogo("partes/a/b.json", 1, sha), ParteCatalogo("partes/x.txt", 1, sha),
+            ParteCatalogo("partes/ok.json", -1, sha), ParteCatalogo("partes/ok.json", 1, "z"),
+            ParteCatalogo("https://otro.sitio/partes/x.json", 1, sha),
+        ))
+        assertEquals(
+            listOf("partes[0].ruta", "partes[1].ruta", "partes[2].ruta", "partes[3].tam", "partes[4].ruta", "partes[4].sha256", "partes[5].ruta"),
+            ValidadorSkills.validar(mal).map { it.ruta },
+        )
     }
 
     @Test

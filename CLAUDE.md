@@ -19,8 +19,15 @@ copias del SGP y Facturacion_API: **lo que iba con GPT 6.2 Astra va con GPT 6.2 
 - **Estructura** (pedido del usuario, 01/12/2026): dos carpetas. **`aplicacion/`**: el código y el APK —el proyecto Gradle
   (`motor/`, Kotlin puro: catálogo, reglas, generadores, zip, se prueba en la JVM; `app/`, interfaz Compose), `apk/` con el
   APK entregado, `docs/` y `HISTORIAL.md`; Gradle se corre desde ahí. **`skills/`**: únicamente el catálogo de skills de
-  terceros (`skills_terceros.json`), que el build empaqueta en la app. En la raíz sólo quedan `.claude/`, `.github/`,
-  `CLAUDE.md` y `README.md`.
+  terceros (`skills_terceros.json` y, cuando haga falta, `partes/`), que la app baja de `main` (desde la 0.22.0 no se
+  empaqueta). En la raíz sólo quedan `.claude/`, `.github/`, `CLAUDE.md` y `README.md`.
+- **Las skills escalan sin app nueva** (decisión del usuario, 06/12/2026): ni la app ni el teléfono traen las skills. La
+  lista (título, descripción, categoría, repositorio, commit, sha256…) vive en `skills/skills_terceros.json` de este
+  repositorio y la app la baja al deslizar la lista; los archivos de cada skill se bajan de su repositorio de origen,
+  fijados al commit revisado, al descargarla o agregarla. Sumar skills es publicar la lista en `main`, nunca sacar un APK:
+  la app no pone topes de cantidad y, si un archivo se acerca a los 100 MB de GitHub, la lista se reparte en
+  `skills/partes/` (campo `partes`, con tamaño y sha256 de cada parte). Ningún cambio de la app puede volver a exigir un
+  APK nuevo sólo por sumar skills.
 - **Lo delicado**: que nada de lo que genera la app rodee la seguridad de la IA; los permisos de Android (Internet **sólo**
   cuando la persona lo pide: descargar skills del catálogo de terceros (raw.githubusercontent.com, decisión del usuario del
   29/11/2026; gitlab.com, codeberg.org y huggingface.co, decisión del 01/12/2026) y actualizar la lista de skills

@@ -32,6 +32,7 @@ import ia.configurador.app.ui.tema.TemaConfigurador
 import ia.configurador.motor.Motor
 import ia.configurador.motor.catalogo.CargadorSkills
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -45,6 +46,10 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w360dp-h800dp-xhdpi")
 class InmersionTest {
+    /** La app no trae la lista de skills: se deja guardada como si ya se hubiera deslizado la lista. */
+    @Before
+    fun listaGuardada() = guardarListaEnElTelefono()
+
     @get:Rule
     val compose = createComposeRule()
 
@@ -79,7 +84,7 @@ class InmersionTest {
     @Test
     fun laBarraLateralLlevaAlFinalDelCatalogo() {
         // La lista viene en el orden por defecto del filtro («Recomendadas»).
-        val skills = CargadorSkills.incluido().filtrarSkills("", FiltroSkills(), emptySet())
+        val skills = catalogoDelRepositorio.filtrarSkills("", FiltroSkills(), emptySet())
         compose.setContent {
             TemaConfigurador(colorDinamico = false) {
                 PantallaSkills(RepositorioPerfiles(temporal.root), remember { SnackbarHostState() }, red = remember { RedSkillsFalsa() })
@@ -147,7 +152,7 @@ class InmersionTest {
     /** Con la barra escondida, tocar el borde derecho no mueve la lista: la barra sólo se agarra después de desplazar. */
     @Test
     fun tocarElBordeConLaBarraEscondidaNoSaltaLaLista() {
-        val skills = CargadorSkills.incluido().filtrarSkills("", FiltroSkills(), emptySet())
+        val skills = catalogoDelRepositorio.filtrarSkills("", FiltroSkills(), emptySet())
         compose.setContent {
             TemaConfigurador(colorDinamico = false) {
                 PantallaSkills(RepositorioPerfiles(temporal.root), remember { SnackbarHostState() }, red = remember { RedSkillsFalsa() })

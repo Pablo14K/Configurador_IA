@@ -102,7 +102,8 @@ internal fun PantallaSkills(
     val ocupada = descarga.ocupada || perfilEnCurso || comprobandoCatalogo
 
     fun buscarCatalogo() {
-        val actual = catalogo?.getOrNull() ?: return
+        // Mientras se lee la lista guardada, todavía no se sabe cuál es la actual. Sin lista guardada, `actual` es null.
+        val actual = (catalogo ?: return).getOrNull()
         if (ocupada) {
             avisar("Espera a que termine la descarga en curso y vuelve a deslizar la lista.")
             return
@@ -118,7 +119,10 @@ internal fun PantallaSkills(
                             resultado.nuevas > 1 -> " (${resultado.nuevas} nuevas)"
                             else -> ""
                         }
-                        avisar("Lista actualizada: ${resultado.cantidad} skills$nuevas.")
+                        avisar(
+                            if (actual == null) "Lista cargada: ${resultado.cantidad} skills."
+                            else "Lista actualizada: ${resultado.cantidad} skills$nuevas.",
+                        )
                     }
                     is ResultadoCatalogo.YaEsElUltimo -> avisar("Ya tienes la lista más nueva.")
                     ResultadoCatalogo.SinConexion -> catalogoSinConexion = true

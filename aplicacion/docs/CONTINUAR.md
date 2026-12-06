@@ -95,8 +95,8 @@ LC_ALL=C.UTF-8 ./gradlew :motor:test :app:testDebugUnitTest :app:lintDebug :app:
 
 ## Catálogo de skills de terceros
 
-`skills/skills_terceros.json` en la raíz del repositorio (contrato en `modelo/SkillsCatalogo.kt`; `motor/build.gradle.kts` lo
-empaqueta como recurso `catalogo/skills_terceros.json`). Cómo se armó (29/11/2026):
+`skills/skills_terceros.json` en la raíz del repositorio (contrato en `modelo/SkillsCatalogo.kt`). **Desde la 0.22.0 no se
+empaqueta en la app** (ver «Lista sólo desde el repositorio» más abajo): la app lo baja de `main`. Cómo se armó (29/11/2026):
 listas «awesome» de skills y repositorios públicos clonados → inventario de unas 3.700 skills con su commit y el sha256 de
 cada archivo, y un barrido automático de patrones peligrosos → preselección por un agente Sonnet → lectura de seguridad por
 agentes Haiku (aprobada / revisar / excluir, con archivo y línea) → las dudosas las decide un agente Sonnet con el criterio
@@ -179,8 +179,8 @@ recordarlo en la caché porque puede ser pasajero; si falla al armar el índice,
 Como antes, un archivo que no es UTF-8 válido se rechaza (`utf8Valido`, una pasada por partes antes de leerlo). El catálogo
 descargado ya leído queda en memoria (`catalogoLeido`, leído bajo el candado de la descarga) y lo comparten las pantallas; la búsqueda usa `IndiceSkills`
 (textos normalizados y claves de orden calculados una vez por catálogo, armado en IO al cargar). Lo que no puede cambiar
-la app: GitHub no acepta archivos de más de 100 MB (unas 50.000 skills); antes de llegar a eso habría que partir el
-catálogo en varios archivos, y eso sí pide un APK nuevo. Las apps 0.19.2 o anteriores ya instaladas siguen cortando en
+la app: GitHub no acepta archivos de más de 100 MB (unas 50.000 skills); para eso la 0.22.0 admite repartir la lista en
+partes, sin APK nuevo (ver abajo). Las apps 0.19.2 o anteriores ya instaladas siguen cortando en
 1000 y las 0.20.0 en 5000: hay que instalar la nueva. `CatalogoSkillsRemotoTest` (12.000 skills, memoria, caché,
 temporales) y `FiltroSkillsTest` (40.000 skills, índice igual a `buscarSkills`).
 
@@ -188,11 +188,29 @@ temporales) y `FiltroSkillsTest` (40.000 skills, índice igual a `buscarSkills`)
 rueda de carga y baja `skills/skills_terceros.json` de `main`, sin el aviso de Internet porque el gesto ya lo pide. Desde la
 0.19.1 es la única forma (se quitaron «Buscar catálogo nuevo» y «Volver al catálogo incluido», pedido del usuario); para
 TalkBack, la lista tiene la acción accesible «Actualizar la lista». Si un catálogo bajado no pasa las comprobaciones, se
-descarta y queda el anterior; un APK con un catálogo más nuevo (fecha y edición) pasa por delante del bajado. Para que las apps lo tomen, cada publicación **sube `edicion` en 1** (y `revisadoEl` a
+descarta y queda el anterior. Para que las apps lo tomen, cada publicación **sube `edicion` en 1** (y `revisadoEl` a
 la fecha del día; `metricasAl` si se midió de nuevo); si sólo se corrige un texto, también. Pasos: armar y verificar el
 catálogo como siempre (sha256 contra cada sitio, `control.py`, validador en las pruebas), subir `edicion`, commitear y
-pushear a `main`. Sólo hace falta un APK nuevo cuando cambia el formato del catálogo o el código de la app.
-`ActualizarListaTest` prueba el gesto.
+pushear a `main`. Sumar skills nunca pide un APK nuevo (regla en `CLAUDE.md`); sólo hace falta uno cuando cambia el código
+de la app. `ActualizarListaTest` prueba el gesto.
+
+**Lista sólo desde el repositorio y en partes (0.22.0, decisión del usuario del 06/12/2026)**: «las skills no están
+guardadas en el celular ni en la app»: la lista vive en `skills/` de este repositorio y los archivos de cada skill en su
+repositorio de origen. La app ya no empaqueta la lista (`motor/build.gradle.kts` no la copia y se quitó
+`CargadorSkills.incluido()`); sin lista guardada, `catalogoSkillsLocal` falla con `SinListaDeSkills` y la pestaña muestra
+«Todavía no hay lista de skills» con la invitación a deslizar (en la hoja del editor, a ir a la pestaña Skills). Se sigue
+bajando **sólo al deslizar** (regla de red); la primera vez el aviso dice «Lista cargada: N skills.». La última lista
+bajada queda guardada en el teléfono (son rutas y textos, no skills). **Partes**: si `skills_terceros.json` se acerca a
+los 100 MB de GitHub (conviene empezar a partir hacia los 40 MB), las skills sobrantes se mueven a archivos
+`skills/partes/<nombre>.json` con la forma `{"skills": [...]}` y el principal anota cada una en `partes` con su `ruta`
+(relativa a `skills/`, sólo `partes/[a-z0-9][a-z0-9_-]*.json`), `tam` en bytes y `sha256`. La app baja el principal,
+compara la versión (si no es más nueva no baja las partes), baja cada parte con su tamaño como tope, comprueba tamaño y
+sha256 (GitHub guarda copias unos minutos: una parte vieja no coincide y se avisa «La lista se está actualizando…»), las
+junta, valida todo junto y guarda la lista entera. Al publicar en partes: primero las partes y el principal en el mismo
+commit, con `edicion` + 1. Las apps 0.21.0 o anteriores ignoran `partes` y verían sólo las skills del principal.
+`CatalogoSkillsRemotoTest` (partes, partes viejas o fuera de `partes/`, sin lista) y `ActualizarListaTest`
+(primera vez). Las pruebas leen la lista del repositorio (`ListaDePrueba.kt`) y la dejan guardada en el teléfono simulado
+antes de abrir Skills.
 
 ## Temas y animaciones (0.14.0)
 
@@ -225,9 +243,8 @@ cubrir más que el pulgar.
   `QrImportacionTest`.
 - **Catálogo actualizable**: `datos/CatalogoSkillsRemoto.kt` baja
   `https://raw.githubusercontent.com/Pablo14K/Configurador_IA/main/skills/skills_terceros.json`
-  (el mismo archivo que se empaqueta; **sin tope de skills** desde la 0.21.0, ver más abajo), lo valida con
-  `ValidadorSkills` y `ControlSeguridad`, y sólo
-  lo usa si es posterior (fecha y edición) al incluido. **Publicar un catálogo nuevo es commitearlo en `main`**, con
+  (**sin tope de skills** desde la 0.21.0 y sin copia en la app desde la 0.22.0, ver más abajo), lo valida con
+  `ValidadorSkills` y `ControlSeguridad`, y sólo lo guarda si es posterior (fecha y edición) al que hay. **Publicar un catálogo nuevo es commitearlo en `main`**, con
   `revisadoEl` actualizado y verificado como siempre (sha256 y `control.py`): no subir a `main` un catálogo a medio revisar.
   Si GitHub respondiera 404 (por ejemplo, si el repositorio volviera a ser privado), la app explica que hace falta que sea
   público.

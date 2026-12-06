@@ -4,7 +4,9 @@ import kotlinx.serialization.Serializable
 
 /*
  * Catálogo de skills de terceros (pedido del usuario, 29/11/2026): skills públicas encontradas en GitHub, revisadas
- * por seguridad y fijadas a un commit. Vive en `skills/skills_terceros.json`, en la raíz del repositorio (se empaqueta como recurso `catalogo/`).
+ * por seguridad y fijadas a un commit. Vive en `skills/skills_terceros.json`, en la raíz del repositorio. Desde la 0.22.0 no
+ * viene dentro de la app (pedido del usuario, 06/12/2026): la app lo baja de `main` al deslizar la lista de Skills, así que
+ * sumar skills nunca pide una app nueva.
  *
  * Cada archivo se descarga de raw.githubusercontent.com en ESE commit y se comprueba su sha256 antes de guardarlo:
  * lo que se instala es exactamente lo que se revisó. Si el autor cambia la skill después, no se descarga lo nuevo.
@@ -31,7 +33,25 @@ data class CatalogoSkills(
      * publica el catálogo; con `revisadoEl` ordena las versiones, así dos publicaciones del mismo día se distinguen.
      */
     val edicion: Int = 0,
+    /**
+     * Más archivos con skills de esta misma versión del catálogo, en la carpeta `skills/` del mismo repositorio (desde la
+     * 0.22.0): cuando la lista crezca y un solo archivo se acerque al máximo de GitHub (100 MB), las skills se reparten en
+     * partes y la app las junta. Las apps anteriores ignoran este campo.
+     */
+    val partes: List<ParteCatalogo> = emptyList(),
 )
+
+/**
+ * Una parte del catálogo. [ruta] es relativa a `skills/` y va en `partes/` («partes/parte_002.json»). [tam] y [sha256]
+ * atan la parte a esta versión: si GitHub todavía entrega una copia vieja de la parte (guarda copias unos minutos), no
+ * coincide y la app no mezcla versiones.
+ */
+@Serializable
+data class ParteCatalogo(val ruta: String, val tam: Long, val sha256: String)
+
+/** Contenido del archivo de una [ParteCatalogo]. */
+@Serializable
+data class ParteSkills(val skills: List<SkillCatalogada>)
 
 @Serializable
 data class CategoriaSkill(

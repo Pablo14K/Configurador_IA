@@ -9,11 +9,15 @@ import ia.configurador.motor.importacion.rutaSkill
 import ia.configurador.motor.importacion.rutasSkillCompatibles
 import ia.configurador.motor.jsonMotor
 import ia.configurador.motor.modelo.CatalogoSkills
+import ia.configurador.motor.modelo.ParteSkills
 import ia.configurador.motor.modelo.SkillCatalogada
 import java.io.InputStream
+import java.io.OutputStream
 import java.net.URI
 import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
+import kotlinx.serialization.json.encodeToStream
 
 object CargadorSkills {
     fun desdeJson(texto: String): CatalogoSkills = jsonMotor.decodeFromString<CatalogoSkills>(texto)
@@ -25,13 +29,16 @@ object CargadorSkills {
     @OptIn(ExperimentalSerializationApi::class)
     fun desdeFlujo(entrada: InputStream): CatalogoSkills = jsonMotor.decodeFromStream<CatalogoSkills>(entrada)
 
-    fun incluido(): CatalogoSkills {
-        val recurso = checkNotNull(javaClass.getResourceAsStream("/catalogo/skills_terceros.json")) {
-            "No se encontró el catálogo de skills."
-        }
-        return recurso.buffered().use { desdeFlujo(it) }
-    }
+    /** Lee el archivo de una [ParteCatalogo]. No cierra [entrada]. */
+    @OptIn(ExperimentalSerializationApi::class)
+    fun parteDesdeFlujo(entrada: InputStream): ParteSkills = jsonMotor.decodeFromStream<ParteSkills>(entrada)
+
+    /** Escribe el catálogo (ya con sus partes juntas) sin armarlo antes como texto. No cierra [salida]. */
+    @OptIn(ExperimentalSerializationApi::class)
+    fun aFlujo(catalogo: CatalogoSkills, salida: OutputStream) = jsonCompacto.encodeToStream(catalogo, salida)
 }
+
+private val jsonCompacto = Json(jsonMotor) { prettyPrint = false }
 
 private val repositorioGitHub = Regex("[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9._-]+")
 private val segmentoGitLab = Regex("[A-Za-z0-9._-]+")
@@ -40,6 +47,8 @@ private val repositorioHuggingFace = Regex("(?:datasets/|spaces/)?[A-Za-z0-9._-]
 internal val commitSkill = Regex("[A-Fa-f0-9]{40}")
 private val fechaMetricas = Regex("\\d{4}-\\d{2}-\\d{2}")
 internal val hashSkill = Regex("[A-Fa-f0-9]{64}")
+/** Partes del catálogo: sólo archivos .json dentro de `skills/partes/`, sin subcarpetas ni «..». */
+private val rutaParte = Regex("partes/[a-z0-9][a-z0-9_-]{0,63}\\.json")
 
 internal fun repositorioSkillValido(fuente: FuenteSkill, repositorio: String): Boolean {
     val formatoValido = when (fuente) {
@@ -72,6 +81,14 @@ object ValidadorSkills {
         if (c.metricasAl != null && !fechaMetricas.matches(c.metricasAl))
             add(ProblemaCatalogo("metricasAl", "Usa una fecha AAAA-MM-DD."))
         if (c.edicion < 0) add(ProblemaCatalogo("edicion", "La edición no puede ser negativa."))
+        val rutasPartes = mutableSetOf<String>()
+        for ((i, parte) in c.partes.withIndex()) {
+            val ruta = "partes[$i]"
+            if (!rutaParte.matches(parte.ruta) || !rutasPartes.add(parte.ruta))
+                add(ProblemaCatalogo("$ruta.ruta", "Usa una ruta única dentro de partes/, terminada en .json."))
+            if (parte.tam < 0) add(ProblemaCatalogo("$ruta.tam", "El tamaño no puede ser negativo."))
+            if (!hashSkill.matches(parte.sha256)) add(ProblemaCatalogo("$ruta.sha256", "Usa 64 dígitos hexadecimales."))
+        }
         val categorias = c.categorias.associateBy { it.id }
         val idsCategorias = mutableSetOf<String>()
         for ((i, categoria) in c.categorias.withIndex()) {

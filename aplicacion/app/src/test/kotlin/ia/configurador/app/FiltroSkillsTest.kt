@@ -80,7 +80,7 @@ class FiltroSkillsTest {
 
     @Test
     fun elCatalogoIncluidoTraeLasMedidas() {
-        val incluido = CargadorSkills.incluido()
+        val incluido = catalogoDelRepositorio
         assertEquals(emptyList<Any>(), ValidadorSkills.validar(incluido))
         assertEquals("2026-12-01", incluido.metricasAl)
         assertTrue(incluido.skills.count { it.estrellas != null } > incluido.skills.size * 9 / 10)
@@ -93,7 +93,7 @@ class FiltroSkillsTest {
     /** El índice de búsqueda encuentra lo mismo que la búsqueda de siempre, y se arma una sola vez por catálogo. */
     @Test
     fun elIndiceBuscaIgualQueAntesYSeReusa() {
-        val incluido = CargadorSkills.incluido()
+        val incluido = catalogoDelRepositorio
         for (consulta in listOf("", "  ", "DISENO", "diseño", "anthropics/", "ingeniería inversa", "Spec Kit", "pdf", "zzzz")) {
             assertEquals(
                 consulta,
