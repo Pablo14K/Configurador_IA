@@ -4,12 +4,15 @@ import ia.configurador.app.datos.FiltroSkills
 import ia.configurador.app.datos.OrdenSkills
 import ia.configurador.app.datos.cantidadCompleta
 import ia.configurador.app.datos.cantidadCorta
+import ia.configurador.app.datos.buscarSkills
 import ia.configurador.app.datos.filtrarSkills
+import ia.configurador.app.datos.indice
 import ia.configurador.motor.catalogo.CargadorSkills
 import ia.configurador.motor.catalogo.ValidadorSkills
 import ia.configurador.motor.modelo.CatalogoSkills
 import ia.configurador.motor.modelo.CategoriaSkill
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -85,5 +88,33 @@ class FiltroSkillsTest {
         assertTrue(incluido.skills.count { it.descargas != null } > incluido.skills.size * 3 / 4)
         val primera = incluido.filtrarSkills("", FiltroSkills(), emptySet()).first()
         assertTrue(primera.estrellas!! > 10_000 && primera.descargas!! > 100_000)
+    }
+
+    /** El índice de búsqueda encuentra lo mismo que la búsqueda de siempre, y se arma una sola vez por catálogo. */
+    @Test
+    fun elIndiceBuscaIgualQueAntesYSeReusa() {
+        val incluido = CargadorSkills.incluido()
+        for (consulta in listOf("", "  ", "DISENO", "diseño", "anthropics/", "ingeniería inversa", "Spec Kit", "pdf", "zzzz")) {
+            assertEquals(
+                consulta,
+                incluido.buscarSkills(consulta, null).map { it.id }.sorted(),
+                incluido.filtrarSkills(consulta, FiltroSkills(orden = OrdenSkills.NOMBRE), emptySet()).map { it.id }.sorted(),
+            )
+        }
+        // Un campo no se une con el siguiente: «galeria» + «Cuida» no forma «galeriacuida».
+        assertEquals(emptyList<String>(), ids(FiltroSkills(), consulta = "galeriacuida"))
+        assertSame(incluido.indice(), incluido.indice())
+    }
+
+    /** Pedido del usuario (06/12/2026): sin tope de skills; filtrar y ordenar decenas de miles sigue funcionando. */
+    @Test
+    fun filtraCatalogosDeDecenasDeMilesDeSkills() {
+        val muchas = catalogo.copy(skills = List(40_000) { i ->
+            base.copy(id = "skill_$i", titulo = "Skill $i", estrellas = i.toLong(), descargas = (40_000 - i).toLong())
+        })
+        assertEquals(40_000, muchas.filtrarSkills("", FiltroSkills(), emptySet()).size)
+        assertEquals("skill_39999", muchas.filtrarSkills("", FiltroSkills(orden = OrdenSkills.ESTRELLAS), emptySet()).first().id)
+        assertEquals(listOf("skill_12345"), muchas.filtrarSkills("skill 12345", FiltroSkills(), emptySet()).map { it.id })
+        assertEquals(1_000, muchas.filtrarSkills("", FiltroSkills(minEstrellas = 39_000), emptySet()).size)
     }
 }

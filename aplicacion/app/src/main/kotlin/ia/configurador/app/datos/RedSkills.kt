@@ -2,7 +2,9 @@ package ia.configurador.app.datos
 
 import ia.configurador.motor.importacion.UrlsSkills
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.io.IOException
+import java.io.OutputStream
 import java.net.ConnectException
 import java.net.HttpURLConnection
 import java.net.NoRouteToHostException
@@ -15,6 +17,15 @@ import kotlinx.coroutines.runInterruptible
 
 internal fun interface RedSkills {
     suspend fun bajar(url: String, limiteBytes: Int): ByteArray
+
+    /**
+     * Baja [url] a [destino] sin juntar el archivo en memoria (para el catálogo, que no tiene tope fijo). Por defecto usa
+     * [bajar]; la red real lo escribe a medida que llega.
+     */
+    suspend fun bajarAArchivo(url: String, limiteBytes: Long, destino: File) {
+        val bytes = bajar(url, limiteBytes.coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
+        runInterruptible(Dispatchers.IO) { destino.writeBytes(bytes) }
+    }
 }
 
 internal open class FalloDescargaSkill(mensaje: String) : IOException(mensaje)
@@ -38,11 +49,21 @@ internal const val SKILL_ARCHIVO_GRANDE =
 
 internal object RedSkillsGitHub : RedSkills {
     override suspend fun bajar(url: String, limiteBytes: Int): ByteArray {
+        val salida = ByteArrayOutputStream()
+        descargar(url, limiteBytes.toLong(), salida)
+        return salida.toByteArray()
+    }
+
+    override suspend fun bajarAArchivo(url: String, limiteBytes: Long, destino: File) {
+        destino.outputStream().buffered().use { descargar(url, limiteBytes, it) }
+    }
+
+    private suspend fun descargar(url: String, limiteBytes: Long, salida: OutputStream) {
         val uri = URI(url)
         require(uri.scheme == "https" && uri.rawAuthority in UrlsSkills.HOSTS &&
             uri.rawQuery == null && uri.rawFragment == null)
         val contexto = currentCoroutineContext()
-        return runInterruptible(Dispatchers.IO) {
+        runInterruptible(Dispatchers.IO) {
             val conexion = uri.toURL().openConnection() as HttpURLConnection
             try {
                 conexion.connectTimeout = 15_000
@@ -58,16 +79,16 @@ internal object RedSkillsGitHub : RedSkills {
                 if ((conexion.getHeaderField("Content-Length")?.toLongOrNull() ?: 0L) > limiteBytes)
                     throw DescargaDemasiadoGrande()
                 conexion.inputStream.use { entrada ->
-                    val salida = ByteArrayOutputStream()
                     val buffer = ByteArray(8192)
+                    var escritos = 0L
                     while (true) {
                         contexto.ensureActive()
                         val leidos = entrada.read(buffer)
                         if (leidos == -1) break
-                        if (leidos > limiteBytes - salida.size()) throw DescargaDemasiadoGrande()
+                        if (leidos > limiteBytes - escritos) throw DescargaDemasiadoGrande()
                         salida.write(buffer, 0, leidos)
+                        escritos += leidos
                     }
-                    salida.toByteArray()
                 }
             } finally {
                 conexion.disconnect()

@@ -10,16 +10,26 @@ import ia.configurador.motor.importacion.rutasSkillCompatibles
 import ia.configurador.motor.jsonMotor
 import ia.configurador.motor.modelo.CatalogoSkills
 import ia.configurador.motor.modelo.SkillCatalogada
+import java.io.InputStream
 import java.net.URI
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.decodeFromStream
 
 object CargadorSkills {
     fun desdeJson(texto: String): CatalogoSkills = jsonMotor.decodeFromString<CatalogoSkills>(texto)
+
+    /**
+     * Lee el catálogo a medida que llega, sin pasarlo antes a un texto en memoria: el catálogo no tiene tope de skills
+     * (pedido del usuario, 06/12/2026) y así un archivo grande no ocupa el doble. No cierra [entrada].
+     */
+    @OptIn(ExperimentalSerializationApi::class)
+    fun desdeFlujo(entrada: InputStream): CatalogoSkills = jsonMotor.decodeFromStream<CatalogoSkills>(entrada)
 
     fun incluido(): CatalogoSkills {
         val recurso = checkNotNull(javaClass.getResourceAsStream("/catalogo/skills_terceros.json")) {
             "No se encontró el catálogo de skills."
         }
-        return recurso.bufferedReader(Charsets.UTF_8).use { desdeJson(it.readText()) }
+        return recurso.buffered().use { desdeFlujo(it) }
     }
 }
 

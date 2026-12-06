@@ -50,33 +50,66 @@ fun SkillCatalogada.puntajeRecomendadas(): Double =
     log10(1.0 + (estrellas ?: 0L)) + log10(1.0 + (descargas ?: 0L))
 
 /**
- * Busca como [buscarSkills] y aplica el [filtro]: categorías, mínimos (una skill sin el dato no cumple un mínimo mayor
- * que cero) y favoritas, y la ordena según `filtro.orden`.
+ * Lo que la búsqueda y el orden necesitan de cada skill, calculado una sola vez por catálogo: el catálogo no tiene tope de
+ * skills (pedido del usuario, 06/12/2026), así que al escribir en el buscador sólo se compara texto ya normalizado.
+ */
+internal class IndiceSkills(val catalogo: CatalogoSkills) {
+    /** Título, repositorio, nombre del repositorio, descripción y categoría sin tildes ni mayúsculas, separados. */
+    val textos: Array<String>
+    val titulos: Array<String>
+    val puntajes: DoubleArray
+
+    init {
+        val categorias = catalogo.categorias.associate { it.id to it.titulo }
+        val skills = catalogo.skills
+        textos = Array(skills.size) { i ->
+            val s = skills[i]
+            listOf(s.titulo, s.repositorio, s.nombreRepositorio, s.descripcion, categorias[s.categoria].orEmpty())
+                .joinToString(SEPARADOR) { normalizarBusqueda(it) }
+        }
+        titulos = Array(skills.size) { normalizarBusqueda(skills[it].titulo) }
+        puntajes = DoubleArray(skills.size) { skills[it].puntajeRecomendadas() }
+    }
+}
+
+/** No se puede escribir en el buscador: así una búsqueda nunca une el final de un campo con el principio del siguiente. */
+private const val SEPARADOR = "\u0000"
+
+@Volatile private var ultimoIndice: IndiceSkills? = null
+
+/** El índice del catálogo (se guarda el último: todas las pantallas comparten el mismo catálogo activo). */
+internal fun CatalogoSkills.indice(): IndiceSkills =
+    ultimoIndice?.takeIf { it.catalogo === this } ?: IndiceSkills(this).also { ultimoIndice = it }
+
+/**
+ * Busca como [buscarSkills] (título, repositorio, descripción y categoría) y aplica el [filtro]: categorías, mínimos (una
+ * skill sin el dato no cumple un mínimo mayor que cero) y favoritas, y la ordena según `filtro.orden`.
  */
 internal fun CatalogoSkills.filtrarSkills(
     consulta: String, filtro: FiltroSkills, favoritas: Set<String>,
 ): List<SkillCatalogada> {
+    val indice = indice()
+    val busqueda = normalizarBusqueda(consulta.trim()).replace(SEPARADOR, "")
     val categoriasValidas = filtro.categorias.filterTo(mutableSetOf()) { id -> categorias.any { it.id == id } }
-    val encontradas = buscarSkills(consulta, null, favoritas.takeIf { filtro.soloFavoritas }).filter { skill ->
-        (categoriasValidas.isEmpty() || skill.categoria in categoriasValidas) &&
+    val elegidas = skills.indices.filter { i ->
+        val skill = skills[i]
+        (!filtro.soloFavoritas || skill.id in favoritas) &&
+            (categoriasValidas.isEmpty() || skill.categoria in categoriasValidas) &&
             (filtro.minEstrellas <= 0 || (skill.estrellas ?: -1L) >= filtro.minEstrellas) &&
-            (filtro.minDescargas <= 0 || (skill.descargas ?: -1L) >= filtro.minDescargas)
+            (filtro.minDescargas <= 0 || (skill.descargas ?: -1L) >= filtro.minDescargas) &&
+            (busqueda.isEmpty() || busqueda in indice.textos[i])
     }
-    val porNombre = compareBy<SkillCatalogada> { normalizarTitulo(it.titulo) }
+    val porNombre = compareBy<Int> { indice.titulos[it] }
     val comparador = when (filtro.orden) {
-        OrdenSkills.RECOMENDADAS -> compareByDescending<SkillCatalogada> { it.puntajeRecomendadas() }.then(porNombre)
-        OrdenSkills.ESTRELLAS -> compareByDescending<SkillCatalogada> { it.estrellas ?: -1L }
-            .thenByDescending { it.descargas ?: -1L }.then(porNombre)
-        OrdenSkills.DESCARGAS -> compareByDescending<SkillCatalogada> { it.descargas ?: -1L }
-            .thenByDescending { it.estrellas ?: -1L }.then(porNombre)
+        OrdenSkills.RECOMENDADAS -> compareByDescending<Int> { indice.puntajes[it] }.then(porNombre)
+        OrdenSkills.ESTRELLAS -> compareByDescending<Int> { skills[it].estrellas ?: -1L }
+            .thenByDescending { skills[it].descargas ?: -1L }.then(porNombre)
+        OrdenSkills.DESCARGAS -> compareByDescending<Int> { skills[it].descargas ?: -1L }
+            .thenByDescending { skills[it].estrellas ?: -1L }.then(porNombre)
         OrdenSkills.NOMBRE -> porNombre
     }
-    return encontradas.sortedWith(comparador)
+    return elegidas.sortedWith(comparador).map { skills[it] }
 }
-
-private val marcasTitulo = Regex("\\p{M}+")
-private fun normalizarTitulo(texto: String): String =
-    java.text.Normalizer.normalize(texto, java.text.Normalizer.Form.NFD).replace(marcasTitulo, "").lowercase()
 
 private val simbolos = DecimalFormatSymbols(Locale.forLanguageTag("es"))
 private fun decimal(patron: String) = DecimalFormat(patron, simbolos)

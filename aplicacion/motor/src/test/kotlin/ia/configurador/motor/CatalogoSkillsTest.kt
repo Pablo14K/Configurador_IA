@@ -26,6 +26,16 @@ class CatalogoSkillsTest {
         assertEquals(emptyList(), ValidadorSkills.validar(incluido))
     }
 
+    /** El catálogo se lee como flujo (sin tope de skills, 06/12/2026) y queda igual que leído como texto. */
+    @Test
+    fun leerComoFlujoEsIgualQueLeerComoTexto() {
+        val texto = javaClass.getResourceAsStream("/catalogo/skills_terceros.json")!!.use { it.readBytes().decodeToString() }
+        assertEquals(CargadorSkills.desdeJson(texto), CargadorSkills.desdeFlujo(texto.byteInputStream()))
+        assertEquals(incluido, CargadorSkills.desdeJson(texto))
+        assertFailsWith<IllegalArgumentException> { CargadorSkills.desdeFlujo("{".byteInputStream()) }
+        assertFailsWith<IllegalArgumentException> { CargadorSkills.desdeFlujo("$texto basura".byteInputStream()) }
+    }
+
     @Test
     fun idsCategoriasYTextosValidos() {
         val categoria = incluido.categorias.first()

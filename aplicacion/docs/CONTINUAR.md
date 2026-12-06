@@ -168,6 +168,22 @@ conoce skills de GitHub. Al publicar un catálogo con números nuevos, actualiza
 `AjustesViewModel.filtroSkills`, sigue al cambiar de pestaña o girar el teléfono y vuelve a lo de fábrica al cerrar y abrir
 la app; `Ajustes.olvidarFiltroGuardado()` borra el que guardaban la 0.17.0 a la 0.19.1. `FiltroSesionTest`. `FiltroSkillsTest`, `FiltrosCapturasTest`.
 
+**Sin tope de skills (0.21.0, pedido del usuario del 06/12/2026)**: la 0.19.2 cortaba en 1000 skills y la 0.20.0 en 5000
+skills o 16 MB; desde la 0.21.0 no hay tope de cantidad ni de megas. El catálogo se baja directo a un archivo temporal de
+`catalogo-skills/` (`RedSkills.bajarAArchivo`), se lee como flujo (`CargadorSkills.desdeFlujo`, sin pasarlo a texto), se
+valida y se mueve en un paso; los temporales de más de una hora (descargas cortadas) se borran. El único freno es la
+memoria: se admite hasta 1/10 de `Runtime.maxMemory()` (`limiteCatalogoBytes`; con 256 MB, 25 MB, unas 13.000 skills con el
+tamaño de hoy; medido en la JVM, abierto ocupa 1,2 veces el archivo y el índice 0,3, y en Android los textos con tildes
+ocupan el doble) y un `OutOfMemoryError` al leer se informa igual («no entra en la memoria de este teléfono»), sin
+recordarlo en la caché porque puede ser pasajero; si falla al armar el índice, la lista lo dice (`CatalogoSinMemoria`).
+Como antes, un archivo que no es UTF-8 válido se rechaza (`utf8Valido`, una pasada por partes antes de leerlo). El catálogo
+descargado ya leído queda en memoria (`catalogoLeido`, leído bajo el candado de la descarga) y lo comparten las pantallas; la búsqueda usa `IndiceSkills`
+(textos normalizados y claves de orden calculados una vez por catálogo, armado en IO al cargar). Lo que no puede cambiar
+la app: GitHub no acepta archivos de más de 100 MB (unas 50.000 skills); antes de llegar a eso habría que partir el
+catálogo en varios archivos, y eso sí pide un APK nuevo. Las apps 0.19.2 o anteriores ya instaladas siguen cortando en
+1000 y las 0.20.0 en 5000: hay que instalar la nueva. `CatalogoSkillsRemotoTest` (12.000 skills, memoria, caché,
+temporales) y `FiltroSkillsTest` (40.000 skills, índice igual a `buscarSkills`).
+
 **Publicar skills nuevas sin APK (0.19.0)**: en la pestaña Skills, deslizar la lista hacia abajo desde arriba muestra una
 rueda de carga y baja `skills/skills_terceros.json` de `main`, sin el aviso de Internet porque el gesto ya lo pide. Desde la
 0.19.1 es la única forma (se quitaron «Buscar catálogo nuevo» y «Volver al catálogo incluido», pedido del usuario); para
@@ -209,7 +225,8 @@ cubrir más que el pulgar.
   `QrImportacionTest`.
 - **Catálogo actualizable**: `datos/CatalogoSkillsRemoto.kt` baja
   `https://raw.githubusercontent.com/Pablo14K/Configurador_IA/main/skills/skills_terceros.json`
-  (el mismo archivo que se empaqueta; tope 5 MB, 1000 skills), lo valida con `ValidadorSkills` y `ControlSeguridad`, y sólo
+  (el mismo archivo que se empaqueta; **sin tope de skills** desde la 0.21.0, ver más abajo), lo valida con
+  `ValidadorSkills` y `ControlSeguridad`, y sólo
   lo usa si es posterior (fecha y edición) al incluido. **Publicar un catálogo nuevo es commitearlo en `main`**, con
   `revisadoEl` actualizado y verificado como siempre (sha256 y `control.py`): no subir a `main` un catálogo a medio revisar.
   Si GitHub respondiera 404 (por ejemplo, si el repositorio volviera a ser privado), la app explica que hace falta que sea

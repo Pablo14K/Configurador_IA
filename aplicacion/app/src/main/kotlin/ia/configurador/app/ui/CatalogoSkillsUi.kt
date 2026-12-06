@@ -80,7 +80,8 @@ import ia.configurador.app.datos.CatalogoSkillsActivo
 import ia.configurador.app.datos.FalloDescargaSkill
 import ia.configurador.app.datos.RedSkills
 import ia.configurador.app.datos.buscarSkills
-import ia.configurador.app.datos.catalogoSkillsLocal
+import ia.configurador.app.datos.CatalogoSinMemoria
+import ia.configurador.app.datos.catalogoSkillsConIndice
 import ia.configurador.app.datos.descargarSkill
 import ia.configurador.app.ui.componentes.BarraDesplazamientoRapido
 import ia.configurador.app.ui.componentes.Espacio
@@ -110,7 +111,8 @@ internal fun recordarCarpetaCatalogoSkills(): File {
 @Composable
 internal fun recordarCatalogoSkillsActivo(carpeta: File, revision: Int): State<Result<CatalogoSkillsActivo>?> =
     produceState(null, carpeta, revision) {
-        value = withContext(Dispatchers.IO) { catalogoSkillsLocal(carpeta) }
+        // El índice de búsqueda se arma acá, fuera del hilo de la pantalla: con muchas skills, la lista abre sin trabarse.
+        value = withContext(Dispatchers.IO) { catalogoSkillsConIndice(carpeta) }
     }
 
 @Composable
@@ -260,8 +262,13 @@ internal fun ListaSkills(
             }
         } else {
             item {
-                EstadoVacio(Icons.Outlined.Extension, "No se pudo abrir el catálogo",
-                    "El catálogo incluido no se pudo leer. Actualiza la app y vuelve a intentarlo.")
+                if (catalogo.exceptionOrNull() is CatalogoSinMemoria) {
+                    EstadoVacio(Icons.Outlined.Extension, "El catálogo no entra en la memoria",
+                        "Este teléfono no tiene memoria libre suficiente para abrir la lista. Cierra otras apps y vuelve a abrir esta.")
+                } else {
+                    EstadoVacio(Icons.Outlined.Extension, "No se pudo abrir el catálogo",
+                        "El catálogo incluido no se pudo leer. Actualiza la app y vuelve a intentarlo.")
+                }
             }
         }
     }

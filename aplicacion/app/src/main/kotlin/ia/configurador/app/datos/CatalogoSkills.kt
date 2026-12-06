@@ -21,7 +21,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 private val marcas = Regex("\\p{M}+")
-private fun normalizarBusqueda(texto: String): String =
+/** Sin tildes ni mayúsculas: «Diseño» y «DISENO» se encuentran igual. */
+internal fun normalizarBusqueda(texto: String): String =
     Normalizer.normalize(texto, Normalizer.Form.NFD).replace(marcas, "").lowercase()
 
 /** Busca por título, repositorio, descripción y categoría; con [favoritas] se queda sólo con esos ids. */
